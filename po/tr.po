@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: CC0-1.0
+# Turkish translation of the Ro-ASD Plasma Setup pages.
+# Copyright (C) 2026 Project Ro-ASD
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: ro-plasma-setup\n"
+"Report-Msgid-Bugs-To: https://github.com/Project-Ro-ASD/Ro-Plasma-Setup/issues\n"
+"POT-Creation-Date: 2026-11-03 00:00+0000\n"
+"PO-Revision-Date: 2026-11-03 00:00+0000\n"
+"Last-Translator: Project Ro-ASD\n"
+"Language-Team: Turkish\n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: modules/welcome/contents/ui/main.qml
+msgid "Ro-ASD logo"
+msgstr "Ro-ASD logosu"
+
+#: modules/welcome/contents/ui/main.qml
+msgid "Welcome to Ro-ASD"
+msgstr "Ro-ASD'ye hoş geldiniz"
+
+#: modules/welcome/contents/ui/main.qml
+msgid ""
+"A few short steps will set up your computer: keyboard, account, time and "
+"network."
+msgstr ""
+"Birkaç kısa adımda bilgisayarınızı hazırlayacağız: klavye, hesap, saat ve "
+"ağ."
+
+#: modules/welcome/contents/ui/main.qml
+msgid "You can change every choice later in System Settings."
+msgstr "Her seçimi daha sonra Sistem Ayarları'ndan değiştirebilirsiniz."

@@ -11,7 +11,7 @@ RUN python3 /src/tools/harness.py prepare --cache /opt/baseline
 RUN dnf -y --setopt=install_weak_deps=False --setopt=tsflags=noscripts install /opt/baseline/plasma-setup-6.8.2-1.fc44.x86_64.rpm && dnf clean all
 # Fedora's KPackage development RPM does not pull this CMake/header dependency
 # when weak dependencies are disabled.
-RUN dnf -y --setopt=install_weak_deps=False install kf6-kcoreaddons-devel && dnf clean all
+RUN dnf -y --setopt=install_weak_deps=False install kf6-kcoreaddons-devel kf6-ki18n-devel && dnf clean all
 RUN python3 /src/tools/harness.py installed && \
     cmake -S /src/tests/runtime -B /opt/probe-build -G Ninja \
     -DPLASMA_SETUP_SOURCE=/opt/baseline/source/plasma-setup-6.8.2 && \

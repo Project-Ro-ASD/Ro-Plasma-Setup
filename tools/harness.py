@@ -5,12 +5,15 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
+import struct
 import subprocess
 import sys
 import tarfile
 import tempfile
 import urllib.request
+import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCK = json.loads((ROOT / "tests/baseline.json").read_text())
@@ -20,6 +23,28 @@ SAMPLE = ROOT / "tests/development-package"
 SAMPLE_ID = "org.ro.plasmasetup.development"
 LANGUAGE = "org.kde.plasmasetup.language"
 FINISHED = "org.kde.plasmasetup.finished"
+
+# Ro pages shipped from modules/<name>/ (installed as org.ro.plasmasetup.<name>).
+MODULES = ROOT / "modules"
+PO_DIR = ROOT / "po"
+THEME_FIXTURE = ROOT / "tests/fixtures/ro-theme"
+RO_DOMAIN = "org.ro.plasmasetup"
+THEME_IMPORT = "file:///usr/share/ro-theme/qml/org/ro/theme"
+THEME_LOGO = "file:///usr/share/ro-theme/brand/roasd-logo.png"
+RO_PAGES = {
+    "welcome": {"id": "org.ro.plasmasetup.welcome", "weight": 1},
+}
+# English source text of each labelled item; checked against the page QML by the unit tests.
+PAGE_TEXT = {
+    "welcome": {
+        "title": "Welcome to Ro-ASD",
+        "body": "A few short steps will set up your computer: keyboard, account, time and network.",
+        "hint": "You can change every choice later in System Settings.",
+        "logo_accessible_name": "Ro-ASD logo",
+    },
+}
+# Card widths for the layout checks: narrow and the wizard's maximum (30 grid units of 18 px).
+CARD_WIDTHS = (320, 540)
 
 
 class ContractError(RuntimeError):
@@ -49,18 +74,33 @@ def command(args, **kwargs):
     return result.stdout.strip()
 
 
-def metadata(path):
+def metadata(path, installed_name=None):
+    """Validate a package; installed_name is the directory name it will have once installed."""
     path = Path(path)
     data = json.loads((path / "metadata.json").read_text())
     plugin = data.get("KPlugin", {})
     require(data.get("KPackageStructure") == "KDE/PlasmaSetup", f"{path}: wrong KPackageStructure")
     require(data.get("X-KDE-ParentApp") == "org.kde.plasmasetup", f"{path}: wrong parent app")
     require(isinstance(plugin.get("Id"), str) and plugin["Id"], f"{path}: missing plugin ID")
-    require(path.name == plugin["Id"] or path == SAMPLE, f"{path}: directory/ID mismatch")
+    require((installed_name or path.name) == plugin["Id"] or path == SAMPLE, f"{path}: directory/ID mismatch")
     for field in ("Name", "Description", "License"):
         require(isinstance(plugin.get(field), str) and plugin[field], f"{path}: missing KPlugin.{field}")
     require((path / "contents/ui/main.qml").is_file(), f"{path}: missing required mainscript")
     return {"id": plugin["Id"], "weight": data.get("X-KDE-Weight")}
+
+
+def ro_page_names():
+    """Names of the Ro page directories present; any directory that is not registered fails."""
+    names = sorted(p.name for p in MODULES.iterdir() if p.is_dir()) if MODULES.is_dir() else []
+    for name in names:
+        require(name in RO_PAGES, f"modules/{name}: unregistered Ro page; add it to RO_PAGES with its reserved weight")
+    return names
+
+
+def ro_page_metadata(name):
+    page = metadata(MODULES / name, installed_name=RO_PAGES[name]["id"])
+    require(page == RO_PAGES[name], f"modules/{name}: expected {RO_PAGES[name]}, found {page}")
+    return page
 
 
 def validate_order(pages):
@@ -90,8 +130,16 @@ def contracts():
                  "import org.kde.plasmasetup.components", "PlasmaSetupComponents.SetupModule",
                  "available:", "nextEnabled:", "contentItem:"):
         require(item in qml, f"sample missing public import/property: {item}")
-    # Positive policy fixture has both future positions, but is not production content.
-    return validate_order(base + [sample, {"id": "org.ro.plasmasetup.future-overview-fixture", "weight": 190}])
+    # Real Ro pages take their reserved slots; the development sample and a
+    # placeholder stand in for any slot whose page is not implemented yet.
+    real = [ro_page_metadata(name) for name in ro_page_names()]
+    taken = {page["weight"] for page in real}
+    pages = base + real
+    if 1 not in taken:
+        pages.append(sample)
+    if 190 not in taken:
+        pages.append({"id": "org.ro.plasmasetup.future-overview-fixture", "weight": 190})
+    return validate_order(pages)
 
 
 def prepare(cache):
@@ -173,6 +221,246 @@ def stage(sandbox, weight):
     return destination
 
 
+# ---- Ro page support: translations, staging and result checks ----
+
+def unescape_po(text):
+    escapes = {"n": "\n", "t": "\t", '"': '"', "\\": "\\"}
+    return re.sub(r"\\(.)", lambda m: escapes.get(m.group(1), m.group(0)), text)
+
+
+def parse_po(path):
+    """Minimal gettext catalog reader: returns header fields, entries and fuzzy ids."""
+    entries, fuzzy, order = {}, [], []
+    current, field, flags = {}, None, set()
+
+    def finish():
+        nonlocal current, field, flags
+        if "msgid" in current:
+            require("msgctxt" not in current, f"{path}: msgctxt is not used by the Ro pages")
+            require("msgid_plural" not in current, f"{path}: plural forms are not used by the Ro pages")
+            key = current["msgid"]
+            require(key not in entries, f"{path}: duplicate msgid {key!r}")
+            entries[key] = current.get("msgstr", "")
+            order.append(key)
+            if "fuzzy" in flags:
+                fuzzy.append(key)
+        current, field, flags = {}, None, set()
+
+    for number, line in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
+        line = line.strip()
+        if not line:
+            finish()
+        elif line.startswith("#,"):
+            flags.update(flag.strip() for flag in line[2:].split(","))
+        elif line.startswith("#"):
+            continue
+        elif line.startswith('"'):
+            require(field is not None and line.endswith('"') and len(line) >= 2, f"{path}:{number}: bad continuation")
+            current[field] += unescape_po(line[1:-1])
+        else:
+            match = re.fullmatch(r'(msgctxt|msgid_plural|msgid|msgstr(?:\[\d+\])?)\s+"(.*)"', line)
+            require(match, f"{path}:{number}: unsupported line {line!r}")
+            field = match.group(1)
+            if field == "msgid" and "msgid" in current:
+                finish()
+            current[field] = unescape_po(match.group(2))
+    finish()
+    require("" in entries, f"{path}: missing header")
+    header = dict(line.split(": ", 1) for line in entries.pop("").splitlines() if ": " in line)
+    order.remove("")
+    return {"header": header, "entries": entries, "order": order, "fuzzy": [k for k in fuzzy if k]}
+
+
+I18N_CALL = re.compile(r"\bi18n\w*\s*\(")
+I18ND_LITERAL = re.compile(r'\bi18nd\(\s*"((?:[^"\\]|\\.)*)"\s*,\s*"((?:[^"\\]|\\.)*)"\s*\)')
+
+
+def qml_strings(text):
+    """(domain, msgid) of every translated string. Any other translation call is rejected."""
+    found = [(unescape_po(m.group(1)), unescape_po(m.group(2))) for m in I18ND_LITERAL.finditer(text)]
+    require(len(I18N_CALL.findall(text)) == len(found) and "qsTr" not in text,
+            "page QML must translate only through i18nd(\"domain\", \"literal\")")
+    return found
+
+
+def stage_theme(sandbox, logo=True):
+    """Test-only substitution of the system Ro-Theme module: the pinned fixture, in the sandbox."""
+    require((sandbox / ".ro-harness-sandbox").is_file(), "refusing theme staging outside harness sandbox")
+    fixture = json.loads((THEME_FIXTURE / "PROVENANCE.json").read_text())
+    for name, digest in fixture["files"].items():
+        require(sha(THEME_FIXTURE / name) == digest, f"theme fixture drift: {name}")
+    theme = sandbox / "theme"
+    shutil.copytree(THEME_FIXTURE / "qml", theme / "qml")
+    module = theme / "qml/org/ro/theme"
+    if logo:
+        # Stand-in image: the canonical logo is not copied; only its availability matters.
+        raw = b"".join(b"\x00" + bytes((0x21, 0x39, 0x66, 0xFF)) * 16 for _ in range(16))
+        def chunk(kind, body):
+            return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body))
+        png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 16, 16, 8, 6, 0, 0, 0)) \
+            + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+        (theme / "brand").mkdir()
+        (theme / "brand/roasd-logo.png").write_bytes(png)
+        brand = (module / "RoBrand.qml").read_text()
+        require(brand.count(THEME_LOGO) == 1, "RoBrand logo URL changed; review the fixture")
+        (module / "RoBrand.qml").write_text(brand.replace(THEME_LOGO, (theme / "brand/roasd-logo.png").as_uri()))
+    return module.as_uri()
+
+
+def stage_page(sandbox, name, theme_uri):
+    """Copy one Ro page into the sandbox's XDG_DATA_HOME, importing the fixture theme module."""
+    require((sandbox / ".ro-harness-sandbox").is_file(), "refusing installation outside harness sandbox")
+    destination = sandbox / "data/plasma/packages" / RO_PAGES[name]["id"]
+    require(not destination.exists() and not destination.is_symlink(), "page destination already exists; refusing replacement")
+    shutil.copytree(MODULES / name, destination)
+    main = destination / "contents/ui/main.qml"
+    original = main.read_text()
+    require(original.count(f'import "{THEME_IMPORT}" as RoTheme') == 1, f"{name}: unexpected Ro-Theme import")
+    main.write_text(original.replace(THEME_IMPORT, theme_uri))
+    return destination
+
+
+def build_catalog(sandbox):
+    """Compile po/tr.po into a sandbox locale tree laid out like /usr/share/locale."""
+    require(shutil.which("msgfmt") is not None, "msgfmt (gettext) is required to build the test catalog")
+    target = sandbox / "locale-root/locale/tr/LC_MESSAGES"
+    target.mkdir(parents=True)
+    command(["msgfmt", "--check", "--check-format", "-o", str(target / f"{RO_DOMAIN}.mo"), str(PO_DIR / "tr.po")])
+    return sandbox / "locale-root"
+
+
+def expected_texts(name, translated):
+    english = PAGE_TEXT[name]
+    if not translated:
+        return dict(english)
+    entries = parse_po(PO_DIR / "tr.po")["entries"]
+    return {key: entries[value] for key, value in english.items()}
+
+
+def check_geometry(layout, name):
+    """Width/overflow rules for one measured layout (pure function; see the unit tests)."""
+    content, panel, tolerance = layout["content"], layout["panel"], 0.5
+    require(content["width"] > 0 and content["height"] > 0, f"{name}: content has no size")
+    inside = lambda r: (r["x"] >= -tolerance and r["y"] >= -tolerance
+                        and r["x"] + r["width"] <= content["width"] + tolerance
+                        and r["y"] + r["height"] <= content["height"] + tolerance)
+    require(panel["width"] > 0 and inside(panel), f"{name}: panel leaves the content area at {layout['card_width']}")
+    require(layout["column"]["height"] >= layout["column"]["implicit_height"] - tolerance, f"{name}: column squeezed")
+    for label, rect in layout["labels"].items():
+        where = f"{name}.{label} at {layout['card_width']}"
+        require(rect["width"] > 0, f"{where}: no width")
+        require(rect["content_width"] <= rect["width"] + tolerance, f"{where}: text overflows its label")
+        require(rect["content_height"] <= rect["height"] + tolerance, f"{where}: text taller than its label")
+        require(not rect["truncated"] and rect["line_count"] >= 1, f"{where}: truncated")
+        require(inside(rect), f"{where}: overflows the content width")
+    logo = layout.get("logo")
+    if logo and logo["visible"]:
+        require(logo["width"] > 0 and inside(logo), f"{name}: logo outside the content area")
+
+
+def check_symmetry(layout, name):
+    """Mirroring keeps the centered panel centered."""
+    panel, width = layout["panel"], layout["content"]["width"]
+    require(abs(panel["x"] - (width - panel["x"] - panel["width"])) <= 1.0, f"{name}: panel not centered")
+
+
+def check_page_result(name, result, translated, allow_logo_error=False):
+    page = RO_PAGES[name]
+    require(result.get("status") == "passed", f"{name}: probe did not pass")
+    require(not result.get("messages"), f"{name}: QML/Qt warnings: {result.get('messages')}")
+    require(len(result["instances"]) == 2 and result["instances"][0] == result["instances"][1],
+            f"{name}: second construction differs from the first")
+    state = result["instances"][1]
+    require(state["available"] is True and state["nextEnabled"] is True, f"{name}: available/nextEnabled must be true")
+    require(state["content_object_name"] == f"ro-{name}-content", f"{name}: wrong contentItem")
+    expected = expected_texts(name, translated)
+    actual = {key: state.get(key) for key in expected}
+    require(actual == expected, f"{name}: texts {actual} != {expected}")
+    require(len(result["layouts"]) == len(CARD_WIDTHS) and [l["card_width"] for l in result["layouts"]] == list(CARD_WIDTHS),
+            f"{name}: layouts were not measured at {CARD_WIDTHS}")
+    for layout in result["layouts"]:
+        check_geometry(layout, name)
+        check_symmetry(layout, name)
+        require(layout["sentinel_effective_alignment"] == 1 and not layout["render"]["frame_null"], f"{name}: LTR setup invalid")
+        logo = layout.get("logo")
+        if logo:
+            require(logo["status"] == (3 if allow_logo_error else 1) and logo["visible"] is (not allow_logo_error),
+                    f"{name}: logo state {logo}")
+    rtl = result["rtl"]
+    check_geometry(rtl, name)
+    check_symmetry(rtl, name)
+    require(rtl["rtl"] is True and rtl["sentinel_effective_alignment"] == 2, f"{name}: RTL host did not mirror")
+    require(rtl["labels"].keys() == result["layouts"][-1]["labels"].keys(), f"{name}: RTL changed the label set")
+    for label, rect in rtl["labels"].items():
+        require(abs(rect["width"] - result["layouts"][-1]["labels"][label]["width"]) <= 0.5, f"{name}.{label}: RTL width differs")
+    reactivation = result["reactivation"]
+    require(reactivation["state_unchanged"] is True and reactivation["steps"] >= 5,
+            f"{name}: re-activation changed state: {reactivation.get('difference')}")
+    return {"discovered": validate_order(result["pages"]), "title": state["title"]}
+
+
+def sandbox_environment(sandbox, data_dirs, language):
+    env = dict(os.environ, HOME=str(sandbox / "home"), XDG_DATA_HOME=str(sandbox / "data"),
+               XDG_DATA_DIRS=data_dirs, XDG_CONFIG_HOME=str(sandbox / "config"), XDG_CONFIG_DIRS="/etc/xdg",
+               XDG_CACHE_HOME=str(sandbox / "cache"), XDG_RUNTIME_DIR=str(sandbox / "runtime"),
+               QML_DISABLE_DISK_CACHE="1", QT_QUICK_CONTROLS_STYLE="Basic", LANGUAGE=language,
+               LANG="C.UTF-8", QT_QPA_PLATFORM="offscreen", QSG_RHI_BACKEND="software")
+    for key in ("DBUS_SESSION_BUS_ADDRESS", "DISPLAY", "WAYLAND_DISPLAY", "LC_ALL", "LC_MESSAGES",
+                "QML_IMPORT_PATH", "QML2_IMPORT_PATH", "QT_PLUGIN_PATH"):
+        env.pop(key, None)
+    return env
+
+
+PAGE_SCENARIOS = (
+    # name, LANGUAGE, install the compiled tr catalog, logo file present
+    ("english", "en", False, True),
+    ("turkish-catalog", "tr", True, True),
+    ("turkish-missing-catalog", "tr", False, True),
+    ("logo-missing", "en", False, False),
+)
+
+
+def run_pages(runner, base_pages):
+    """Load each Ro page with the real discovery plugin and unchanged SetupModule."""
+    results = {}
+    for name in ro_page_names():
+        scenarios = []
+        for scenario, language, catalog, logo in PAGE_SCENARIOS:
+            if not logo and name != "welcome":
+                continue
+            with tempfile.TemporaryDirectory(prefix="ro-plasma-harness-") as temporary:
+                sandbox = Path(temporary)
+                (sandbox / ".ro-harness-sandbox").touch()
+                for directory in ("home", "data", "config", "cache", "runtime"):
+                    (sandbox / directory).mkdir(mode=0o700)
+                theme_uri = stage_theme(sandbox, logo=logo)
+                staged = {other: stage_page(sandbox, other, theme_uri) for other in ro_page_names()}
+                data_dirs = "/usr/share"
+                if catalog:
+                    data_dirs = f"{build_catalog(sandbox)}:{data_dirs}"
+                env = sandbox_environment(sandbox, data_dirs, language)
+                originals = {other: snapshot(path) for other, path in staged.items()}
+                before = {part: snapshot(sandbox / part) for part in ("home", "data", "config")}
+                args = [str(runner), "--page", name, "--weight", str(RO_PAGES[name]["weight"]), "--language", language,
+                        "--card-widths", ",".join(str(width) for width in CARD_WIDTHS)]
+                result = json.loads(command(args, env=env, timeout=120))
+                after = {part: snapshot(sandbox / part) for part in ("home", "data", "config")}
+                require(before == after, f"{name}/{scenario}: constructing the page changed HOME/XDG state")
+                require(all(snapshot(path) == originals[other] for other, path in staged.items()),
+                        f"{name}/{scenario}: page mutated its installed payload")
+                translated = catalog and language == "tr"
+                checked = check_page_result(name, result, translated, allow_logo_error=not logo)
+                expected_pages = validate_order(base_pages + [RO_PAGES[other] for other in staged])
+                require(checked["discovered"] == expected_pages, f"{name}/{scenario}: discovered order differs from expectation")
+                scenarios.append({"scenario": scenario, "language": language, "catalog": catalog, "logo_file": logo,
+                                  "title": checked["title"], "card_widths": list(CARD_WIDTHS), "rtl_checked": True,
+                                  "reactivation_steps": result["reactivation"]["steps"],
+                                  "has_onPageActivated": result["reactivation"]["has_onPageActivated"],
+                                  "persistent_state_unchanged": True, "discovered": checked["discovered"]})
+        results[name] = {"id": RO_PAGES[name]["id"], "weight": RO_PAGES[name]["weight"], "scenarios": scenarios}
+    return results
+
+
 def run(runner, cache, graphical=False):
     require(os.geteuid() != 0, "runtime probe must run as an unprivileged user")
     require(Path("/run/.containerenv").exists() or os.environ.get("RO_HARNESS_DISPOSABLE_VM") == "1",
@@ -235,6 +523,9 @@ def run(runner, cache, graphical=False):
                     "removal changed upstream package discovery")
             results.append({"weight": weight, "persistent_state_unchanged": True, "removal_verified": True, **result})
     report["load"] = {"status": "passed", "scope": "Fedora KPackage loader + unmodified SRPM SetupModule linked into independent runner", "scenarios": results}
+    report["pages"] = {"status": "passed",
+                       "scope": "shipped Ro pages staged in a sandbox XDG_DATA_HOME with a pinned test-only Ro-Theme copy; offscreen, software rendering; KLocalizedContext provides i18nd",
+                       "pages": run_pages(runner, report["static"]["pages"])}
     if graphical:
         report["graphical"] = {"status": "passed", "scope": "standalone sample rendered in disposable VM; upstream host card/lifecycle unverified"}
     return report
