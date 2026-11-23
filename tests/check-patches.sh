@@ -1,53 +1,34 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: Project Ro-ASD
 # SPDX-License-Identifier: GPL-2.0-or-later
-# Check that all plasma-setup patches apply cleanly to upstream source.
-
+# Every patch in packaging/fedora/plasma-setup.spec (Fedora's own, then Ro's) applies, in spec
+# order, to the upstream tarball. Same strictness as rpmbuild %autosetup -p1 (fuzz 0).
+# PLASMA_SETUP_SOURCE=<extracted upstream dir> skips the download.
 set -euo pipefail
 
-ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PATCHES_DIR="${ROOT_DIR}/patches/plasma-setup"
-TOOLS_DIR="${ROOT_DIR}/tools"
-VERSION="6.8.2"
-TARBALL_URL="https://download.kde.org/stable/plasma/6.8.2/plasma-setup-6.8.2.tar.xz"
-TARBALL_NAME="plasma-setup-${VERSION}.tar.xz"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+spec="$root/packaging/fedora/plasma-setup.spec"
+version="$(awk '/^Version:/ {print $2}' "$spec")"
 
-# First, run the patch currency check
-echo "Running patch currency check..."
-python3 "${TOOLS_DIR}/make-patches.py" --check
-echo "Patch currency check passed."
+python3 "$root/tools/make-patches.py" --check
 
-# Determine source directory
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
 if [[ -n "${PLASMA_SETUP_SOURCE:-}" ]]; then
-    SRC_DIR="${PLASMA_SETUP_SOURCE}"
-    echo "Using provided source directory: ${SRC_DIR}"
-    if [[ ! -d "${SRC_DIR}" ]]; then
-        echo "ERROR: PLASMA_SETUP_SOURCE directory does not exist: ${SRC_DIR}" >&2
-        exit 1
-    fi
+    mkdir -p "$work/src"
+    cp -a "$PLASMA_SETUP_SOURCE/." "$work/src/"
 else
-    # Download and extract to a temporary directory
-    TMP_DIR="$(mktemp -d)"
-    trap 'rm -rf "${TMP_DIR}"' EXIT
-    echo "Downloading ${TARBALL_URL}..."
-    curl -fsSL -o "${TMP_DIR}/${TARBALL_NAME}" "${TARBALL_URL}"
-    echo "Extracting..."
-    tar -xf "${TMP_DIR}/${TARBALL_NAME}" -C "${TMP_DIR}"
-    SRC_DIR="${TMP_DIR}/plasma-setup-${VERSION}"
-    echo "Using temporary source directory: ${SRC_DIR}"
+    curl -fsSL -o "$work/src.tar.xz" "https://download.kde.org/stable/plasma/$version/plasma-setup-$version.tar.xz"
+    tar -xf "$work/src.tar.xz" -C "$work"
+    mv "$work/plasma-setup-$version" "$work/src"
 fi
 
-# Create a working copy to apply patches
-WORK_DIR="$(mktemp -d)"
-trap 'rm -rf "${WORK_DIR}"' EXIT
-cp -a "${SRC_DIR}/." "${WORK_DIR}/"
-
-# Apply patches in order
-cd "${WORK_DIR}"
-for patch in "${PATCHES_DIR}"/*.patch; do
-    [[ -f "${patch}" ]] || continue
-    echo "Applying $(basename "${patch}")..."
-    patch -p1 -s --fuzz=0 --no-backup-if-mismatch -f < "${patch}"
+cd "$work/src"
+# Patch files in spec order; Fedora's live in packaging/fedora, Ro's in patches/plasma-setup
+for name in $(awk '/^Patch[0-9]+:/ {print $2}' "$spec"); do
+    p="$root/packaging/fedora/$name"
+    [[ -f "$p" ]] || p="$root/patches/plasma-setup/$name"
+    echo "applying $name"
+    patch -p1 -s --fuzz=0 --no-backup-if-mismatch -f < "$p"
 done
-
 echo "all patches apply"
