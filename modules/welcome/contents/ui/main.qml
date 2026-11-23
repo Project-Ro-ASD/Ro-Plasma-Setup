@@ -6,6 +6,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasmasetup.components as PlasmaSetupComponents
+import org.kde.plasmasetup.languageutil as Language
 import "file:///usr/share/ro-theme/qml/org/ro/theme" as RoTheme
 
 // Informational introduction page. It holds no state and has no side effects,
@@ -16,6 +17,15 @@ PlasmaSetupComponents.SetupModule {
 
     available: true
     nextEnabled: true
+
+    // All pages are built at startup; the greeting waits until this page is shown, then
+    // starts from the language chosen on the language page.
+    property bool shown: false
+
+    function onPageActivated(): void {
+        shown = true;
+        greeting.restart();
+    }
 
     contentItem: Item {
         id: page
@@ -66,6 +76,10 @@ PlasmaSetupComponents.SetupModule {
                     fontPixelSize: Kirigami.Units.gridUnit * 4
                     textColor: Kirigami.Theme.textColor
                     reducedMotion: Kirigami.Units.longDuration === 0
+                    language: Language.LanguageUtil.currentLanguage
+                    running: root.shown && page.visible
+                    // the page slides in for 850 ms; the first word opens once it has settled
+                    startDelay: 700
                 }
 
                 Kirigami.Heading {
