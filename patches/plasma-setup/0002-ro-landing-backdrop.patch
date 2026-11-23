@@ -1,0 +1,11 @@
+diff -u a/src/qml/LandingComponent.qml b/src/qml/LandingComponent.qml
+--- a/src/qml/LandingComponent.qml
++++ b/src/qml/LandingComponent.qml
+@@ -46,6 +46,7 @@
+     Image {
+         id: backgroundImage
+         anchors.fill: parent
++        visible: false // Ro: the shared RoBackdrop shows through
+ 
+         readonly property bool isLandscape: width >= height
+ 

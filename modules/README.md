@@ -2,19 +2,30 @@
 
 Extra, read-only KPackage pages for KDE Plasma Setup
 (`KPackageStructure: KDE/PlasmaSetup`, `X-KDE-ParentApp: org.kde.plasmasetup`).
-This change contains the introduction page only. The overview page follows in a
-separate change.
 
-| Directory   | Id                           | X-KDE-Weight | Position                        |
-|-------------|------------------------------|--------------|---------------------------------|
-| `welcome/`  | `org.ro.plasmasetup.welcome` | 1            | After language, before keyboard |
+| Directory         | Id                               | X-KDE-Weight | Position                        |
+|-------------------|----------------------------------|--------------|---------------------------------|
+| `welcome/`        | `org.ro.plasmasetup.welcome`     | 1            | After language, before keyboard |
+| `ro-family/`      | `org.ro.plasmasetup.family`      | 110          | After upstream setup steps      |
+| `ro-system/`      | `org.ro.plasmasetup.system`      | 120          | After `ro-family`               |
+| `ro-preferences/` | `org.ro.plasmasetup.preferences` | 130          | After `ro-system`               |
+| `ro-ready/`       | `org.ro.plasmasetup.ready`       | 140          | Final step before finish        |
 
-- **welcome**: Ro-ASD logo, a welcome title, a list of the setup steps
-  (keyboard, account, time, network), and a note that every choice can be
-  changed later in System Settings.
+- **welcome**: multilingual greeting (`RoTheme.RoGreeting`) over the dawn
+  scene, a welcome title, a short summary of the setup steps (keyboard,
+  account, time, network), and a note that every choice can be changed later in
+  System Settings.
+- **ro-family** ("Meet the RO family"): empty skeleton page (`ro-page-slot`);
+  content is provided separately.
+- **ro-system** ("Choose your system"): empty skeleton page (`ro-page-slot`);
+  content is provided separately.
+- **ro-preferences** ("Preferences"): empty skeleton page (`ro-page-slot`);
+  content is provided separately.
+- **ro-ready** ("Ready to begin"): empty skeleton page (`ro-page-slot`);
+  content is provided separately.
 
-The page uses `RoTheme.DawnScene` as the background (progress 0) and shows its
-text on a translucent panel that takes its colors from `Kirigami.Theme`.
+The pages sit over the shared `RoTheme.DawnScene` backdrop drawn by the wizard
+shell and take their text colors from `Kirigami.Theme`.
 
 ## Install
 
@@ -29,7 +40,7 @@ text on a translucent panel that takes its colors from `Kirigami.Theme`.
 
 - `ro-theme >= 2.0.3`. The page imports the noarch directory module
   `file:///usr/share/ro-theme/qml/org/ro/theme` (PSU-05) and uses
-  `DawnScene`, `RoBrand.logo` and `RoTokens`. The module is not copied here.
+  `DawnScene`, `RoGreeting` and `RoTokens`. The module is not copied here.
   The tests use a pinned, test-only copy under `tests/fixtures/ro-theme/` and
   point a staged copy of the page at it; the shipped page keeps the system path.
 - The Plasma Setup build certified for this release (`6.8.2-1.fc44`), plus the

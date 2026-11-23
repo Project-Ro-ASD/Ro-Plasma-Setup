@@ -46,6 +46,7 @@ Item {
     Image {
         id: backgroundImage
         anchors.fill: parent
+        visible: false // Ro: the shared RoBackdrop shows through
 
         readonly property bool isLandscape: width >= height
 

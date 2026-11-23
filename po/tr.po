@@ -17,10 +17,6 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: modules/welcome/contents/ui/main.qml
-msgid "Ro-ASD logo"
-msgstr "Ro-ASD logosu"
-
-#: modules/welcome/contents/ui/main.qml
 msgid "Welcome to Ro-ASD"
 msgstr "Ro-ASD'ye hoş geldiniz"
 

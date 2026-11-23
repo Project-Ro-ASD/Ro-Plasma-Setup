@@ -216,26 +216,224 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
 diff -u a/src/qml/ro/RoBackdrop.qml b/src/qml/ro/RoBackdrop.qml
 --- /dev/null
 +++ b/src/qml/ro/RoBackdrop.qml
-@@ -0,0 +1,8 @@
+@@ -0,0 +1,50 @@
 +// SPDX-FileCopyrightText: Project Ro-ASD
 +// SPDX-License-Identifier: GPL-2.0-or-later
 +
 +import QtQuick
++import org.kde.kirigami as Kirigami
++import org.ro.theme as RoTheme
 +
-+// Placeholder: implement per CONTRACT.md (RoBackdrop).
++/*!
++ * Full-screen dawn scene shared by the landing page and every wizard step
++ * (Ro-Theme-Docs 26, PSU-07).
++ */
 +Item {
++    id: backdrop
++
++    property real progress: 0
++    property bool finale: false
++    property real hillDrop: 0
++    property real contentBottom: -1
++    readonly property Item scene: dawnScene
++
++    Kirigami.Theme.inherit: false
++    Kirigami.Theme.colorSet: Kirigami.Theme.Window
++
++    readonly property color _bg: Kirigami.Theme.backgroundColor
++    readonly property bool _dark: (0.2126 * _bg.r + 0.7152 * _bg.g + 0.0722 * _bg.b) < 0.5
++
++    // Passive hover tracking so DawnScene still receives taps on stars/moon
++    HoverHandler {
++        id: pointer
++    }
++
++    RoTheme.DawnScene {
++        id: dawnScene
++        anchors.fill: parent
++        progress: backdrop.progress
++        dark: backdrop._dark
++        finale: backdrop.finale
++        finaleStyle: 6
++        sunStyle: 1
++        hillDrop: backdrop.hillDrop
++        contentBottom: backdrop.contentBottom
++        reducedMotion: Kirigami.Units.longDuration === 0
++        pointerX: pointer.hovered && backdrop.width > 0
++            ? Math.max(-1, Math.min(1, pointer.point.position.x / backdrop.width * 2 - 1))
++            : 0
++        pointerY: pointer.hovered && backdrop.height > 0
++            ? Math.max(-1, Math.min(1, pointer.point.position.y / backdrop.height * 2 - 1))
++            : 0
++    }
 +}
 diff -u a/src/qml/ro/RoExit.qml b/src/qml/ro/RoExit.qml
 --- /dev/null
 +++ b/src/qml/ro/RoExit.qml
-@@ -0,0 +1,8 @@
+@@ -0,0 +1,164 @@
 +// SPDX-FileCopyrightText: Project Ro-ASD
 +// SPDX-License-Identifier: GPL-2.0-or-later
 +
 +import QtQuick
++import org.kde.kirigami as Kirigami
 +
-+// Placeholder: implement per CONTRACT.md (RoExit).
++/*!
++ * Plays the Finish transition (fade UI, then morph backdrop into the splash blur
++ * wallpaper) and signals Wizard to complete the setup (Ro-Theme-Docs 26, PSU-07).
++ */
 +Item {
++    id: exitOverlay
++
++    property Item content
++    property Item footer
++    property Item backdrop
++    property bool dark: true
++
++    signal done()
++
++    property bool _started: false
++    property bool _done: false
++    property bool _waitingForBlur: false
++
++    visible: false
++    enabled: visible
++
++    function start(): void {
++        if (_started) {
++            return;
++        }
++        _started = true;
++        exitOverlay.visible = true;
++        exitOverlay.forceActiveFocus();
++
++        if (Kirigami.Units.longDuration === 0) {
++            if (content) {
++                content.opacity = 0;
++            }
++            if (footer) {
++                footer.opacity = 0;
++            }
++            _finish();
++            return;
++        }
++
++        fadeAnim.start();
++    }
++
++    function _beginMorph(): void {
++        if (blurWall.status === Image.Ready) {
++            morphAnim.start();
++        } else if (blurWall.status === Image.Loading) {
++            _waitingForBlur = true;
++        } else {
++            _finish();
++        }
++    }
++
++    function _finish(): void {
++        if (_done) {
++            return;
++        }
++        _done = true;
++        done();
++    }
++
++    // Preload look-and-feel splash blur image asynchronously while the wizard runs
++    Image {
++        id: blurWall
++        anchors.fill: parent
++        source: "file:///usr/share/plasma/look-and-feel/"
++            + (exitOverlay.dark ? "org.ro.dark" : "org.ro.light")
++            + "/contents/splash/wallpaper-blur.jpg"
++        sourceSize.width: exitOverlay.width
++        asynchronous: true
++        fillMode: Image.PreserveAspectCrop
++        opacity: 0
++        scale: 1.12
++
++        onStatusChanged: {
++            if (!exitOverlay._waitingForBlur) {
++                return;
++            }
++            if (status === Image.Ready) {
++                exitOverlay._waitingForBlur = false;
++                morphAnim.start();
++            } else if (status === Image.Error || status === Image.Null) {
++                exitOverlay._waitingForBlur = false;
++                exitOverlay._finish();
++            }
++        }
++    }
++
++    // Swallow all pointer input once active after start()
++    MouseArea {
++        anchors.fill: parent
++        acceptedButtons: Qt.AllButtons
++        hoverEnabled: true
++        onWheel: wheel => {
++            wheel.accepted = true;
++        }
++    }
++
++    // Step 1: fade out content and footer
++    ParallelAnimation {
++        id: fadeAnim
++        NumberAnimation {
++            target: exitOverlay.content
++            property: "opacity"
++            to: 0
++            duration: 400
++            easing.type: Easing.OutQuad
++        }
++        NumberAnimation {
++            target: exitOverlay.footer
++            property: "opacity"
++            to: 0
++            duration: 400
++            easing.type: Easing.OutQuad
++        }
++        onFinished: exitOverlay._beginMorph()
++    }
++
++    // Step 2: leave scene and morph into the splash blur image
++    SequentialAnimation {
++        id: morphAnim
++        ScriptAction {
++            script: {
++                if (exitOverlay.backdrop && exitOverlay.backdrop.scene
++                        && typeof exitOverlay.backdrop.scene.leave === "function") {
++                    exitOverlay.backdrop.scene.leave();
++                }
++            }
++        }
++        ParallelAnimation {
++            NumberAnimation {
++                target: exitOverlay.backdrop
++                property: "scale"
++                from: 1.0
++                to: 1.08
++                duration: 1200
++                easing.type: Easing.InOutCubic
++            }
++            NumberAnimation {
++                target: blurWall
++                property: "opacity"
++                from: 0
++                to: 1
++                duration: 1200
++                easing.type: Easing.InOutCubic
++            }
++            NumberAnimation {
++                target: blurWall
++                property: "scale"
++                from: 1.12
++                to: 1.0
++                duration: 1200
++                easing.type: Easing.InOutCubic
++            }
++        }
++        onFinished: exitOverlay._finish()
++    }
 +}
 diff -u a/src/qml/ro/RoMeasure.qml b/src/qml/ro/RoMeasure.qml
 --- /dev/null
@@ -345,12 +543,99 @@ diff -u a/src/qml/ro/RoMeasure.qml b/src/qml/ro/RoMeasure.qml
 diff -u a/src/qml/ro/RoNavFooter.qml b/src/qml/ro/RoNavFooter.qml
 --- /dev/null
 +++ b/src/qml/ro/RoNavFooter.qml
-@@ -0,0 +1,8 @@
+@@ -0,0 +1,95 @@
 +// SPDX-FileCopyrightText: Project Ro-ASD
 +// SPDX-License-Identifier: GPL-2.0-or-later
 +
 +import QtQuick
++import org.kde.kirigami as Kirigami
++import org.ro.theme as RoTheme
 +
-+// Placeholder: implement per CONTRACT.md (RoNavFooter).
++// Bottom navigation footer replacing upstream stepFooter in Wizard.qml.
 +Item {
++    id: root
++
++    property bool onFinalPage: false
++    property bool nextEnabled: true
++    property bool dark: true
++
++    signal backClicked()
++    signal nextClicked()
++    signal finishClicked()
++
++    readonly property alias finishButton: finishBtn
++    readonly property alias backButton: backBtn
++
++    readonly property real edgeMargin: 2 * Kirigami.Units.gridUnit
++
++    implicitHeight: backBtn.implicitHeight + edgeMargin
++    height: implicitHeight
++
++    RoTheme.RoNavButton {
++        id: backBtn
++
++        anchors.left: parent.left
++        anchors.bottom: parent.bottom
++        anchors.leftMargin: root.edgeMargin
++        anchors.bottomMargin: root.edgeMargin
++
++        variant: 1
++        primary: false
++        dark: root.dark
++
++        text: i18nc("@action:button", "Back")
++        icon.name: "arrow-left-symbolic"
++
++        onClicked: root.backClicked()
++
++        Keys.onEnterPressed: clicked()
++        Keys.onReturnPressed: clicked()
++    }
++
++    RoTheme.RoNavButton {
++        id: nextBtn
++
++        anchors.right: parent.right
++        anchors.bottom: parent.bottom
++        anchors.rightMargin: root.edgeMargin
++        anchors.bottomMargin: root.edgeMargin
++
++        // RoNavButton places the arrow on the pointing side itself (no LayoutMirroring here)
++        visible: !root.onFinalPage
++        enabled: root.nextEnabled
++        variant: 1
++        primary: true
++        dark: root.dark
++
++        text: i18nc("@action:button", "Next")
++        icon.name: "arrow-right-symbolic"
++
++        onClicked: root.nextClicked()
++
++        Keys.onEnterPressed: clicked()
++        Keys.onReturnPressed: clicked()
++    }
++
++    RoTheme.RoNavButton {
++        id: finishBtn
++
++        anchors.right: parent.right
++        anchors.bottom: parent.bottom
++        anchors.rightMargin: root.edgeMargin
++        anchors.bottomMargin: root.edgeMargin
++
++        visible: root.onFinalPage
++        enabled: root.nextEnabled
++        variant: 1
++        primary: true
++        dark: root.dark
++
++        text: i18nc("@action:button", "Finish")
++        icon.name: "dialog-ok-symbolic"
++
++        onClicked: root.finishClicked()
++
++        Keys.onEnterPressed: clicked()
++        Keys.onReturnPressed: clicked()
++    }
 +}

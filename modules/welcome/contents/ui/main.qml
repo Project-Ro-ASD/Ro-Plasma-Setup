@@ -33,48 +33,20 @@ PlasmaSetupComponents.SetupModule {
         implicitWidth: referenceWidth
         implicitHeight: Math.max(panel.implicitHeight + 2 * outerMargin, referenceWidth * 0.5)
 
-        HoverHandler {
-            id: pointer
-            objectName: "ro-welcome-pointer"
-        }
-
-        // Full-bleed background. Clipping is limited to the scene so the
-        // hill layers' overscan stays inside, and the text is never clipped.
-        Item {
-            id: sceneClip
-            anchors.fill: parent
-            clip: true
-            Accessible.ignored: true
-
-            RoTheme.DawnScene {
-                id: scene
-                objectName: "ro-welcome-scene"
-                anchors.fill: parent
-                progress: 0
-                dark: page.darkScheme
-                pointerX: pointer.hovered && page.width > 0
-                          ? Math.max(-1, Math.min(1, pointer.point.position.x / page.width * 2 - 1))
-                          : 0
-                pointerY: pointer.hovered && page.height > 0
-                          ? Math.max(-1, Math.min(1, pointer.point.position.y / page.height * 2 - 1))
-                          : 0
-                // The page has no interactive elements.
-                highlight: false
-                reducedMotion: Kirigami.Units.longDuration === 0
-            }
-        }
-
+        // The wizard draws the full-screen scene; the page holds only the greeting and text.
         Rectangle {
             id: panel
             objectName: "ro-welcome-panel"
-            anchors.centerIn: parent
+            anchors.horizontalCenter: parent.horizontalCenter
+            // Vertically centered in the page area, slightly raised to leave room for the hills.
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: -parent.height * 0.06
             width: Math.max(0, Math.min(page.width > 0 ? page.width : page.referenceWidth,
                                         page.referenceWidth) - 2 * page.outerMargin)
             implicitHeight: column.implicitHeight + 2 * RoTheme.RoTokens.spaceXl
             radius: RoTheme.RoTokens.radiusPanel
-            color: Qt.rgba(page.backgroundColor.r, page.backgroundColor.g,
-                           page.backgroundColor.b, RoTheme.RoTokens.opacityGlass)
-            border.width: RoTheme.RoTokens.borderWidth
+            color: "transparent"
+            border.width: 0
             border.color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g,
                                   Kirigami.Theme.textColor.b, RoTheme.RoTokens.opacityFrameEdge)
 
@@ -85,32 +57,22 @@ PlasmaSetupComponents.SetupModule {
                 anchors.margins: RoTheme.RoTokens.spaceXl
                 spacing: RoTheme.RoTokens.spaceMd
 
-                Image {
-                    id: logo
-                    objectName: "ro-welcome-logo"
-                    readonly property real logoSize: Math.min(Kirigami.Units.gridUnit * 4,
-                                                              page.referenceWidth * 0.25)
+                // Multilingual animated greeting (Merhaba, Hello, Bonjour…).
+                RoTheme.RoGreeting {
+                    id: greeting
+                    objectName: "ro-welcome-greeting"
                     Layout.alignment: Qt.AlignHCenter
-                    Layout.preferredWidth: logoSize
-                    Layout.preferredHeight: logoSize
-                    Layout.bottomMargin: RoTheme.RoTokens.spaceSm
-                    source: RoTheme.RoBrand.logo
-                    sourceSize: Qt.size(Kirigami.Units.gridUnit * 8, Kirigami.Units.gridUnit * 8)
-                    fillMode: Image.PreserveAspectFit
-                    asynchronous: true
-                    smooth: true
-                    mipmap: true
-                    // Drop out of the layout if the logo file is missing.
-                    visible: status !== Image.Error
-                    Accessible.role: Accessible.Graphic
-                    Accessible.name: i18nd("org.ro.plasmasetup", "Ro-ASD logo")
+                    Layout.bottomMargin: RoTheme.RoTokens.spaceLg
+                    fontPixelSize: Kirigami.Units.gridUnit * 4
+                    textColor: Kirigami.Theme.textColor
+                    reducedMotion: Kirigami.Units.longDuration === 0
                 }
 
                 Kirigami.Heading {
                     id: title
                     objectName: "ro-welcome-title"
                     Layout.fillWidth: true
-                    level: 1
+                    level: 2
                     text: i18nd("org.ro.plasmasetup", "Welcome to Ro-ASD")
                     wrapMode: Text.Wrap
                     horizontalAlignment: Text.AlignHCenter
