@@ -8,10 +8,17 @@ FROM registry.fedoraproject.org/fedora:44
 RUN dnf -y install rpm-build rpmdevtools 'dnf-command(builddep)' && dnf clean all
 
 WORKDIR /root/rpmbuild
+# Upstream tarball before the spec COPY: cached across spec edits, and curl -f fails loudly
+# (spectool left SOURCES empty without an error when the download failed).
+# Keep in sync with Version in packaging/fedora/plasma-setup.spec.
+RUN mkdir -p SOURCES && cd SOURCES && \
+    for f in plasma-setup-6.8.2.tar.xz plasma-setup-6.8.2.tar.xz.sig; do \
+      curl -fL --connect-timeout 20 --retry 5 --retry-all-errors -o "$f" \
+        "https://download.kde.org/stable/plasma/6.8.2/$f" || exit 1; \
+    done
 COPY packaging/fedora/plasma-setup.spec SPECS/
-# Separate layers: dependencies and the upstream tarball are cached across patch edits
+# Separate layer: dependencies are cached across patch edits
 RUN dnf -y builddep SPECS/plasma-setup.spec && dnf clean all
-RUN spectool -g -C SOURCES SPECS/plasma-setup.spec
 COPY packaging/fedora/*.patch patches/plasma-setup/*.patch style/RoSetup/qmldir style/RoSetup/*.qml SOURCES/
 RUN rpmbuild -ba SPECS/plasma-setup.spec
 
