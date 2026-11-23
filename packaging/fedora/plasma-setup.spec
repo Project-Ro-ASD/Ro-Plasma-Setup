@@ -29,6 +29,7 @@ Patch2001:      0001-ro-wizard-shell.patch
 Patch2002:      0002-ro-landing-backdrop.patch
 Patch2003:      0003-ro-controls-style.patch
 Patch2004:      0004-ro-account-hostname-layout.patch
+Patch2005:      0005-ro-finished-page.patch
 
 # Ro-ASD control style, installed outside the plasma-setup QML module
 Source10:       qmldir
