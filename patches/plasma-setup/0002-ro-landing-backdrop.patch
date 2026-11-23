@@ -9,3 +9,21 @@ diff -u a/src/qml/LandingComponent.qml b/src/qml/LandingComponent.qml
  
          readonly property bool isLandscape: width >= height
  
+@@ -139,7 +140,7 @@
+                 wrapMode: Text.Wrap
+ 
+                 font.pointSize: 18
+-                color: "white"
++                color: Kirigami.Theme.textColor // Ro: readable on the light and dark dawn scene
+             }
+ 
+             Button {
+@@ -188,7 +189,7 @@
+                 wrapMode: Text.Wrap
+ 
+                 level: 5
+-                color: "white"
++                color: Kirigami.Theme.textColor // Ro: readable on the light and dark dawn scene
+             }
+ 
+             SessionMenu {

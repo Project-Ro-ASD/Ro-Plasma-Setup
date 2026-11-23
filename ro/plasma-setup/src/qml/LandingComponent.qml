@@ -140,7 +140,7 @@ Item {
                 wrapMode: Text.Wrap
 
                 font.pointSize: 18
-                color: "white"
+                color: Kirigami.Theme.textColor // Ro: readable on the light and dark dawn scene
             }
 
             Button {
@@ -189,7 +189,7 @@ Item {
                 wrapMode: Text.Wrap
 
                 level: 5
-                color: "white"
+                color: Kirigami.Theme.textColor // Ro: readable on the light and dark dawn scene
             }
 
             SessionMenu {
