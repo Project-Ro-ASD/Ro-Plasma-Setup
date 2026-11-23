@@ -33,15 +33,22 @@ THEME_IMPORT = "file:///usr/share/ro-theme/qml/org/ro/theme"
 THEME_LOGO = "file:///usr/share/ro-theme/brand/roasd-logo.png"
 RO_PAGES = {
     "welcome": {"id": "org.ro.plasmasetup.welcome", "weight": 1},
+    # PR-03 skeleton pages: frame only, content provided separately
+    "ro-family": {"id": "org.ro.plasmasetup.family", "weight": 110},
+    "ro-system": {"id": "org.ro.plasmasetup.system", "weight": 120},
+    "ro-preferences": {"id": "org.ro.plasmasetup.preferences", "weight": 130},
+    "ro-ready": {"id": "org.ro.plasmasetup.ready", "weight": 140},
 }
+RO_WEIGHTS = (1, 110, 120, 130, 140, 190)
 # English source text of each labelled item; checked against the page QML by the unit tests.
 PAGE_TEXT = {
     "welcome": {
         "title": "Welcome to Ro-ASD",
         "body": "A few short steps will set up your computer: keyboard, account, time and network.",
         "hint": "You can change every choice later in System Settings.",
-        "logo_accessible_name": "Ro-ASD logo",
     },
+    # Skeleton pages carry no text of their own
+    "ro-family": {}, "ro-system": {}, "ro-preferences": {}, "ro-ready": {},
 }
 # Card widths for the layout checks: narrow and the wizard's maximum (30 grid units of 18 px).
 CARD_WIDTHS = (320, 540)
@@ -112,7 +119,7 @@ def validate_order(pages):
         require(type(weight) is int and 0 <= weight <= 200, f"{ident}: weight must be an integer in [0, 200]")
         require(weight not in weights, f"duplicate weight {weight}: {ident}")
         if ident.startswith("org.ro."):
-            require(weight in (1, 190), f"{ident}: reserved Ro test weights are 1 and 190")
+            require(weight in RO_WEIGHTS, f"{ident}: reserved Ro weights are {RO_WEIGHTS}")
         ids.add(ident)
         weights.add(weight)
     ordered = sorted(pages, key=lambda page: page["weight"])
