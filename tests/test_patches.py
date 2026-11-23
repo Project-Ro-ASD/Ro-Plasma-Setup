@@ -1,0 +1,195 @@
+"""Patch, QML contract, and policy checks for Ro-ASD plasma-setup."""
+from collections import Counter
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+CONTROLLER_RE = re.compile(r"\b(?:AccountController|HostnameUtil)\.\w+")
+I18N_RE = re.compile(
+    r'\bi18n(\w*)\(\s*"((?:[^"\\]|\\.)*)"(?:\s*,\s*"((?:[^"\\]|\\.)*)")?'
+)
+ALLOWED_SHELL_I18NC = {
+    ("@action:button", "Back"),
+    ("@action:button", "Next"),
+    ("@action:button", "Finish"),
+}
+ATTRIBUTION_RE = re.compile(
+    r"claude|anthropic|generated with|co-authored-by|gemini|copilot|chatgpt",
+    re.IGNORECASE,
+)
+
+
+def _extract_i18n_literals(text: str) -> list[str]:
+    literals: list[str] = []
+    for match in I18N_RE.finditer(text):
+        suffix, first, second = match.groups()
+        literals.append(first)
+        if suffix.startswith("c") and second is not None:
+            literals.append(second)
+    return literals
+
+
+class PatchTests(unittest.TestCase):
+    def test_make_patches_check_passes(self):
+        proc = subprocess.run(
+            [sys.executable, str(ROOT / "tools/make-patches.py"), "--check"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+
+    def test_ro_qml_files_listed_in_cmake(self):
+        ro_qml_dir = ROOT / "ro/plasma-setup/src/qml/ro"
+        cmake_text = (ROOT / "ro/plasma-setup/src/CMakeLists.txt").read_text(encoding="utf-8")
+        qml_files = sorted(ro_qml_dir.glob("*.qml"))
+        self.assertTrue(qml_files, f"No QML files found in {ro_qml_dir}")
+        for qml_file in qml_files:
+            entry = f"qml/ro/{qml_file.name}"
+            self.assertRegex(
+                cmake_text,
+                rf'(?:^|[\s"\']){re.escape(entry)}(?:$|[\s"\'])',
+                f"{entry} is not listed in ro/plasma-setup/src/CMakeLists.txt",
+            )
+
+    def test_account_and_hostname_preserve_controllers_and_i18n(self):
+        for module in ("account", "hostname"):
+            with self.subTest(module=module):
+                up_text = (
+                    ROOT / "upstream/plasma-setup-6.8.2/modules" / module / "contents/ui/main.qml"
+                ).read_text(encoding="utf-8")
+                ro_text = (
+                    ROOT / "ro/plasma-setup/modules" / module / "contents/ui/main.qml"
+                ).read_text(encoding="utf-8")
+                self.assertEqual(
+                    Counter(CONTROLLER_RE.findall(ro_text)),
+                    Counter(CONTROLLER_RE.findall(up_text)),
+                )
+                self.assertEqual(
+                    Counter(_extract_i18n_literals(ro_text)),
+                    Counter(_extract_i18n_literals(up_text)),
+                )
+
+    def test_shell_adds_no_user_visible_text(self):
+        for name in ("Wizard.qml", "LandingComponent.qml"):
+            with self.subTest(shell_file=name):
+                up_text = (ROOT / "upstream/plasma-setup-6.8.2/src/qml" / name).read_text(encoding="utf-8")
+                ro_text = (ROOT / "ro/plasma-setup/src/qml" / name).read_text(encoding="utf-8")
+                self.assertEqual(
+                    set(_extract_i18n_literals(ro_text)),
+                    set(_extract_i18n_literals(up_text)),
+                )
+
+        ro_qml_dir = ROOT / "ro/plasma-setup/src/qml/ro"
+        for qml_file in sorted(ro_qml_dir.glob("*.qml")):
+            with self.subTest(ro_file=qml_file.name):
+                text = qml_file.read_text(encoding="utf-8")
+                self.assertIsNone(
+                    re.search(r"\bi18n(?!c\b)\w*\s*\(", text),
+                    f"Disallowed i18n/i18nd call in {qml_file.name}",
+                )
+                for call in re.finditer(r"\bi18nc\s*\(", text):
+                    parsed = re.match(
+                        r'\bi18nc\s*\(\s*"((?:[^"\\]|\\.)*)"\s*,\s*"((?:[^"\\]|\\.)*)"\s*\)',
+                        text[call.start():],
+                    )
+                    self.assertIsNotNone(parsed, f"Unrecognized i18nc call in {qml_file.name}")
+                    self.assertIn((parsed.group(1), parsed.group(2)), ALLOWED_SHELL_I18NC)
+
+    def test_contract_declarations_exist_in_qml(self):
+        ro_qml_dir = ROOT / "ro/plasma-setup/src/qml/ro"
+        contract_lines = (ro_qml_dir / "CONTRACT.md").read_text(encoding="utf-8").splitlines()
+
+        expected: dict[str, list[tuple[str, str]]] = {}
+        current_qml: str | None = None
+        in_fence = False
+
+        for raw_line in contract_lines:
+            heading = re.match(r"^##\s+([A-Za-z0-9_]+\.qml)\s*(?:\(|$)", raw_line)
+            if heading:
+                current_qml = heading.group(1)
+                expected.setdefault(current_qml, [])
+                in_fence = False
+                continue
+            if raw_line.startswith("## "):
+                current_qml = None
+                in_fence = False
+                continue
+            if current_qml is None:
+                continue
+            if raw_line.strip().startswith("```"):
+                in_fence = not in_fence
+                continue
+            if not in_fence:
+                continue
+
+            line = re.sub(r"//.*$", "", raw_line).strip()
+            if not line:
+                continue
+            if match := re.match(r"^(?:readonly\s+)?property\s+\S+\s+(\w+)\b", line):
+                expected[current_qml].append(("property", match.group(1)))
+            elif match := re.match(r"^signal\s+(\w+)\b", line):
+                expected[current_qml].append(("signal", match.group(1)))
+            elif match := re.match(r"^function\s+(\w+)\b", line):
+                expected[current_qml].append(("function", match.group(1)))
+
+        self.assertTrue(expected, "No QML component sections parsed from CONTRACT.md")
+        for qml_name, members in expected.items():
+            self.assertTrue(members, f"No members listed for {qml_name} in CONTRACT.md")
+            qml_text = (ro_qml_dir / qml_name).read_text(encoding="utf-8")
+            for kind, name in members:
+                with self.subTest(qml=qml_name, kind=kind, name=name):
+                    if kind == "property":
+                        pattern = (
+                            rf"(?m)^\s*(?:(?:readonly|required|default)\s+)*property\s+"
+                            rf"(?:alias|[\w.]+(?:\s*<\s*[\w.]+\s*>)?)\s+{re.escape(name)}\b"
+                            rf"|^\s*alias\s+{re.escape(name)}\b"
+                        )
+                    elif kind == "signal":
+                        pattern = rf"(?m)^\s*signal\s+{re.escape(name)}\b"
+                    else:
+                        pattern = rf"(?m)^\s*function\s+{re.escape(name)}\b"
+                    self.assertRegex(qml_text, pattern)
+
+    def test_skeleton_pages(self):
+        for page in ("ro-family", "ro-system", "ro-preferences", "ro-ready"):
+            with self.subTest(page=page):
+                mod_dir = ROOT / "modules" / page
+                meta = json.loads((mod_dir / "metadata.json").read_text(encoding="utf-8"))
+                self.assertTrue(meta["KPlugin"]["Id"].startswith("org.ro.plasmasetup."))
+                weight = meta["X-KDE-Weight"]
+                self.assertIsInstance(weight, int)
+                self.assertNotIsInstance(weight, bool)
+                self.assertTrue(100 < weight < 200, f"{page}: weight {weight} not in (100, 200)")
+
+                qml_text = (mod_dir / "contents/ui/main.qml").read_text(encoding="utf-8")
+                self.assertIsNone(re.search(r"\b(?:Text|Label|Image)\s*\{", qml_text))
+                self.assertNotIn("i18n", qml_text)
+                self.assertRegex(qml_text, r'objectName\s*:\s*"ro-page-slot"')
+
+    def test_no_ai_attribution_in_tracked_files(self):
+        proc = subprocess.run(
+            ["git", "ls-files", "-z", "--", "ro", "modules", "patches", "packaging", "style"],
+            cwd=ROOT,
+            capture_output=True,
+            check=True,
+        )
+        tracked = [p for p in proc.stdout.decode("utf-8", errors="replace").split("\0") if p]
+        for rel in tracked:
+            path = ROOT / rel
+            if not path.is_file():
+                continue
+            raw = path.read_bytes()
+            if b"\x00" in raw:
+                continue
+            text = raw.decode("utf-8", errors="replace")
+            match = ATTRIBUTION_RE.search(text)
+            self.assertIsNone(
+                match,
+                f"Disallowed attribution {match.group(0)!r} in {rel}" if match else "",
+            )
