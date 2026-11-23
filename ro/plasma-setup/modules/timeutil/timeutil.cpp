@@ -10,6 +10,7 @@
 #include <QCollator>
 #include <QDBusPendingCallWatcher>
 #include <QDateTime>
+#include <QHash>
 #include <QLocale>
 #include <QTimeZone>
 
@@ -87,6 +88,18 @@ QVariantList TimeUtil::zones() const
         if (!id.contains('/') || id.startsWith("Etc/")) {
             continue;
         }
+        // Ro: only canonical zones of a country; skips legacy links such as US/Alaska or
+        // Asia/Istanbul, which would otherwise show up as duplicates without a country.
+        const KCountry country = KTimeZone::country(id.constData());
+        if (!country.isValid()) {
+            continue;
+        }
+        const QList<const char *> countryZones = country.timeZoneIds();
+        if (std::none_of(countryZones.cbegin(), countryZones.cend(), [&id](const char *zone) {
+                return id == zone;
+            })) {
+            continue;
+        }
         m_zones.append(zoneMap(QString::fromUtf8(id), now));
     }
 
@@ -128,6 +141,25 @@ QString TimeUtil::guessTimeZone(const QString &locale) const
         territoryCode = locale.mid(separator + 1);
     } else if (!locale.isEmpty()) {
         territoryCode = QLocale::territoryToCode(QLocale(locale).territory());
+    }
+
+    // Ro: countries with several zones list them alphabetically (US starts with Anchorage);
+    // use the zone most people there live in.
+    static const QHash<QString, QString> mainZone = {
+        {u"US"_s, u"America/New_York"_s},     {u"CA"_s, u"America/Toronto"_s},
+        {u"MX"_s, u"America/Mexico_City"_s},  {u"BR"_s, u"America/Sao_Paulo"_s},
+        {u"AR"_s, u"America/Argentina/Buenos_Aires"_s}, {u"CL"_s, u"America/Santiago"_s},
+        {u"EC"_s, u"America/Guayaquil"_s},    {u"RU"_s, u"Europe/Moscow"_s},
+        {u"UA"_s, u"Europe/Kyiv"_s},          {u"KZ"_s, u"Asia/Almaty"_s},
+        {u"CN"_s, u"Asia/Shanghai"_s},        {u"ID"_s, u"Asia/Jakarta"_s},
+        {u"AU"_s, u"Australia/Sydney"_s},     {u"NZ"_s, u"Pacific/Auckland"_s},
+        {u"DE"_s, u"Europe/Berlin"_s},        {u"ES"_s, u"Europe/Madrid"_s},
+        {u"PT"_s, u"Europe/Lisbon"_s},        {u"MN"_s, u"Asia/Ulaanbaatar"_s},
+        {u"CD"_s, u"Africa/Kinshasa"_s},      {u"MY"_s, u"Asia/Kuala_Lumpur"_s},
+    };
+    territoryCode = territoryCode.toUpper();
+    if (const auto it = mainZone.constFind(territoryCode); it != mainZone.cend() && QTimeZone(it->toUtf8()).isValid()) {
+        return *it;
     }
 
     if (!territoryCode.isEmpty()) {
