@@ -6,7 +6,7 @@
 #   tools/preview.sh shot NAME                               screenshot to preview-out/NAME.png
 #   tools/preview.sh fit                                     window to full screen (no window manager)
 #   tools/preview.sh click X Y | key KEYS | type TEXT         drive the wizard (xdotool)
-#   tools/preview.sh rec NAME SECONDS                       screen recording to preview-out/NAME.mp4
+#   tools/preview.sh rec NAME SECONDS                       screen recording to preview-out/NAME.webm
 #   VIEW_ALPHA=0-255 tools/preview.sh start ...              translucent list backgrounds (preview only)
 #   tools/preview.sh log | stop
 set -euo pipefail
@@ -44,7 +44,7 @@ start)
         exec dbus-run-session -- /usr/libexec/plasma-setup > /out/plasma-setup.log 2>&1' >/dev/null
     echo "started $name ($scheme)";;
 fit)   x sh -c 'w=$(xdotool search --onlyvisible --name "Plasma Setup" | tail -1); xdotool windowmove $w 0 0 windowsize $w 1920 1080';;
-rec)   x sh -c "ffmpeg -loglevel error -y -f x11grab -framerate 30 -video_size 1920x1080 -i :1 -t $3 -vf scale=1280:-2 -c:v libx264 -pix_fmt yuv420p /out/$2.mp4" && echo "$out/$2.mp4";;
+rec)   x sh -c "ffmpeg -loglevel error -y -f x11grab -framerate 30 -video_size 1920x1080 -i :1 -t $3 -vf scale=1280:-2 -c:v libvpx-vp9 -deadline realtime -cpu-used 8 -b:v 3M /out/$2.webm" && echo "$out/$2.webm";;
 shot)  x import -window root "/out/$2.png" && echo "$out/$2.png";;
 click) x xdotool mousemove "$2" "$3" click 1;;
 key)   shift; x xdotool key "$@";;
