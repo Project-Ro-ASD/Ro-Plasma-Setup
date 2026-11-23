@@ -1,0 +1,356 @@
+diff -u a/src/CMakeLists.txt b/src/CMakeLists.txt
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -44,6 +44,10 @@
+         qml/SessionMenu.qml
+         qml/Wizard.qml
+         qml/LandingComponent.qml
++        qml/ro/RoBackdrop.qml
++        qml/ro/RoMeasure.qml
++        qml/ro/RoNavFooter.qml
++        qml/ro/RoExit.qml
+ )
+ 
+ target_link_libraries(plasma-setup
+diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
+--- a/src/qml/Wizard.qml
++++ b/src/qml/Wizard.qml
+@@ -34,6 +34,10 @@
+ 
+     readonly property bool onFinalPage: currentIndex === (stepCount - 1)
+ 
++    // Ro: full-screen dawn scene instead of the page background (PSU-07 G)
++    background: Item {}
++    readonly property bool roReducedMotion: Kirigami.Units.longDuration === 0
++
+     // step animation
+     // manually doing the animation is more performant and less glitchy with window resize than a SwipeView
+     property real previousStepItemX: 0
+@@ -42,8 +46,8 @@
+ 
+     NumberAnimation on previousStepItemX {
+         id: previousStepAnim
+-        duration: 400
+-        easing.type: Easing.OutExpo
++        duration: root.roReducedMotion ? 0 : 850 // Ro: slower slide
++        easing.type: Easing.InOutCubic
+         onFinished: {
+             if (root.previousStepItemX != 0) {
+                 root.previousStepItem.visible = false;
+@@ -53,14 +57,14 @@
+ 
+     NumberAnimation on currentStepItemX {
+         id: currentStepAnim
+-        duration: 400
+-        easing.type: Easing.OutExpo
++        duration: root.roReducedMotion ? 0 : 850 // Ro: slower slide
++        easing.type: Easing.InOutCubic
+     }
+ 
+     NumberAnimation on nextStepItemX {
+         id: nextStepAnim
+-        duration: 400
+-        easing.type: Easing.OutExpo
++        duration: root.roReducedMotion ? 0 : 850 // Ro: slower slide
++        easing.type: Easing.InOutCubic
+         onFinished: {
+             if (root.nextStepItemX != 0) {
+                 root.nextStepItem.visible = false;
+@@ -108,7 +112,7 @@
+         currentIndex++;
+ 
+         if (root.onFinalPage) {
+-            finishButton.forceActiveFocus(Qt.TabFocusReason);
++            roFooter.finishButton.forceActiveFocus(Qt.TabFocusReason);
+         }
+ 
+         stepHeading.changeText(currentStepItem.name);
+@@ -148,6 +152,26 @@
+         }
+     }
+ 
++    // Ro: one scene behind the landing page and all steps
++    RoBackdrop {
++        id: roBackdrop
++        anchors.fill: parent
++        progress: root.showingLanding || root.stepCount < 2 ? 0 : root.currentIndex / (root.stepCount - 1)
++        finale: !root.showingLanding && root.onFinalPage
++        hillDrop: root.showingLanding ? 0 : roMeasure.dropFor(root.currentIndex)
++        contentBottom: root.showingLanding ? -1 : roMeasure.contentBottom(root.currentIndex)
++    }
++
++    RoMeasure {
++        id: roMeasure
++        repeater: stepsRepeater
++        reference: root
++        viewHeight: root.height
++    }
++    // Ro: measure a page once it is the visible step (layout settled on the next frame)
++    onCurrentIndexChanged: Qt.callLater(() => roMeasure.measure(root.currentIndex))
++    onShowingLandingChanged: Qt.callLater(() => roMeasure.measure(root.currentIndex))
++
+     LandingComponent {
+         id: landingComponent
+         anchors.fill: parent
+@@ -223,10 +247,11 @@
+             Kirigami.Theme.inherit: false
+             Kirigami.Theme.colorSet: Kirigami.Theme.Window
+ 
+-            color: Kirigami.Theme.backgroundColor
+-            clip: true
++            // Ro: no card; the steps float over the scene, slides are not cut at the card edge
++            color: "transparent"
++            clip: false
+ 
+-            radius: Kirigami.Settings.isMobile ? 0 : Kirigami.Units.cornerRadius + 8
++            radius: 0
+ 
+             anchors {
+                 // On mobile, behave like a full-height page (no floating card)
+@@ -236,6 +261,8 @@
+ 
+                 // Only center the floating card on desktop
+                 centerIn: Kirigami.Settings.isMobile ? undefined : parent
++                // Ro: content sits above the centre, the hills keep the lower part
++                verticalCenterOffset: Kirigami.Settings.isMobile ? 0 : -stepsComponent.height * 0.12
+             }
+ 
+             width: Kirigami.Settings.isMobile ? undefined : parent.width * 0.4
+@@ -259,11 +286,15 @@
+                     id: stepHeading
+                     opacity: 0
+                     horizontalAlignment: Text.AlignHCenter
+-                    font.pointSize: 18
++                    // Ro heading: Inter SemiBold, 3 % of the screen height, near the top
++                    font.family: "Inter"
++                    font.weight: Font.DemiBold
++                    font.pixelSize: Math.round(root.height * 0.03)
++                    font.letterSpacing: 0.3
+ 
+                     Layout.fillWidth: true
+                     Layout.alignment: Qt.AlignHCenter
+-                    Layout.topMargin: Kirigami.Units.gridUnit
++                    Layout.topMargin: root.height * 0.05
+ 
+                     property string toText
+ 
+@@ -291,7 +322,10 @@
+ 
+                 Item {
+                     Layout.fillWidth: true
+-                    Layout.fillHeight: true
++                    // Ro: fixed page area, content close to the heading
++                    Layout.preferredHeight: root.height * 0.5
++                    Layout.alignment: Qt.AlignTop
++                    Layout.topMargin: root.height * 0.02
+ 
+                     // setup steps
+                     Repeater {
+@@ -302,9 +336,15 @@
+                     }
+                 }
+ 
++                // Ro: room left for the hills; the footer lives in the screen corners (RoNavFooter)
++                Item {
++                    Layout.fillHeight: true
++                }
++
+                 // bottom footer
+                 RowLayout {
+                     id: stepFooter
++                    visible: false // Ro: replaced by RoNavFooter
+ 
+                     Layout.fillWidth: true
+                     Layout.alignment: Qt.AlignBottom
+@@ -369,6 +409,41 @@
+         }
+     }
+ 
++    // Ro: Back / Next / Finish in the screen corners
++    RoNavFooter {
++        id: roFooter
++        anchors {
++            left: parent.left
++            right: parent.right
++            bottom: parent.bottom
++        }
++        visible: !root.showingLanding
++        opacity: stepsComponent.opacity
++        enabled: stepsComponent.enabled
++        onFinalPage: root.onFinalPage
++        nextEnabled: root.currentModule?.nextEnabled ?? false
++        dark: roBackdrop.scene ? roBackdrop.scene.dark : true
++
++        onBackClicked: root.requestPreviousPage()
++        onNextClicked: root.requestNextPage()
++        onFinishClicked: {
++            // Ensure Finish can only be clicked once, like upstream.
++            root.currentModule.nextEnabled = false;
++            roExit.start();
++        }
++    }
++
++    // Ro: Finish → dawn scene melts into the system's splash surface, then upstream finishes
++    RoExit {
++        id: roExit
++        anchors.fill: parent
++        content: overlaySteps
++        footer: roFooter
++        backdrop: roBackdrop
++        dark: roFooter.dark
++        onDone: root.finishFinalPage()
++    }
++
+     /*!
+     * Delegate that represents each page in the wizard.
+     */
+@@ -397,7 +472,7 @@
+             )
+         }
+ 
+-        clip: true
++        clip: false // Ro: pages slide across the whole screen
+         topPadding: Kirigami.Units.gridUnit
+         bottomPadding: 0
+         leftPadding: Kirigami.Units.gridUnit
+diff -u a/src/qml/ro/RoBackdrop.qml b/src/qml/ro/RoBackdrop.qml
+--- /dev/null
++++ b/src/qml/ro/RoBackdrop.qml
+@@ -0,0 +1,8 @@
++// SPDX-FileCopyrightText: Project Ro-ASD
++// SPDX-License-Identifier: GPL-2.0-or-later
++
++import QtQuick
++
++// Placeholder: implement per CONTRACT.md (RoBackdrop).
++Item {
++}
+diff -u a/src/qml/ro/RoExit.qml b/src/qml/ro/RoExit.qml
+--- /dev/null
++++ b/src/qml/ro/RoExit.qml
+@@ -0,0 +1,8 @@
++// SPDX-FileCopyrightText: Project Ro-ASD
++// SPDX-License-Identifier: GPL-2.0-or-later
++
++import QtQuick
++
++// Placeholder: implement per CONTRACT.md (RoExit).
++Item {
++}
+diff -u a/src/qml/ro/RoMeasure.qml b/src/qml/ro/RoMeasure.qml
+--- /dev/null
++++ b/src/qml/ro/RoMeasure.qml
+@@ -0,0 +1,101 @@
++// SPDX-FileCopyrightText: Project Ro-ASD
++// SPDX-License-Identifier: GPL-2.0-or-later
++
++import QtQuick
++import QtQuick.Controls
++
++/*!
++ * Measures where each wizard page's visible content ends, so the dawn scene can keep
++ * its hills below the text (Ro-Theme-Docs 26, PSU-07). No visuals.
++ *
++ * A page is measured when it becomes the current, visible step. The hills only ever
++ * go down: dropFor(i) is the largest drop any page up to i needed, plus a small step.
++ */
++Item {
++    id: measure
++
++    property Item repeater
++    property Item reference
++    property real viewHeight: reference ? reference.height : 0
++
++    // bottoms[i]: bottom edge of page i's content in reference coordinates, -1 = not measured yet
++    property var bottoms: []
++
++    // The scene's back hill crest sits at ~58.2 % of the height; keep 4 % of air under the text.
++    readonly property real crest: 0.582
++    readonly property real air: 0.04
++    // Each step lowers the hills a little more, even when the text is short.
++    readonly property real stepDrop: 0.025
++
++    visible: false
++
++    function contentBottom(index: int): real {
++        return index >= 0 && index < bottoms.length && bottoms[index] !== undefined ? bottoms[index] : -1;
++    }
++
++    function dropFor(index: int): real {
++        if (viewHeight <= 0 || index < 0) {
++            return 0;
++        }
++        let need = 0;
++        for (let j = 0; j <= index && j < bottoms.length; j++) {
++            const b = bottoms[j];
++            if (b !== undefined && b >= 0) {
++                need = Math.max(need, (b + viewHeight * air) / viewHeight - crest);
++            }
++        }
++        return Math.max(0, need) + stepDrop * index;
++    }
++
++    function measure(index: int): void {
++        if (!repeater || !reference || index < 0 || index >= repeater.count) {
++            return;
++        }
++        const page = repeater.itemAt(index);
++        if (!page || !page.visible || !page.contentItem) {
++            return; // not on screen yet; measured when it becomes current
++        }
++        const b = bottomOf(page.contentItem);
++        if (b <= 0) {
++            return;
++        }
++        const next = bottoms.slice();
++        while (next.length <= index) {
++            next.push(-1);
++        }
++        next[index] = b;
++        bottoms = next; // reassign so bindings to bottoms/dropFor update
++    }
++
++    // Lowest bottom edge of the page's real content. Containers are walked into; spacers,
++    // hidden or transparent items and input helpers are not content.
++    function bottomOf(root: Item): real {
++        let bottom = 0;
++        const pageHeight = root.height;
++        const walk = (item, depth) => {
++            for (const child of item.children) {
++                if (!child.visible || child.opacity < 0.05 || child.width <= 0 || child.height <= 0) {
++                    continue;
++                }
++                const kind = String(child);
++                // Bare items stretched by Layout.fillHeight are spacers
++                if (child.children.length === 0 && kind.startsWith("QQuickItem")) {
++                    continue;
++                }
++                // Invisible helpers: Kirigami wheel filter, mouse areas, scroll bars
++                if (/^(WheelFilterItem|QQuickMouseArea|ScrollBar|QQuickScrollBar)/.test(kind)) {
++                    continue;
++                }
++                // Page-filling containers (layouts, scroll views, forms) are not content: look inside
++                const container = child.height > pageHeight * 0.5 || (!(child instanceof Control) && !(child instanceof Text));
++                if (depth < 8 && child.children.length > 0 && container) {
++                    walk(child, depth + 1);
++                } else {
++                    bottom = Math.max(bottom, child.mapToItem(reference, 0, child.height).y);
++                }
++            }
++        };
++        walk(root, 0);
++        return bottom;
++    }
++}
+diff -u a/src/qml/ro/RoNavFooter.qml b/src/qml/ro/RoNavFooter.qml
+--- /dev/null
++++ b/src/qml/ro/RoNavFooter.qml
+@@ -0,0 +1,8 @@
++// SPDX-FileCopyrightText: Project Ro-ASD
++// SPDX-License-Identifier: GPL-2.0-or-later
++
++import QtQuick
++
++// Placeholder: implement per CONTRACT.md (RoNavFooter).
++Item {
++}
