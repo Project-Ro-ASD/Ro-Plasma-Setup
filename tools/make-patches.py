@@ -29,6 +29,10 @@ GROUPS = {
     "0006-ro-translucent-lists": ["modules/language/contents/ui/main.qml",
                                   "modules/keyboard/contents/ui/main.qml",
                                   "modules/prepare/contents/ui/main.qml"],
+    "0007-ro-time-page": ["modules/time/contents/ui/main.qml",
+                          "modules/timeutil/CMakeLists.txt",
+                          "modules/timeutil/timeutil.cpp",
+                          "modules/timeutil/timeutil.h"],
 }
 
 
