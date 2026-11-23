@@ -30,6 +30,10 @@ start)
     podman rm -f "$name" >/dev/null 2>&1 || true
     podman run -d --name "$name" --hostname localhost "${mounts[@]}" -e SCHEME="$scheme" -e VIEW_ALPHA="${VIEW_ALPHA:-}" ro-plasma-setup-preview sh -c '
         export HOME=/tmp/home DISPLAY=:1 QT_QPA_PLATFORM=xcb QT_QPA_PLATFORMTHEME=kde
+        # No desktop portal in the container: it inotify-watches the mounted host fonts and
+        # every SELinux denial becomes a desktop notification on the host
+        rm -f /usr/share/dbus-1/services/org.freedesktop.portal.* /usr/share/dbus-1/services/org.freedesktop.impl.portal.*
+        export QT_NO_XDG_DESKTOP_PORTAL=1
         mkdir -p $HOME/.config && fc-cache -f >/dev/null 2>&1
         { cat /usr/share/color-schemes/$SCHEME.colors; printf "\n[General]\nColorScheme=$SCHEME\n[KDE]\nwidgetStyle=Breeze\n"; } > $HOME/.config/kdeglobals
         # VIEW_ALPHA (0-255): translucent list/view backgrounds, to preview that option
