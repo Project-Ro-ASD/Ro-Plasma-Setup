@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2025 Kristen McWilliam <kristen@kde.org>
+// SPDX-FileCopyrightText: Project Ro-ASD
 //
 // SPDX-License-Identifier: LGPL-2.1-or-later
 
@@ -76,71 +77,97 @@ PlasmaSetupComponents.SetupModule {
 
         Item {
             id: centered
-            width: Math.min(scroll.availableWidth, Kirigami.Units.gridUnit * 32)
-            height: scroll.availableHeight
-            anchors.horizontalCenter: parent.horizontalCenter
+
+            width: scroll.availableWidth
+            height: mainColumn.implicitHeight
 
             ColumnLayout {
                 id: mainColumn
-                anchors.centerIn: parent
-                width: parent.width - Kirigami.Units.gridUnit * 2
 
-                spacing: Kirigami.Units.gridUnit
+                anchors.top: parent.top
+                anchors.topMargin: 0
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: Math.min(root.cardWidth, 420)
+
+                spacing: 0
+
+                Kirigami.Icon {
+                    id: deviceIcon
+
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.preferredWidth: 72
+                    Layout.preferredHeight: 72
+
+                    source: "computer-symbolic"
+                    opacity: 0.85
+                }
 
                 Label {
                     id: titleLabel
+
                     Layout.fillWidth: true
+                    Layout.topMargin: 14
+                    Layout.bottomMargin: 28
+
                     wrapMode: Text.Wrap
                     horizontalAlignment: Text.AlignHCenter
                     text: i18nc("@info:usagetip", "What should this device be called?")
                 }
 
-                Kirigami.FormLayout {
+                Label {
                     Layout.fillWidth: true
+                    Layout.bottomMargin: 6
 
-                    TextField {
-                        id: hostnameField
+                    text: i18nc("@label:textbox", "Hostname:")
+                    font.pixelSize: Kirigami.Theme.defaultFont.pixelSize * 0.92
+                    font.weight: Font.Medium
+                    color: Qt.alpha(Kirigami.Theme.textColor, 0.75)
+                }
 
-                        Kirigami.FormData.label: i18nc("@label:textbox", "Hostname:")
-                        inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
+                TextField {
+                    id: hostnameField
 
-                        Layout.fillWidth: true
-                        Layout.minimumWidth: 0
+                    Layout.fillWidth: true
+                    Layout.minimumWidth: 0
+                    Layout.preferredHeight: 44
 
-                        text: HostnameUtil.hostname
-                        onTextChanged: {
-                            root.hasEdited = true;
-                            root.validationPending = true;
-                            validationDebouncer.reset();
-                        }
+                    inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
 
-                        onAccepted: {
-                            if (root.nextEnabled) {
-                                root.nextRequested();
-                            }
-                        }
+                    text: HostnameUtil.hostname
+                    onTextChanged: {
+                        root.hasEdited = true;
+                        root.validationPending = true;
+                        validationDebouncer.reset();
+                    }
 
-                        onEditingFinished: {
-                            HostnameUtil.hostname = text;
-                            // `onEditingFinished` means the user pressed Enter or
-                            // moved focus away so we want to validate immediately
-                            // rather than waiting for the debouncer.
-                            validationDebouncer.stop();
-                            root.updateValidation();
+                    onAccepted: {
+                        if (root.nextEnabled) {
+                            root.nextRequested();
                         }
                     }
 
-                    Kirigami.InlineMessage {
-                        Layout.fillWidth: true
-                        visible: root.hasEdited && !root.validationPending && root.debouncedHostnameMessage.length > 0
-                        text: root.debouncedHostnameMessage
-                        type: Kirigami.MessageType.Error
+                    onEditingFinished: {
+                        HostnameUtil.hostname = text;
+                        // `onEditingFinished` means the user pressed Enter or
+                        // moved focus away so we want to validate immediately
+                        // rather than waiting for the debouncer.
+                        validationDebouncer.stop();
+                        root.updateValidation();
                     }
+                }
 
-                    PlasmaSetupComponents.Debouncer {
-                        id: validationDebouncer
-                        onDebounced: root.updateValidation()
-                    }
+                Kirigami.InlineMessage {
+                    Layout.fillWidth: true
+                    Layout.topMargin: 6
+
+                    visible: root.hasEdited && !root.validationPending && root.debouncedHostnameMessage.length > 0
+                    text: root.debouncedHostnameMessage
+                    type: Kirigami.MessageType.Error
+                }
+
+                PlasmaSetupComponents.Debouncer {
+                    id: validationDebouncer
+                    onDebounced: root.updateValidation()
                 }
             }
         }
