@@ -4,14 +4,17 @@ Ro-ASD-specific first-boot presentation and extensions for KDE Plasma Setup.
 Upstream owns account creation, authentication, session handling and completion.
 
 PR-01 defines the architecture. PR-02 adds an isolated development test harness;
-there are no production Ro pages or replacement wizard.
+there are no production Ro pages or replacement wizard. PR-03 moves from add-on
+pages to a patched rebuild of Fedora's plasma-setup 6.8.2.
 
 - [Architecture decision and implementation gates](docs/ARCHITECTURE-PR-01.md)
+- [PR-03 architecture: Ro rebuild of plasma-setup 6.8.2](docs/ARCHITECTURE-PR-03.md)
 - [Source findings and reproduction](docs/RESEARCH-PR-01.md)
 - [Pinned research baseline (6.8.2)](docs/research/baseline-2026-11-03.json)
 - [Historical PR-01 baseline (6.7.5)](docs/research/baseline-2026-10-09.json)
 - [Development harness, environment and test commands](docs/DEVELOPMENT-HARNESS.md)
 - [PR-02 validation report](docs/validation/PR-02.md)
+- [PR-03 validation report](docs/validation/PR-03.md)
 - [6.8.2 repin validation report](docs/validation/REPIN-6.8.2.md)
 
 The proposal was written against `plasma-setup-6.7.5-1.fc44`; the research and
