@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2025 Carl Schwan <carl@carlschwan.eu>
 // SPDX-FileCopyrightText: 2025 Kristen McWilliam <kristen@kde.org>
+// SPDX-FileCopyrightText: Project Ro-ASD
 //
 // SPDX-License-Identifier: LGPL-2.0-or-later
 
@@ -11,6 +12,7 @@
 #include <QApplication>
 #include <QCommandLineOption>
 #include <QCommandLineParser>
+#include <QFile>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickStyle>
@@ -27,8 +29,14 @@ int main(int argc, char *argv[])
 
     KLocalizedString::setApplicationDomain("org.kde.plasmasetup");
 
+    // Ro: use RoSetup style if available, else fall back to org.kde.desktop
     if (qEnvironmentVariableIsEmpty("QT_QUICK_CONTROLS_STYLE")) {
-        QQuickStyle::setStyle(QStringLiteral("org.kde.desktop"));
+        const QString roSetupQmldir = QStringLiteral("/usr/share/ro-plasma-setup/qml/RoSetup/qmldir");
+        if (QFile::exists(roSetupQmldir)) {
+            QQuickStyle::setStyle(QStringLiteral("RoSetup"));
+        } else {
+            QQuickStyle::setStyle(QStringLiteral("org.kde.desktop"));
+        }
     }
 
     KAboutData about(QStringLiteral("plasma-setup"),
@@ -39,6 +47,10 @@ int main(int argc, char *argv[])
                      i18n("© 2021-2024 KDE Community"));
 
     QQmlApplicationEngine engine;
+
+    // Ro: add import paths for RoSetup style and ro-theme
+    engine.addImportPath(QStringLiteral("/usr/share/ro-plasma-setup/qml"));
+    engine.addImportPath(QStringLiteral("/usr/share/ro-theme/qml"));
 
     QCommandLineParser parser;
     parser.addOption(QCommandLineOption(QStringLiteral("remove-autologin"), i18n("Remove the Plasma Setup autologin configuration.")));
