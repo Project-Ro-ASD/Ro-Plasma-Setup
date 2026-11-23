@@ -26,6 +26,9 @@ GROUPS = {
     "0004-ro-account-hostname-layout": ["modules/account/contents/ui/main.qml",
                                         "modules/hostname/contents/ui/main.qml"],
     "0005-ro-finished-page": ["modules/finished/contents/ui/main.qml"],
+    "0006-ro-translucent-lists": ["modules/language/contents/ui/main.qml",
+                                  "modules/keyboard/contents/ui/main.qml",
+                                  "modules/prepare/contents/ui/main.qml"],
 }
 
 

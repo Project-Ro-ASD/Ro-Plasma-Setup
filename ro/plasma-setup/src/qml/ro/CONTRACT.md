@@ -41,7 +41,7 @@ The single full-screen dawn scene for the landing page and all steps.
 ```
 property real progress          // 0 on landing / first page … 1 on the last page
 property bool finale            // true on the final page
-property real hillDrop          // from RoMeasure.dropFor(currentIndex)
+property real hillDrop          // 0.24 * progress: hills sink step by step, bottom on the last page
 property real contentBottom     // from RoMeasure.contentBottom(currentIndex)
 readonly property Item scene    // the RoTheme.DawnScene instance (RoExit calls scene.leave())
 ```

@@ -1,0 +1,50 @@
+diff -u a/modules/language/contents/ui/main.qml b/modules/language/contents/ui/main.qml
+--- a/modules/language/contents/ui/main.qml
++++ b/modules/language/contents/ui/main.qml
+@@ -63,6 +63,7 @@
+                 Component.onCompleted: {
+                     if (background) {
+                         background.visible = true;
++                        background.opacity = 0.39; // Ro: the dawn scene shows through the list
+                     }
+                 }
+ 
+diff -u a/modules/keyboard/contents/ui/main.qml b/modules/keyboard/contents/ui/main.qml
+--- a/modules/keyboard/contents/ui/main.qml
++++ b/modules/keyboard/contents/ui/main.qml
+@@ -209,6 +209,7 @@
+                     Component.onCompleted: {
+                         if (background) {
+                             background.visible = true;
++                        background.opacity = 0.39; // Ro: the dawn scene shows through the list
+                         }
+                     }
+ 
+@@ -234,6 +235,7 @@
+                     Component.onCompleted: {
+                         if (background) {
+                             background.visible = true;
++                        background.opacity = 0.39; // Ro: the dawn scene shows through the list
+                         }
+                     }
+ 
+diff -u a/modules/prepare/contents/ui/main.qml b/modules/prepare/contents/ui/main.qml
+--- a/modules/prepare/contents/ui/main.qml
++++ b/modules/prepare/contents/ui/main.qml
+@@ -69,6 +69,16 @@
+                     id: darkThemeCard
+                     maximumWidth: root.cardWidth
+ 
++                    // Ro: translucent card so the dawn scene shows through (the card's background
++                    // item sets its own colour set, so the colour is replaced once it exists)
++                    Component.onCompleted: {
++                        for (const item of children) {
++                            if (item._backgroundColor !== undefined) {
++                                item.color = Qt.binding(() => Qt.alpha(item._backgroundColor, 0.39));
++                            }
++                        }
++                    }
++
+                     Layout.alignment: Qt.AlignTop | Qt.AlignHCenter
+ 
+                     FormCard.FormSwitchDelegate {

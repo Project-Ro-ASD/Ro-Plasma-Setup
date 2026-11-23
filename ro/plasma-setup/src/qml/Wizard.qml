@@ -158,7 +158,10 @@ Kirigami.Page {
         anchors.fill: parent
         progress: root.showingLanding || root.stepCount < 2 ? 0 : root.currentIndex / (root.stepCount - 1)
         finale: !root.showingLanding && root.onFinalPage
-        hillDrop: root.showingLanding ? 0 : roMeasure.dropFor(root.currentIndex)
+        // Hills start high on the landing page and sink a little with every step, reaching the
+        // bottom on the final page (dark: sunrise, light: sunset). Never driven by page content,
+        // so there is no jump when a long page appears.
+        hillDrop: 0.24 * progress
         contentBottom: root.showingLanding ? -1 : roMeasure.contentBottom(root.currentIndex)
     }
 
