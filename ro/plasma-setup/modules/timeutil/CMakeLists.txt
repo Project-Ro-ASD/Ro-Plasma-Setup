@@ -26,6 +26,7 @@ target_link_libraries(plasmasetup_timeutil PUBLIC
     Qt::DBus
     Qt::Quick
     KF6::I18n
+    KF6::I18nLocaleData
 )
 
 target_compile_definitions(plasmasetup_timeutil PRIVATE -DTRANSLATION_DOMAIN=\"plasma-setup-time\")

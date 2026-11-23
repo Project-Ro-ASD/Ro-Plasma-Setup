@@ -6,6 +6,8 @@
 #pragma once
 
 #include <QObject>
+#include <QVariantList>
+#include <QVariantMap>
 
 #include <qqmlregistration.h>
 
@@ -33,6 +35,22 @@ class TimeUtil : public QObject
      */
     Q_PROPERTY(QString currentTimeZone READ currentTimeZone WRITE setCurrentTimeZone NOTIFY currentTimeZoneChanged)
 
+    /**
+     * @property canNtp
+     *
+     * Whether the system supports automatic time synchronization via NTP.
+     */
+    // Ro: expose whether NTP is available.
+    Q_PROPERTY(bool canNtp READ canNtp CONSTANT)
+
+    /**
+     * @property ntp
+     *
+     * Whether automatic time synchronization via NTP is currently enabled.
+     */
+    // Ro: expose and control the NTP setting.
+    Q_PROPERTY(bool ntp READ ntp WRITE setNtp NOTIFY ntpChanged)
+
 public:
     explicit TimeUtil(QObject *parent = nullptr);
 
@@ -50,11 +68,38 @@ public:
      */
     void setCurrentTimeZone(const QString &timeZone);
 
+    // Ro: list of all selectable timezones with display information, built once.
+    Q_INVOKABLE QVariantList zones() const;
+
+    // Ro: display information for a single timezone id.
+    Q_INVOKABLE QVariantMap zoneInfo(const QString &id) const;
+
+    // Ro: best-effort timezone guess based on the current zone and locale.
+    Q_INVOKABLE QString guessTimeZone(const QString &locale) const;
+
+    // Ro: current local time in the given zone, formatted as "HH:mm".
+    Q_INVOKABLE QString localTime(const QString &id) const;
+
+    // Ro: current local date in the given zone, formatted as "dddd, d MMMM".
+    Q_INVOKABLE QString localDate(const QString &id) const;
+
+    // Ro: whether NTP is supported on this system.
+    bool canNtp() const;
+
+    // Ro: whether NTP is currently enabled.
+    bool ntp() const;
+
+    // Ro: enable or disable NTP.
+    void setNtp(bool enabled);
+
 Q_SIGNALS:
     /**
      * Emitted when the system timezone has been successfully changed.
      */
     void currentTimeZoneChanged();
+
+    // Ro: emitted when the NTP setting changes.
+    void ntpChanged();
 
 private:
     /**
@@ -64,4 +109,7 @@ private:
      * through the org.freedesktop.timedate1 D-Bus service.
      */
     OrgFreedesktopTimedate1Interface *const m_dbusInterface;
+
+    // Ro: cache of the zone maps returned by zones().
+    mutable QVariantList m_zones;
 };
