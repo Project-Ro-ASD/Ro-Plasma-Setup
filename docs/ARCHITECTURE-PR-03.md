@@ -13,7 +13,7 @@ assumed that further branding would need small upstream presentation hooks.
 Those hooks do not exist. The landing screen, wizard shell, control style and
 the account/hostname layout are compiled QML, so a resource RPM cannot change
 them. PR-03 therefore takes the next step: rebuild Fedora's `plasma-setup`
-6.8.2 in this repository with four Ro patches. The decision is recorded in
+6.8.2 in this repository with seven Ro patches. The decision is recorded in
 Ro-Theme-Docs 26: rebuild in the Ro repository, check upstream weekly.
 Upstream still owns account creation, authentication, session handling and
 Finish. A rebuild moves source and Fedora patch tracking into this repository.
@@ -25,7 +25,7 @@ upstream/plasma-setup-6.8.2/   unmodified copies of the patched files
 ro/plasma-setup/               Ro versions of those files + src/qml/ro/*.qml
   src/qml/ro/CONTRACT.md       shell component contract
 tools/make-patches.py          generates patches/plasma-setup/*.patch; --check
-patches/plasma-setup/          0001..0004, in spec order
+patches/plasma-setup/          0001..0007, in spec order
 packaging/fedora/              Fedora 6.8.2 spec, Fedora patches, Ro patches
 style/RoSetup/                 Qt Quick Controls style (org.kde.desktop fallback)
 containers/Containerfile.build rpmbuild in Fedora 44
@@ -36,7 +36,7 @@ modules/                       welcome page + empty ro-family/system/preferences
 
 `upstream/` holds only the files a patch touches. `ro/` mirrors those relative
 paths; new Ro files live only in `ro/`. The spec keeps Fedora's two downstream
-patches (`Patch1001`, `Patch1002`) and adds Ro's `Patch2001`–`Patch2004`,
+patches (`Patch1001`, `Patch1002`) and adds Ro's `Patch2001`–`Patch2007`,
 the RoSetup style as `Source10`–`Source12`, and `Requires: ro-theme >= 2.0.4`.
 The `modules/` pages are separate KPackages; their content is owned elsewhere.
 
@@ -48,6 +48,9 @@ The `modules/` pages are separate KPackages; their content is owned elsewhere.
 | `0002-ro-landing-backdrop` | Hides the landing page's own Next wallpaper so the shared backdrop is visible; nothing else changes. |
 | `0003-ro-controls-style` | `main.cpp` selects the RoSetup style when installed, falls back to `org.kde.desktop`, and adds the Ro import paths. |
 | `0004-ro-account-hostname-layout` | Account and hostname pages become a single column; controller calls and strings are unchanged. |
+| `0005-ro-finished-page` | Hides the KDE mascot on the final page. |
+| `0006-ro-translucent-lists` | Language, keyboard and "Before we get started" lists and cards at 39 % opacity, so the scene shows through. |
+| `0007-ro-time-page` | Replaces the world map with a detect-and-confirm card and a searchable city list (PSU-08). `TimeUtil` gains `zones()`, `zoneInfo()`, `guessTimeZone()`, `localTime()`, `localDate()`, `ntp`/`canNtp`; links `KF6::I18nLocaleData`. Adds new, still untranslated strings. |
 
 `src/qml/ro/CONTRACT.md` describes the four shell components and their limits:
 no shaders, reduced motion honoured, only upstream strings.
