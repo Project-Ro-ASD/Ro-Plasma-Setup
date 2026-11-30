@@ -12,6 +12,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasmasetup.prepareutil as Prepare
 import org.kde.plasmasetup
+import org.ro.theme as RoTheme
 
 Item {
     id: root
@@ -143,13 +144,19 @@ Item {
                 color: Kirigami.Theme.textColor // Ro: readable on the light and dark dawn scene
             }
 
-            Button {
+            // Ro: accent pill, the same button as Next (PSU-09 C)
+            RoTheme.RoNavButton {
                 id: button
                 Layout.alignment: Qt.AlignHCenter
+                Layout.topMargin: Kirigami.Units.smallSpacing
+
+                variant: 1
+                primary: true
+                dark: sessionMenu.dark
 
                 opacity: root.contentOpacity
                 text: i18n("Begin Setup")
-                icon.name: "plasma-symbolic"
+                icon.name: "arrow-right-symbolic"
 
                 onClicked: {
                     backgroundImage.scale = scaleSteps;
@@ -194,6 +201,10 @@ Item {
 
             SessionMenu {
                 id: sessionMenu
+                // Ro: fades with the landing text; otherwise it stays under the corner Next button
+                opacity: root.contentOpacity
+                visible: opacity > 0
+                enabled: root.landingActive
                 x: root.isNarrow ? (parent.width - width) / 2 : parent.width - width
                 y: root.isNarrow ? poweredBy.height + Kirigami.Units.smallSpacing : (parent.height - height) / 2
             }

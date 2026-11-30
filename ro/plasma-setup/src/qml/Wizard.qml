@@ -78,7 +78,11 @@ Kirigami.Page {
     }
 
     function activateLanding(): void {
-        landingComponent.activateLanding();
+        // Ro: Main.qml calls this whenever the window becomes active. Without a card the
+        // landing text would reappear behind the steps, so only fade it in on the landing.
+        if (root.showingLanding) {
+            landingComponent.activateLanding();
+        }
     }
 
     function finishFinalPage(): void {

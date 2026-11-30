@@ -56,7 +56,20 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
          onFinished: {
              if (root.nextStepItemX != 0) {
                  root.nextStepItem.visible = false;
-@@ -108,7 +112,7 @@
+@@ -74,7 +78,11 @@
+     }
+ 
+     function activateLanding(): void {
+-        landingComponent.activateLanding();
++        // Ro: Main.qml calls this whenever the window becomes active. Without a card the
++        // landing text would reappear behind the steps, so only fade it in on the landing.
++        if (root.showingLanding) {
++            landingComponent.activateLanding();
++        }
+     }
+ 
+     function finishFinalPage(): void {
+@@ -108,7 +116,7 @@
          currentIndex++;
  
          if (root.onFinalPage) {
@@ -65,7 +78,7 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
          }
  
          stepHeading.changeText(currentStepItem.name);
-@@ -148,6 +152,29 @@
+@@ -148,6 +156,29 @@
          }
      }
  
@@ -95,7 +108,7 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
      LandingComponent {
          id: landingComponent
          anchors.fill: parent
-@@ -223,10 +250,11 @@
+@@ -223,10 +254,11 @@
              Kirigami.Theme.inherit: false
              Kirigami.Theme.colorSet: Kirigami.Theme.Window
  
@@ -110,7 +123,7 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
  
              anchors {
                  // On mobile, behave like a full-height page (no floating card)
-@@ -236,6 +264,8 @@
+@@ -236,6 +268,8 @@
  
                  // Only center the floating card on desktop
                  centerIn: Kirigami.Settings.isMobile ? undefined : parent
@@ -119,7 +132,7 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
              }
  
              width: Kirigami.Settings.isMobile ? undefined : parent.width * 0.4
-@@ -259,11 +289,15 @@
+@@ -259,11 +293,15 @@
                      id: stepHeading
                      opacity: 0
                      horizontalAlignment: Text.AlignHCenter
@@ -137,7 +150,7 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
  
                      property string toText
  
-@@ -291,7 +325,10 @@
+@@ -291,7 +329,10 @@
  
                  Item {
                      Layout.fillWidth: true
@@ -149,7 +162,7 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
  
                      // setup steps
                      Repeater {
-@@ -302,9 +339,15 @@
+@@ -302,9 +343,15 @@
                      }
                  }
  
@@ -165,7 +178,7 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
  
                      Layout.fillWidth: true
                      Layout.alignment: Qt.AlignBottom
-@@ -369,6 +412,41 @@
+@@ -369,6 +416,41 @@
          }
      }
  
@@ -207,7 +220,7 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
      /*!
      * Delegate that represents each page in the wizard.
      */
-@@ -397,7 +475,7 @@
+@@ -397,7 +479,7 @@
              )
          }
  

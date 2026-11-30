@@ -1,7 +1,15 @@
 diff -u a/src/qml/LandingComponent.qml b/src/qml/LandingComponent.qml
 --- a/src/qml/LandingComponent.qml
 +++ b/src/qml/LandingComponent.qml
-@@ -46,6 +46,7 @@
+@@ -12,6 +12,7 @@
+ import org.kde.kirigami as Kirigami
+ import org.kde.plasmasetup.prepareutil as Prepare
+ import org.kde.plasmasetup
++import org.ro.theme as RoTheme
+ 
+ Item {
+     id: root
+@@ -46,6 +47,7 @@
      Image {
          id: backgroundImage
          anchors.fill: parent
@@ -9,7 +17,7 @@ diff -u a/src/qml/LandingComponent.qml b/src/qml/LandingComponent.qml
  
          readonly property bool isLandscape: width >= height
  
-@@ -139,7 +140,7 @@
+@@ -139,16 +141,22 @@
                  wrapMode: Text.Wrap
  
                  font.pointSize: 18
@@ -17,8 +25,25 @@ diff -u a/src/qml/LandingComponent.qml b/src/qml/LandingComponent.qml
 +                color: Kirigami.Theme.textColor // Ro: readable on the light and dark dawn scene
              }
  
-             Button {
-@@ -188,7 +189,7 @@
+-            Button {
++            // Ro: accent pill, the same button as Next (PSU-09 C)
++            RoTheme.RoNavButton {
+                 id: button
+                 Layout.alignment: Qt.AlignHCenter
++                Layout.topMargin: Kirigami.Units.smallSpacing
++
++                variant: 1
++                primary: true
++                dark: sessionMenu.dark
+ 
+                 opacity: root.contentOpacity
+                 text: i18n("Begin Setup")
+-                icon.name: "plasma-symbolic"
++                icon.name: "arrow-right-symbolic"
+ 
+                 onClicked: {
+                     backgroundImage.scale = scaleSteps;
+@@ -188,11 +196,15 @@
                  wrapMode: Text.Wrap
  
                  level: 5
@@ -27,3 +52,79 @@ diff -u a/src/qml/LandingComponent.qml b/src/qml/LandingComponent.qml
              }
  
              SessionMenu {
+                 id: sessionMenu
++                // Ro: fades with the landing text; otherwise it stays under the corner Next button
++                opacity: root.contentOpacity
++                visible: opacity > 0
++                enabled: root.landingActive
+                 x: root.isNarrow ? (parent.width - width) / 2 : parent.width - width
+                 y: root.isNarrow ? poweredBy.height + Kirigami.Units.smallSpacing : (parent.height - height) / 2
+             }
+diff -u a/src/qml/SessionMenu.qml b/src/qml/SessionMenu.qml
+--- a/src/qml/SessionMenu.qml
++++ b/src/qml/SessionMenu.qml
+@@ -21,9 +21,14 @@
+ Flow {
+     id: root
+ 
+-    spacing: Kirigami.Units.gridUnit
++    spacing: 12 // Ro: same gap as the corner buttons
+     flow: Flow.LeftToRight
+ 
++    // Ro: glass colours follow the dawn scene (dark: night sky, light: day sky)
++    readonly property color backgroundColor: Kirigami.Theme.backgroundColor
++    readonly property bool dark: (0.2126 * backgroundColor.r + 0.7152 * backgroundColor.g
++                                  + 0.0722 * backgroundColor.b) < 0.5
++
+     Kicker.SystemModel {
+         id: systemModel
+     }
+@@ -60,15 +65,45 @@
+     Repeater {
+         model: filteredModel
+ 
+-        delegate: ToolButton {
++        // Ro: round glass icon buttons like the corner navigation (PSU-09 C); the name is a tooltip
++        delegate: AbstractButton {
++            id: sessionButton
+             required property int index
+             required property var model
+ 
+             text: model.display
+             icon.name: model.decoration
+ 
+-            display: AbstractButton.TextBesideIcon
+-            flat: false
++            implicitWidth: 44
++            implicitHeight: 44
++            hoverEnabled: true
++            Accessible.name: text
++            ToolTip.visible: hovered
++            ToolTip.delay: Kirigami.Units.toolTipDelay
++            ToolTip.text: text
++
++            scale: pressed ? 0.97 : (hovered ? 1.03 : 1.0)
++            Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
++
++            background: Rectangle {
++                radius: height / 2
++                color: root.dark ? Qt.rgba(1, 1, 1, 0.10 + (sessionButton.hovered ? 0.08 : 0))
++                                 : Qt.rgba(1, 1, 1, 0.62 + (sessionButton.hovered ? 0.12 : 0))
++                border.width: sessionButton.visualFocus ? 2 : 1
++                border.color: sessionButton.visualFocus ? Kirigami.Theme.highlightColor
++                            : (root.dark ? Qt.rgba(1, 1, 1, 0.25) : Qt.rgba(1, 1, 1, 0.85))
++            }
++
++            contentItem: Item {
++                Kirigami.Icon {
++                    anchors.centerIn: parent
++                    width: Kirigami.Units.iconSizes.small
++                    height: width
++                    source: sessionButton.icon.name
++                    color: root.dark ? "#FFFFFF" : "#0F1A33"
++                    isMask: true
++                }
++            }
+ 
+             onClicked: filteredModel.trigger(index)
+ 
