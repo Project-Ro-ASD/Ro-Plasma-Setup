@@ -65,33 +65,44 @@ PlasmaSetupComponents.SetupModule {
             // }
             // }
 
-                FormCard.FormCard {
+                // Ro: same box as the time page (a FormSwitchDelegate left no room for the
+                // RoSetup switch, so its knob stuck out of the card)
+                Rectangle {
                     id: darkThemeCard
-                    maximumWidth: root.cardWidth
+                    Layout.preferredWidth: root.cardWidth
+                    Layout.alignment: Qt.AlignTop | Qt.AlignHCenter
+                    implicitHeight: darkThemeRow.implicitHeight + 2 * Kirigami.Units.largeSpacing
+                    radius: Kirigami.Units.cornerRadius * 2
+                    Kirigami.Theme.colorSet: Kirigami.Theme.View
+                    Kirigami.Theme.inherit: false
+                    color: Qt.alpha(Kirigami.Theme.backgroundColor, 0.39)
+                    border.width: 1
+                    border.color: Qt.alpha(Kirigami.Theme.textColor, 0.12)
 
-                    // Ro: translucent card so the dawn scene shows through (the card's background
-                    // item sets its own colour set, so the colour is replaced once it exists)
-                    Component.onCompleted: {
-                        for (const item of children) {
-                            if (item._backgroundColor !== undefined) {
-                                item.color = Qt.binding(() => Qt.alpha(item._backgroundColor, 0.39));
+                    RowLayout {
+                        id: darkThemeRow
+                        anchors.fill: parent
+                        anchors.leftMargin: Kirigami.Units.gridUnit
+                        anchors.rightMargin: Kirigami.Units.gridUnit
+                        spacing: Kirigami.Units.largeSpacing
+
+                        Label {
+                            Layout.fillWidth: true
+                            text: i18n("Dark Theme")
+                            wrapMode: Text.Wrap
+                        }
+                        Switch {
+                            id: darkThemeSwitch
+                            checked: Prepare.PrepareUtil.usingDarkTheme
+                            Accessible.name: i18n("Dark Theme")
+                            onToggled: {
+                                if (checked !== Prepare.PrepareUtil.usingDarkTheme) {
+                                    Prepare.PrepareUtil.usingDarkTheme = checked;
+                                }
                             }
                         }
                     }
-
-                    Layout.alignment: Qt.AlignTop | Qt.AlignHCenter
-
-                    FormCard.FormSwitchDelegate {
-                        id: darkThemeSwitch
-                        text: i18n("Dark Theme")
-                        checked: Prepare.PrepareUtil.usingDarkTheme
-                        onCheckedChanged: {
-                            if (checked !== Prepare.PrepareUtil.usingDarkTheme) {
-                                Prepare.PrepareUtil.usingDarkTheme = checked;
-                        }
-                    }
                 }
-            }
         }
     }
 }

@@ -1,0 +1,109 @@
+diff -u a/modules/prepare/contents/ui/main.qml b/modules/prepare/contents/ui/main.qml
+--- a/modules/prepare/contents/ui/main.qml
++++ b/modules/prepare/contents/ui/main.qml
+@@ -65,23 +65,44 @@
+             // }
+             // }
+ 
+-                FormCard.FormCard {
++                // Ro: same box as the time page (a FormSwitchDelegate left no room for the
++                // RoSetup switch, so its knob stuck out of the card)
++                Rectangle {
+                     id: darkThemeCard
+-                    maximumWidth: root.cardWidth
+-
++                    Layout.preferredWidth: root.cardWidth
+                     Layout.alignment: Qt.AlignTop | Qt.AlignHCenter
++                    implicitHeight: darkThemeRow.implicitHeight + 2 * Kirigami.Units.largeSpacing
++                    radius: Kirigami.Units.cornerRadius * 2
++                    Kirigami.Theme.colorSet: Kirigami.Theme.View
++                    Kirigami.Theme.inherit: false
++                    color: Qt.alpha(Kirigami.Theme.backgroundColor, 0.39)
++                    border.width: 1
++                    border.color: Qt.alpha(Kirigami.Theme.textColor, 0.12)
++
++                    RowLayout {
++                        id: darkThemeRow
++                        anchors.fill: parent
++                        anchors.leftMargin: Kirigami.Units.gridUnit
++                        anchors.rightMargin: Kirigami.Units.gridUnit
++                        spacing: Kirigami.Units.largeSpacing
+ 
+-                    FormCard.FormSwitchDelegate {
+-                        id: darkThemeSwitch
+-                        text: i18n("Dark Theme")
+-                        checked: Prepare.PrepareUtil.usingDarkTheme
+-                        onCheckedChanged: {
+-                            if (checked !== Prepare.PrepareUtil.usingDarkTheme) {
+-                                Prepare.PrepareUtil.usingDarkTheme = checked;
++                        Label {
++                            Layout.fillWidth: true
++                            text: i18n("Dark Theme")
++                            wrapMode: Text.Wrap
++                        }
++                        Switch {
++                            id: darkThemeSwitch
++                            checked: Prepare.PrepareUtil.usingDarkTheme
++                            Accessible.name: i18n("Dark Theme")
++                            onToggled: {
++                                if (checked !== Prepare.PrepareUtil.usingDarkTheme) {
++                                    Prepare.PrepareUtil.usingDarkTheme = checked;
++                                }
++                            }
+                         }
+                     }
+                 }
+-            }
+         }
+     }
+ }
+diff -u a/modules/prepareutil/prepareutil.cpp b/modules/prepareutil/prepareutil.cpp
+--- a/modules/prepareutil/prepareutil.cpp
++++ b/modules/prepareutil/prepareutil.cpp
+@@ -11,9 +11,23 @@
+ #include <QDBusPendingCallWatcher>
+ #include <QDBusPendingReply>
+ #include <QProcess>
++#include <QStandardPaths>
+ 
+ using namespace Qt::StringLiterals;
+ 
++namespace
++{
++// Ro: apply the Ro global themes when ro-theme is installed, Fedora's otherwise
++QString lookAndFeel(bool dark)
++{
++    const QString ro = dark ? u"org.ro.dark"_s : u"org.ro.light"_s;
++    if (!QStandardPaths::locate(QStandardPaths::GenericDataLocation, u"plasma/look-and-feel/"_s + ro + u"/metadata.json"_s).isEmpty()) {
++        return ro;
++    }
++    return dark ? u"org.fedoraproject.fedoradark.desktop"_s : u"org.fedoraproject.fedora.desktop"_s;
++}
++}
++
+ PrepareUtil::PrepareUtil(QObject *parent)
+     : QObject{parent}
+     , m_colorsSettings{new ColorsSettings(this)}
+@@ -36,7 +50,8 @@
+     });
+ 
+     // set property initially
+-    m_usingDarkTheme = m_colorsSettings->colorScheme() == u"BreezeDark"_s;
++    // Ro: any dark scheme counts (ro-theme's system default is RoDark, not BreezeDark)
++    m_usingDarkTheme = m_colorsSettings->colorScheme().contains(u"Dark"_s);
+ }
+ 
+ int PrepareUtil::scaling() const
+@@ -92,11 +107,7 @@
+ void PrepareUtil::setUsingDarkTheme(bool usingDarkTheme)
+ {
+     // use plasma-apply-lookandfeel since it has logic for notifying the shell of changes
+-    if (usingDarkTheme) {
+-        QProcess::execute(u"plasma-apply-lookandfeel"_s, {QStringLiteral("--apply"), QStringLiteral("org.fedoraproject.fedoradark.desktop")});
+-    } else {
+-        QProcess::execute(u"plasma-apply-lookandfeel"_s, {QStringLiteral("--apply"), QStringLiteral("org.fedoraproject.fedora.desktop")});
+-    }
++    QProcess::execute(u"plasma-apply-lookandfeel"_s, {QStringLiteral("--apply"), lookAndFeel(usingDarkTheme)});
+ 
+     m_usingDarkTheme = usingDarkTheme;
+     Q_EMIT usingDarkThemeChanged();

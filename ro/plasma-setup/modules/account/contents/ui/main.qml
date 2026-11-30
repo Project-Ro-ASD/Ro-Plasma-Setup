@@ -70,6 +70,24 @@ PlasmaSetupComponents.SetupModule {
             width: scroll.availableWidth
             height: mainColumn.implicitHeight
 
+            // Ro: on short screens (e.g. 1280×800) the form would scroll; a smaller avatar and
+            // half gaps save `compactSaving` px. Set imperatively: as a binding it would loop.
+            readonly property real compactSaving: (88 - 60) + (14 + 14 + 18 + 28 + 18) / 2
+            property bool compact: false
+            readonly property real gap: compact ? 0.5 : 1
+            function updateCompact(): void {
+                const fullHeight = mainColumn.implicitHeight + (compact ? compactSaving : 0);
+                compact = scroll.height > 0 && fullHeight > scroll.height;
+            }
+            Connections {
+                target: scroll
+                function onHeightChanged(): void { centered.updateCompact(); }
+            }
+            Connections {
+                target: mainColumn
+                function onImplicitHeightChanged(): void { centered.updateCompact(); }
+            }
+
             ColumnLayout {
                 id: mainColumn
 
@@ -86,8 +104,8 @@ PlasmaSetupComponents.SetupModule {
                     Layout.alignment: Qt.AlignHCenter
 
                     // Square button
-                    implicitWidth: 88
-                    implicitHeight: 88
+                    implicitWidth: centered.compact ? 60 : 88
+                    implicitHeight: implicitWidth
 
                     name: fullNameField.text
 
@@ -99,7 +117,7 @@ PlasmaSetupComponents.SetupModule {
                 }
 
                 Label {
-                    Layout.topMargin: 14
+                    Layout.topMargin: 14 * centered.gap
                     Layout.fillWidth: true
 
                     wrapMode: Text.Wrap
@@ -111,7 +129,7 @@ PlasmaSetupComponents.SetupModule {
 
                 Item {
                     Layout.fillWidth: true
-                    Layout.bottomMargin: 14
+                    Layout.bottomMargin: 14 * centered.gap
                     implicitHeight: Math.max(administratorLabel.implicitHeight, helpButton.implicitHeight)
 
                     Label {
@@ -180,7 +198,7 @@ PlasmaSetupComponents.SetupModule {
 
                 Label {
                     Layout.fillWidth: true
-                    Layout.topMargin: 18
+                    Layout.topMargin: 18 * centered.gap
                     Layout.bottomMargin: 6
 
                     text: i18nc("@label:textbox", "Username")
@@ -222,7 +240,7 @@ PlasmaSetupComponents.SetupModule {
 
                 Label {
                     Layout.fillWidth: true
-                    Layout.topMargin: 28
+                    Layout.topMargin: 28 * centered.gap
                     Layout.bottomMargin: 6
 
                     text: i18nc("@label:textbox", "Password")
@@ -255,7 +273,7 @@ PlasmaSetupComponents.SetupModule {
 
                 Label {
                     Layout.fillWidth: true
-                    Layout.topMargin: 18
+                    Layout.topMargin: 18 * centered.gap
                     Layout.bottomMargin: 6
 
                     text: i18nc("@label:textbox", "Confirm Password")

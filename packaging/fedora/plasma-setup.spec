@@ -32,6 +32,7 @@ Patch2004:      0004-ro-account-hostname-layout.patch
 Patch2005:      0005-ro-finished-page.patch
 Patch2006:      0006-ro-translucent-lists.patch
 Patch2007:      0007-ro-time-page.patch
+Patch2008:      0008-ro-prepare-page.patch
 
 # Ro-ASD control style, installed outside the plasma-setup QML module
 Source10:       qmldir

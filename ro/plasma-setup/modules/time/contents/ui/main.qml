@@ -14,6 +14,7 @@ import org.kde.plasmasetup.timeutil as Time
 import org.kde.plasmasetup.languageutil as Language
 
 import org.kde.plasmasetup.components as PlasmaSetupComponents
+import org.ro.theme as RoTheme
 
 // Ro: no world map. The zone is guessed (current setting, else the chosen language's
 // country) and shown on a card; "Change…" opens a searchable list of cities.
@@ -116,8 +117,11 @@ PlasmaSetupComponents.SetupModule {
                 }
             }
 
-            Button {
+            // Ro: glass pill like Back
+            RoTheme.RoNavButton {
                 Layout.alignment: Qt.AlignHCenter
+                variant: 1
+                dark: Kirigami.ColorUtils.brightnessForColor(Kirigami.Theme.backgroundColor) === Kirigami.ColorUtils.Dark
                 text: i18n("Change…")
                 icon.name: "document-edit-symbolic"
                 onClicked: root.openList()
@@ -171,9 +175,15 @@ PlasmaSetupComponents.SetupModule {
             RowLayout {
                 Layout.fillWidth: true
 
-                Button {
+                // Ro: round glass button like Restart / Shut Down on the landing page
+                RoTheme.RoNavButton {
+                    variant: 1
+                    dark: Kirigami.ColorUtils.brightnessForColor(Kirigami.Theme.backgroundColor) === Kirigami.ColorUtils.Dark
                     icon.name: "go-previous-symbolic"
                     display: AbstractButton.IconOnly
+                    leftPadding: 0
+                    rightPadding: 0
+                    implicitWidth: implicitHeight
                     text: i18n("Back")
                     ToolTip.visible: hovered
                     ToolTip.text: text
