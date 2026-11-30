@@ -17,10 +17,6 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: modules/welcome/contents/ui/main.qml
-msgid "Welcome to Ro-ASD"
-msgstr "Ro-ASD'ye hoş geldiniz"
-
-#: modules/welcome/contents/ui/main.qml
 msgid ""
 "A few short steps will set up your computer: keyboard, account, time and "
 "network."

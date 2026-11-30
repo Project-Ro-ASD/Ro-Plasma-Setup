@@ -132,7 +132,7 @@ QJsonObject measure(QQuickItem *content, const QString &page)
     result.insert(QStringLiteral("panel"), rectOf(panel, content));
     result.insert(QStringLiteral("column"), QJsonObject{{"height", column->height()}, {"implicit_height", column->implicitHeight()}});
     QJsonObject labels;
-    for (const char *suffix : {"title", "body", "hint"}) {
+    for (const char *suffix : {"body", "hint"}) {
         auto *label = content->findChild<QQuickItem *>(itemName(page, suffix));
         require(label, QStringLiteral("label missing: ") + QString::fromLatin1(suffix));
         QJsonObject rect = rectOf(label, content);

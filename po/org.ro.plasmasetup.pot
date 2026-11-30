@@ -16,10 +16,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #: modules/welcome/contents/ui/main.qml
-msgid "Welcome to Ro-ASD"
-msgstr ""
-
-#: modules/welcome/contents/ui/main.qml
 msgid ""
 "A few short steps will set up your computer: keyboard, account, time and "
 "network."
