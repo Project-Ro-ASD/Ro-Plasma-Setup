@@ -37,6 +37,9 @@ Patch2007:      0007-ro-time-page.patch
 Source10:       qmldir
 Source11:       TextField.qml
 Source12:       Switch.qml
+# Ro pages (welcome + skeleton steps) and their catalog: modules/ and po/ of this repo,
+# packed by containers/Containerfile.build
+Source20:       ro-plasma-setup-pages.tar.gz
 
 BuildRequires:  cmake(Qt6Core) >= %{qt6_minver}
 BuildRequires:  cmake(Qt6Gui) >= %{qt6_minver}
@@ -55,6 +58,7 @@ BuildRequires:  cmake(LibKWorkspace)
 BuildRequires:  cracklib-devel
 BuildRequires:  extra-cmake-modules >= %{kf6_minver}
 BuildRequires:  gcc-c++
+BuildRequires:  gettext
 BuildRequires:  git-core
 BuildRequires:  systemd-rpm-macros
 BuildRequires:  kf6-rpm-macros
@@ -66,6 +70,8 @@ Requires:       qt6qml(org.kde.plasma.private.kcm_keyboard)
 
 # Ro shell: DawnScene, RoNavButton, RoGreeting (org.ro.theme) and the splash blur image
 Requires:       ro-theme >= 2.0.4
+# Ro pages; weak so that removing them leaves the upstream flow working
+Recommends:     ro-plasma-setup-pages = %{version}-%{release}
 
 Requires:       dbus-common
 Requires:       kf6-filesystem
@@ -91,6 +97,18 @@ ExcludeArch:    %{ix86}
 %{summary}.
 
 
+%package -n ro-plasma-setup-pages
+Summary:        Ro-ASD pages for Plasma Setup: welcome and the Ro setup steps
+BuildArch:      noarch
+Requires:       %{name} = %{version}-%{release}
+# RoGreeting language start (PSU-07)
+Requires:       ro-theme >= 2.0.4
+
+%description -n ro-plasma-setup-pages
+Read-only KPackage pages for Plasma Setup: the multilingual welcome page after the
+language step and the Ro family, system, preferences and ready steps.
+
+
 %prep
 %autosetup -p1
 # e.g. RHEL 10 has .png, not .jxl
@@ -110,6 +128,20 @@ fi
 install -Dpm0644 -t %{buildroot}%{_datadir}/ro-plasma-setup/qml/RoSetup %{SOURCE10} %{SOURCE11} %{SOURCE12}
 
 %find_lang %{orgname} --all-name
+
+# Ro pages after the upstream catalog list, so their catalog stays out of it
+mkdir -p ro-pages && tar -xzf %{SOURCE20} -C ro-pages
+for page in welcome:welcome ro-family:family ro-system:system ro-preferences:preferences ro-ready:ready; do
+  dir=%{buildroot}%{_kf6_datadir}/plasma/packages/org.ro.plasmasetup.${page#*:}
+  mkdir -p "$dir"
+  cp -a "ro-pages/modules/${page%%%%:*}/." "$dir/"
+done
+for po in ro-pages/po/*.po; do
+  lang=$(basename "$po" .po)
+  install -d %{buildroot}%{_datadir}/locale/$lang/LC_MESSAGES
+  msgfmt -o %{buildroot}%{_datadir}/locale/$lang/LC_MESSAGES/org.ro.plasmasetup.mo "$po"
+done
+%find_lang org.ro.plasmasetup
 rm -fv %{buildroot}%{_kf6_libdir}/libcomponentspluginplugin.a
 
 
@@ -152,10 +184,14 @@ exit 0
 %{_datadir}/qlogging-categories6/plasmasetup.categories
 %{_datadir}/%{name}/
 
+%files -n ro-plasma-setup-pages -f org.ro.plasmasetup.lang
+%{_kf6_datadir}/plasma/packages/org.ro.plasmasetup.*/
+
 
 %changelog
 * Mon Nov 23 2026 Project Ro-ASD - 6.8.2-1.ro1
 - Ro-ASD rebuild: Ro wizard shell, landing backdrop, RoSetup style, account and hostname layout
+- ro-plasma-setup-pages: Ro welcome page and setup step skeletons
 
 * Tue Oct 27 2026 Steve Cossette <steve@ninjasinpajamas.com> - 6.8.2-1
 - 6.8.2
