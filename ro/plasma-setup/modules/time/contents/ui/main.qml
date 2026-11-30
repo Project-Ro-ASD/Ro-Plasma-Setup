@@ -10,7 +10,6 @@ import QtQuick.Controls
 import QtQuick.Layouts
 
 import org.kde.kirigami as Kirigami
-import org.kde.kirigamiaddons.formcard as FormCard
 import org.kde.plasmasetup.timeutil as Time
 import org.kde.plasmasetup.languageutil as Language
 
@@ -124,26 +123,36 @@ PlasmaSetupComponents.SetupModule {
                 onClicked: root.openList()
             }
 
-            FormCard.FormCard {
-                id: ntpCard
-                maximumWidth: root.cardWidth
-                Layout.alignment: Qt.AlignHCenter
+            // Ro: same box as the clock card, so widths and edges line up
+            Rectangle {
+                Layout.fillWidth: true
                 Layout.topMargin: Kirigami.Units.gridUnit
+                implicitHeight: ntpRow.implicitHeight + 2 * Kirigami.Units.largeSpacing
                 visible: Time.TimeUtil.canNtp
+                radius: Kirigami.Units.cornerRadius * 2
+                Kirigami.Theme.colorSet: Kirigami.Theme.View
+                Kirigami.Theme.inherit: false
+                color: Qt.alpha(Kirigami.Theme.backgroundColor, 0.39)
+                border.width: 1
+                border.color: Qt.alpha(Kirigami.Theme.textColor, 0.12)
 
-                // Ro: translucent card, same as the prepare page
-                Component.onCompleted: {
-                    for (const item of children) {
-                        if (item._backgroundColor !== undefined) {
-                            item.color = Qt.binding(() => Qt.alpha(item._backgroundColor, 0.39));
-                        }
+                RowLayout {
+                    id: ntpRow
+                    anchors.fill: parent
+                    anchors.leftMargin: Kirigami.Units.gridUnit
+                    anchors.rightMargin: Kirigami.Units.gridUnit
+                    spacing: Kirigami.Units.largeSpacing
+
+                    Label {
+                        Layout.fillWidth: true
+                        text: i18n("Set time automatically from the internet")
+                        wrapMode: Text.Wrap
                     }
-                }
-
-                FormCard.FormSwitchDelegate {
-                    text: i18n("Set time automatically from the internet")
-                    checked: Time.TimeUtil.ntp
-                    onToggled: Time.TimeUtil.ntp = checked
+                    Switch {
+                        checked: Time.TimeUtil.ntp
+                        onToggled: Time.TimeUtil.ntp = checked
+                        Accessible.name: i18n("Set time automatically from the internet")
+                    }
                 }
             }
         }
