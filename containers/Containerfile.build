@@ -20,6 +20,9 @@ COPY packaging/fedora/plasma-setup.spec SPECS/
 # Separate layer: dependencies are cached across patch edits
 RUN dnf -y builddep SPECS/plasma-setup.spec && dnf clean all
 COPY packaging/fedora/*.patch patches/plasma-setup/*.patch style/RoSetup/qmldir style/RoSetup/*.qml SOURCES/
+COPY modules /tmp/ro-pages/modules
+COPY po /tmp/ro-pages/po
+RUN tar -C /tmp/ro-pages -czf SOURCES/ro-plasma-setup-pages.tar.gz modules po
 RUN rpmbuild -ba SPECS/plasma-setup.spec
 
 CMD ["sh", "-c", "cp -v RPMS/*/*.rpm SRPMS/*.rpm /out/"]

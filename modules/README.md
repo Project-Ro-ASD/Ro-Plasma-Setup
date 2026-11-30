@@ -33,12 +33,12 @@ shell and take their text colors from `Kirigami.Theme`.
 - Catalog: `/usr/share/locale/<locale>/LC_MESSAGES/org.ro.plasmasetup.mo`
   (text domain `org.ro.plasmasetup`, read through `i18nd`). Sources are in
   `po/`: `org.ro.plasmasetup.pot` and `tr.po`.
-- Package: noarch, QML only. Packaging itself is a later change; nothing here
-  installs anything.
+- Package: `ro-plasma-setup-pages` (noarch, QML only), built from
+  `packaging/fedora/plasma-setup.spec`. `plasma-setup` recommends it.
 
 ## Dependencies
 
-- `ro-theme >= 2.0.3`. The page imports the noarch directory module
+- `ro-theme >= 2.0.4` (`RoGreeting` starts from the chosen language). The page imports the noarch directory module
   `file:///usr/share/ro-theme/qml/org/ro/theme` (PSU-05) and uses
   `DawnScene`, `RoGreeting` and `RoTokens`. The module is not copied here.
   The tests use a pinned, test-only copy under `tests/fixtures/ro-theme/` and
