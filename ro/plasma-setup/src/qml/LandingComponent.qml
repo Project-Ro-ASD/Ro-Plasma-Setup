@@ -194,6 +194,10 @@ Item {
 
             SessionMenu {
                 id: sessionMenu
+                // Ro: fades with the landing text; otherwise it stays under the corner Next button
+                opacity: root.contentOpacity
+                visible: opacity > 0
+                enabled: root.landingActive
                 x: root.isNarrow ? (parent.width - width) / 2 : parent.width - width
                 y: root.isNarrow ? poweredBy.height + Kirigami.Units.smallSpacing : (parent.height - height) / 2
             }
