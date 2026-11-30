@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "KDE/PlasmaSetup",
+    "KPlugin": {
+        "Id": "org.ro.plasmasetup.welcome",
+        "Name": "Welcome",
+        "Name[tr]": "Hoş Geldiniz",
+        "Description": "A short introduction to the Ro-ASD setup",
+        "Description[tr]": "Ro-ASD kurulumuna kısa bir giriş",
+        "License": "GPL-2.0-or-later",
+        "Authors": [{ "Name": "Project Ro-ASD" }]
+    },
+    "X-KDE-ParentApp": "org.kde.plasmasetup",
+    "X-KDE-Weight": 1
+}

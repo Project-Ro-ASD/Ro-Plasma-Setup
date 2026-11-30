@@ -1,0 +1,260 @@
+// SPDX-FileCopyrightText: 2023 Devin Lin <devin@kde.org>
+// SPDX-FileCopyrightText: 2025 Kristen McWilliam <kristen@kde.org>
+//
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+
+import org.kde.kirigami as Kirigami
+import org.kde.kirigamiaddons.formcard as FormCard
+import org.kde.plasmasetup.timeutil as Time
+import org.kde.plasmasetup.languageutil as Language
+
+import org.kde.plasmasetup.components as PlasmaSetupComponents
+
+// Ro: no world map. The zone is guessed (current setting, else the chosen language's
+// country) and shown on a card; "Change…" opens a searchable list of cities.
+PlasmaSetupComponents.SetupModule {
+    id: root
+
+    property string selectedZone: ""
+    property bool showingList: false
+    readonly property var zone: selectedZone ? Time.TimeUtil.zoneInfo(selectedZone) : ({})
+    property string clock: ""
+    property string date: ""
+
+    function refreshClock(): void {
+        clock = Time.TimeUtil.localTime(selectedZone);
+        date = Time.TimeUtil.localDate(selectedZone);
+    }
+
+    function selectZone(id: string): void {
+        selectedZone = id;
+        if (Time.TimeUtil.currentTimeZone !== id) {
+            Time.TimeUtil.currentTimeZone = id;
+        }
+        refreshClock();
+    }
+
+    function onPageActivated(): void {
+        if (!selectedZone) {
+            selectZone(Time.TimeUtil.guessTimeZone(Language.LanguageUtil.currentLanguage));
+        }
+        showingList = false;
+    }
+
+    function openList(): void {
+        zoneList.times = {};
+        searchField.text = "";
+        zoneList.filter("");
+        showingList = true;
+        searchField.forceActiveFocus();
+        Qt.callLater(zoneList.scrollToSelected);
+    }
+
+    contentItem: Item {
+        id: page
+
+        Timer {
+            interval: 1000
+            repeat: true
+            running: page.visible && !root.showingList && root.selectedZone !== ""
+            triggeredOnStart: true
+            onTriggered: root.refreshClock()
+        }
+
+        // Summary: the guessed zone on a card
+        ColumnLayout {
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.top: parent.top
+            width: root.cardWidth
+            spacing: Kirigami.Units.largeSpacing
+            visible: !root.showingList
+
+            Rectangle {
+                Layout.fillWidth: true
+                implicitHeight: cardColumn.implicitHeight + 2 * Kirigami.Units.gridUnit
+                radius: Kirigami.Units.cornerRadius * 2
+                Kirigami.Theme.colorSet: Kirigami.Theme.View
+                Kirigami.Theme.inherit: false
+                color: Qt.alpha(Kirigami.Theme.backgroundColor, 0.39) // Ro: like the lists
+                border.width: 1
+                border.color: Qt.alpha(Kirigami.Theme.textColor, 0.12)
+
+                ColumnLayout {
+                    id: cardColumn
+                    anchors.centerIn: parent
+                    width: parent.width - 2 * Kirigami.Units.gridUnit
+                    spacing: Kirigami.Units.smallSpacing
+
+                    Label {
+                        Layout.fillWidth: true
+                        horizontalAlignment: Text.AlignHCenter
+                        font.pixelSize: Kirigami.Units.gridUnit * 3
+                        font.weight: Font.Light
+                        text: root.clock
+                    }
+
+                    Kirigami.Heading {
+                        Layout.fillWidth: true
+                        horizontalAlignment: Text.AlignHCenter
+                        level: 2
+                        wrapMode: Text.Wrap
+                        text: root.zone.country ? root.zone.city + ", " + root.zone.country
+                                                : (root.zone.city ?? root.selectedZone)
+                    }
+
+                    Label {
+                        Layout.fillWidth: true
+                        horizontalAlignment: Text.AlignHCenter
+                        opacity: 0.75
+                        text: (root.zone.offsetText ?? "") + (root.date ? " · " + root.date : "")
+                    }
+                }
+            }
+
+            Button {
+                Layout.alignment: Qt.AlignHCenter
+                text: i18n("Change…")
+                icon.name: "document-edit-symbolic"
+                onClicked: root.openList()
+            }
+
+            FormCard.FormCard {
+                id: ntpCard
+                maximumWidth: root.cardWidth
+                Layout.alignment: Qt.AlignHCenter
+                Layout.topMargin: Kirigami.Units.gridUnit
+                visible: Time.TimeUtil.canNtp
+
+                // Ro: translucent card, same as the prepare page
+                Component.onCompleted: {
+                    for (const item of children) {
+                        if (item._backgroundColor !== undefined) {
+                            item.color = Qt.binding(() => Qt.alpha(item._backgroundColor, 0.39));
+                        }
+                    }
+                }
+
+                FormCard.FormSwitchDelegate {
+                    text: i18n("Set time automatically from the internet")
+                    checked: Time.TimeUtil.ntp
+                    onToggled: Time.TimeUtil.ntp = checked
+                }
+            }
+        }
+
+        // Change: searchable list of cities
+        ColumnLayout {
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            width: root.cardWidth
+            spacing: Kirigami.Units.smallSpacing
+            visible: root.showingList
+
+            Keys.onEscapePressed: root.showingList = false
+
+            RowLayout {
+                Layout.fillWidth: true
+
+                Button {
+                    icon.name: "go-previous-symbolic"
+                    display: AbstractButton.IconOnly
+                    text: i18n("Back")
+                    ToolTip.visible: hovered
+                    ToolTip.text: text
+                    onClicked: root.showingList = false
+                }
+
+                Kirigami.SearchField {
+                    id: searchField
+                    Layout.fillWidth: true
+                    placeholderText: i18n("Search city or country…")
+                    onTextChanged: zoneList.filter(text)
+                    Keys.onEscapePressed: root.showingList = false
+                }
+            }
+
+            ScrollView {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+
+                Component.onCompleted: {
+                    if (background) {
+                        background.visible = true;
+                        background.opacity = 0.39; // Ro: the dawn scene shows through the list
+                    }
+                }
+
+                ListView {
+                    id: zoneList
+                    clip: true
+                    currentIndex: -1
+                    model: []
+
+                    // Local times are computed once per opening, not per frame
+                    property var times: ({})
+
+                    function filter(text: string): void {
+                        const all = Time.TimeUtil.zones();
+                        if (Object.keys(times).length === 0) {
+                            const t = {};
+                            for (const z of all) {
+                                t[z.id] = Time.TimeUtil.localTime(z.id);
+                            }
+                            times = t;
+                        }
+                        const needle = text.trim().toLowerCase();
+                        model = needle === "" ? all : all.filter(z =>
+                            z.city.toLowerCase().includes(needle)
+                            || z.country.toLowerCase().includes(needle)
+                            || z.id.toLowerCase().includes(needle));
+                    }
+
+                    function scrollToSelected(): void {
+                        for (let i = 0; i < model.length; i++) {
+                            if (model[i].id === root.selectedZone) {
+                                positionViewAtIndex(i, ListView.Center);
+                                return;
+                            }
+                        }
+                    }
+
+                    delegate: RadioDelegate {
+                        id: row
+                        required property var modelData
+
+                        width: ListView.view.width
+                        text: modelData.country ? modelData.city + ", " + modelData.country : modelData.city
+                        checked: modelData.id === root.selectedZone
+
+                        contentItem: RowLayout {
+                            spacing: Kirigami.Units.largeSpacing
+
+                            Label {
+                                Layout.fillWidth: true
+                                Layout.leftMargin: row.indicator ? row.indicator.width + row.spacing : 0
+                                text: row.text
+                                elide: Text.ElideRight
+                            }
+                            Label {
+                                opacity: 0.7
+                                text: row.modelData.offsetText + "  " + (zoneList.times[row.modelData.id] ?? "")
+                            }
+                        }
+
+                        onClicked: {
+                            root.selectZone(modelData.id);
+                            root.showingList = false;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

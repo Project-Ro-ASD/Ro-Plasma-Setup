@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: Project Ro-ASD
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Builds the Ro plasma-setup RPMs from packaging/fedora/plasma-setup.spec.
+#   podman build -f containers/Containerfile.build -t ro-plasma-setup-build .
+#   podman run --rm -v ./out:/out:Z ro-plasma-setup-build   # RPMs land in ./out
+FROM registry.fedoraproject.org/fedora:44
+
+RUN dnf -y install rpm-build rpmdevtools 'dnf-command(builddep)' && dnf clean all
+
+WORKDIR /root/rpmbuild
+# Upstream tarball before the spec COPY: cached across spec edits, and curl -f fails loudly
+# (spectool left SOURCES empty without an error when the download failed).
+# Keep in sync with Version in packaging/fedora/plasma-setup.spec.
+RUN mkdir -p SOURCES && cd SOURCES && \
+    for f in plasma-setup-6.8.2.tar.xz plasma-setup-6.8.2.tar.xz.sig; do \
+      curl -fL --connect-timeout 20 --retry 5 --retry-all-errors -o "$f" \
+        "https://download.kde.org/stable/plasma/6.8.2/$f" || exit 1; \
+    done
+COPY packaging/fedora/plasma-setup.spec SPECS/
+# Separate layer: dependencies are cached across patch edits
+RUN dnf -y builddep SPECS/plasma-setup.spec && dnf clean all
+COPY packaging/fedora/*.patch patches/plasma-setup/*.patch style/RoSetup/qmldir style/RoSetup/*.qml SOURCES/
+RUN rpmbuild -ba SPECS/plasma-setup.spec
+
+CMD ["sh", "-c", "cp -v RPMS/*/*.rpm SRPMS/*.rpm /out/"]

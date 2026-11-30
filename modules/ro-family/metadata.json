@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "KDE/PlasmaSetup",
+    "KPlugin": {
+        "Id": "org.ro.plasmasetup.family",
+        "Name": "Meet the RO family",
+        "Name[tr]": "RO ailesi ile tanışın",
+        "Description": "Ro-ASD page; content is provided separately",
+        "Description[tr]": "Ro-ASD sayfası; içerik ayrı olarak sağlanır",
+        "License": "GPL-2.0-or-later",
+        "Authors": [{ "Name": "Project Ro-ASD" }]
+    },
+    "X-KDE-ParentApp": "org.kde.plasmasetup",
+    "X-KDE-Weight": 110
+}

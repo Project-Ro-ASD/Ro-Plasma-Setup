@@ -1,0 +1,503 @@
+diff -u a/modules/account/contents/ui/main.qml b/modules/account/contents/ui/main.qml
+--- a/modules/account/contents/ui/main.qml
++++ b/modules/account/contents/ui/main.qml
+@@ -2,6 +2,7 @@
+ // SPDX-FileCopyrightText: 2025 Kristen McWilliam <kristen@kde.org>
+ // SPDX-FileCopyrightText: 2026 Jesús T. <hello.triplean.dev@gmail.com>
+ // SPDX-FileCopyrightText: 2026 Tiziano Gaia <ti.gaia@proton.me>
++// SPDX-FileCopyrightText: Project Ro-ASD
+ //
+ // SPDX-License-Identifier: LGPL-2.0-or-later
+ 
+@@ -63,26 +64,30 @@
+         id: scroll
+         clip: true
+ 
+-        ColumnLayout {
+-            id: mainColumn
+-            width: scroll.availableWidth
+-            height: Math.max(implicitHeight, scroll.availableHeight)
++        Item {
++            id: centered
+ 
+-            Item { Layout.fillHeight: true }
++            width: scroll.availableWidth
++            height: mainColumn.implicitHeight
+ 
+             ColumnLayout {
+-                Layout.alignment: Qt.AlignHCenter
+-                Layout.fillWidth: true
+-                Layout.maximumWidth: root.cardWidth
++                id: mainColumn
++
++                anchors.top: parent.top
++                anchors.topMargin: 0
++                anchors.horizontalCenter: parent.horizontalCenter
++                width: Math.min(root.cardWidth, 420)
++
++                spacing: 0
+ 
+                 KirigamiComponents.AvatarButton {
+                     id: avatar
+ 
+-                    Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
++                    Layout.alignment: Qt.AlignHCenter
+ 
+                     // Square button
+-                    implicitWidth: Kirigami.Units.gridUnit * 5
+-                    implicitHeight: implicitWidth
++                    implicitWidth: 88
++                    implicitHeight: 88
+ 
+                     name: fullNameField.text
+ 
+@@ -93,23 +98,20 @@
+                     enabled: false
+                 }
+ 
+-                // Padding around the text
+-                Item {
+-                    Layout.topMargin: Kirigami.Units.gridUnit
+-                }
+-
+                 Label {
++                    Layout.topMargin: 14
++                    Layout.fillWidth: true
++
+                     wrapMode: Text.Wrap
++                    maximumLineCount: 2
++                    elide: Text.ElideRight
+                     horizontalAlignment: Text.AlignHCenter
+                     text: i18n("We need a few details to complete the setup.")
+-
+-                    Layout.leftMargin: Kirigami.Units.gridUnit
+-                    Layout.rightMargin: Kirigami.Units.gridUnit
+-                    Layout.fillWidth: true
+                 }
+ 
+                 Item {
+                     Layout.fillWidth: true
++                    Layout.bottomMargin: 14
+                     implicitHeight: Math.max(administratorLabel.implicitHeight, helpButton.implicitHeight)
+ 
+                     Label {
+@@ -118,12 +120,14 @@
+                         anchors.horizontalCenter: parent.horizontalCenter
+                         width: Math.min(
+                             implicitWidth,
+-                            root.cardWidth - helpButton.implicitWidth - Kirigami.Units.largeSpacing
++                            parent.width - helpButton.implicitWidth - Kirigami.Units.largeSpacing
+                         )
+ 
+                         text: i18nc("@info", "This user will be an administrator.")
+                         horizontalAlignment: Text.AlignHCenter
+                         wrapMode: Text.Wrap
++                        maximumLineCount: 2
++                        elide: Text.ElideRight
+                     }
+ 
+                     Kirigami.ContextualHelpButton {
+@@ -136,129 +140,171 @@
+                     }
+                 }
+ 
+-                // Padding around the text
+-                Item {
+-                    Layout.bottomMargin: Kirigami.Units.gridUnit
+-                }
++                // ---- Group 1: full name + username ----
+ 
+-                Kirigami.FormLayout {
++                Label {
+                     Layout.fillWidth: true
++                    Layout.bottomMargin: 6
+ 
+-                    TextField {
+-                        id: fullNameField
++                    text: i18nc("@label:textbox", "Full Name")
++                    font.pixelSize: Kirigami.Theme.defaultFont.pixelSize * 0.92
++                    font.weight: Font.Medium
++                    color: Qt.alpha(Kirigami.Theme.textColor, 0.75)
++                }
+ 
+-                        Kirigami.FormData.label: i18nc("@label:textbox", "Full Name")
++                TextField {
++                    id: fullNameField
+ 
+-                        onActiveFocusChanged: {
+-                            if (activeFocus) {
+-                                Qt.callLater(() => root.ensureVisible(fullNameField));
+-                            }
+-                        }
++                    Layout.fillWidth: true
++                    Layout.preferredHeight: 44
+ 
+-                        property string previousText: ''
+-                        onTextChanged: {
+-                            if (usernameField.text.length === 0 || usernameField.text === previousText) {
+-                                usernameField.text = previousText = AccountController.sanitizeUsername(fullNameField.text)
+-                            }
++                    onActiveFocusChanged: {
++                        if (activeFocus) {
++                            Qt.callLater(() => root.ensureVisible(fullNameField));
+                         }
++                    }
+ 
+-                        Binding {
+-                            target: AccountController
+-                            property: 'fullName'
+-                            value: fullNameField.text
++                    property string previousText: ''
++                    onTextChanged: {
++                        if (usernameField.text.length === 0 || usernameField.text === previousText) {
++                            usernameField.text = previousText = AccountController.sanitizeUsername(fullNameField.text)
+                         }
+                     }
+ 
+-                    TextField {
+-                        id: usernameField
++                    Binding {
++                        target: AccountController
++                        property: 'fullName'
++                        value: fullNameField.text
++                    }
++                }
++
++                Label {
++                    Layout.fillWidth: true
++                    Layout.topMargin: 18
++                    Layout.bottomMargin: 6
+ 
+-                        Kirigami.FormData.label: i18nc("@label:textbox", "Username")
++                    text: i18nc("@label:textbox", "Username")
++                    font.pixelSize: Kirigami.Theme.defaultFont.pixelSize * 0.92
++                    font.weight: Font.Medium
++                    color: Qt.alpha(Kirigami.Theme.textColor, 0.75)
++                }
+ 
+-                        onActiveFocusChanged: {
+-                            if (activeFocus) {
+-                                Qt.callLater(() => root.ensureVisible(usernameField));
+-                            }
+-                        }
++                TextField {
++                    id: usernameField
+ 
+-                        inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
++                    Layout.fillWidth: true
++                    Layout.preferredHeight: 44
+ 
+-                        Binding {
+-                            target: AccountController
+-                            property: 'username'
+-                            value: usernameField.text
++                    onActiveFocusChanged: {
++                        if (activeFocus) {
++                            Qt.callLater(() => root.ensureVisible(usernameField));
+                         }
+                     }
+ 
+-                    Kirigami.InlineMessage {
+-                        Layout.fillWidth: true
+-                        type: Kirigami.MessageType.Error
+-                        text: root.usernameValidationMessage
+-                        visible: root.usernameValidationMessage.length > 0 && usernameField.text.length > 0
+-                    }
+-
+-                    Kirigami.PasswordField {
+-                        id: passwordField
+-
+-                        Kirigami.FormData.label: i18nc("@label:textbox", "Password")
+-
+-                        onActiveFocusChanged: {
+-                            if (activeFocus) {
+-                                Qt.callLater(() => root.ensureVisible(passwordField));
+-                            }
+-                        }
++                    inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
++
++                    Binding {
++                        target: AccountController
++                        property: 'username'
++                        value: usernameField.text
++                    }
++                }
++
++                Kirigami.InlineMessage {
++                    Layout.fillWidth: true
++                    Layout.topMargin: 6
++                    type: Kirigami.MessageType.Error
++                    text: root.usernameValidationMessage
++                    visible: root.usernameValidationMessage.length > 0 && usernameField.text.length > 0
++                }
+ 
+-                        placeholderText: "" // Form label already indicates this
+-                        onTextChanged: debouncer.reset()
++                // ---- Group 2: password + confirmation ----
+ 
+-                        Binding {
+-                            target: AccountController
+-                            property: 'password'
+-                            value: passwordField.text
++                Label {
++                    Layout.fillWidth: true
++                    Layout.topMargin: 28
++                    Layout.bottomMargin: 6
++
++                    text: i18nc("@label:textbox", "Password")
++                    font.pixelSize: Kirigami.Theme.defaultFont.pixelSize * 0.92
++                    font.weight: Font.Medium
++                    color: Qt.alpha(Kirigami.Theme.textColor, 0.75)
++                }
++
++                Kirigami.PasswordField {
++                    id: passwordField
++
++                    Layout.fillWidth: true
++                    Layout.preferredHeight: 44
++
++                    onActiveFocusChanged: {
++                        if (activeFocus) {
++                            Qt.callLater(() => root.ensureVisible(passwordField));
+                         }
+                     }
+ 
+-                    Kirigami.PasswordField {
+-                        id: repeatField
++                    placeholderText: "" // Label above already indicates this
++                    onTextChanged: debouncer.reset()
+ 
+-                        Kirigami.FormData.label: i18nc("@label:textbox", "Confirm Password")
++                    Binding {
++                        target: AccountController
++                        property: 'password'
++                        value: passwordField.text
++                    }
++                }
+ 
+-                        onActiveFocusChanged: {
+-                            if (activeFocus) {
+-                                Qt.callLater(() => root.ensureVisible(repeatField));
+-                            }
+-                        }
++                Label {
++                    Layout.fillWidth: true
++                    Layout.topMargin: 18
++                    Layout.bottomMargin: 6
+ 
+-                        placeholderText: "" // Form label already indicates this
++                    text: i18nc("@label:textbox", "Confirm Password")
++                    font.pixelSize: Kirigami.Theme.defaultFont.pixelSize * 0.92
++                    font.weight: Font.Medium
++                    color: Qt.alpha(Kirigami.Theme.textColor, 0.75)
++                }
+ 
+-                        onAccepted: {
+-                            if (root.nextEnabled) {
+-                                root.nextRequested();
+-                            }
+-                        }
++                Kirigami.PasswordField {
++                    id: repeatField
+ 
+-                        onTextChanged: debouncer.reset()
++                    Layout.fillWidth: true
++                    Layout.preferredHeight: 44
+ 
+-                        onEditingFinished: {
+-                            debouncer.isTriggered = true;
++                    onActiveFocusChanged: {
++                        if (activeFocus) {
++                            Qt.callLater(() => root.ensureVisible(repeatField));
+                         }
+                     }
+ 
+-                    PlasmaSetupComponents.Debouncer {
+-                        id: debouncer
++                    placeholderText: "" // Label above already indicates this
++
++                    onAccepted: {
++                        if (root.nextEnabled) {
++                            root.nextRequested();
++                        }
+                     }
+ 
+-                    Kirigami.InlineMessage {
+-                        id: passwordWarning
++                    onTextChanged: debouncer.reset()
+ 
+-                        Layout.fillWidth: true
+-                        type: Kirigami.MessageType.Error
+-                        text: i18n("Passwords must match")
+-                        visible: passwordField.text !== "" && repeatField.text !== "" && passwordField.text !== repeatField.text && debouncer.isTriggered
++                    onEditingFinished: {
++                        debouncer.isTriggered = true;
+                     }
+                 }
+-            }
+ 
+-            Item { Layout.fillHeight: true }
++                PlasmaSetupComponents.Debouncer {
++                    id: debouncer
++                }
++
++                Kirigami.InlineMessage {
++                    id: passwordWarning
++
++                    Layout.fillWidth: true
++                    Layout.topMargin: 6
++                    type: Kirigami.MessageType.Error
++                    text: i18n("Passwords must match")
++                    visible: passwordField.text !== "" && repeatField.text !== "" && passwordField.text !== repeatField.text && debouncer.isTriggered
++                }
++            }
+         }
+     }
+ }
+diff -u a/modules/hostname/contents/ui/main.qml b/modules/hostname/contents/ui/main.qml
+--- a/modules/hostname/contents/ui/main.qml
++++ b/modules/hostname/contents/ui/main.qml
+@@ -1,4 +1,5 @@
+ // SPDX-FileCopyrightText: 2025 Kristen McWilliam <kristen@kde.org>
++// SPDX-FileCopyrightText: Project Ro-ASD
+ //
+ // SPDX-License-Identifier: LGPL-2.1-or-later
+ 
+@@ -76,71 +77,97 @@
+ 
+         Item {
+             id: centered
+-            width: Math.min(scroll.availableWidth, Kirigami.Units.gridUnit * 32)
+-            height: scroll.availableHeight
+-            anchors.horizontalCenter: parent.horizontalCenter
++
++            width: scroll.availableWidth
++            height: mainColumn.implicitHeight
+ 
+             ColumnLayout {
+                 id: mainColumn
+-                anchors.centerIn: parent
+-                width: parent.width - Kirigami.Units.gridUnit * 2
+ 
+-                spacing: Kirigami.Units.gridUnit
++                anchors.top: parent.top
++                anchors.topMargin: 0
++                anchors.horizontalCenter: parent.horizontalCenter
++                width: Math.min(root.cardWidth, 420)
++
++                spacing: 0
++
++                Kirigami.Icon {
++                    id: deviceIcon
++
++                    Layout.alignment: Qt.AlignHCenter
++                    Layout.preferredWidth: 72
++                    Layout.preferredHeight: 72
++
++                    source: "computer-symbolic"
++                    opacity: 0.85
++                }
+ 
+                 Label {
+                     id: titleLabel
++
+                     Layout.fillWidth: true
++                    Layout.topMargin: 14
++                    Layout.bottomMargin: 28
++
+                     wrapMode: Text.Wrap
+                     horizontalAlignment: Text.AlignHCenter
+                     text: i18nc("@info:usagetip", "What should this device be called?")
+                 }
+ 
+-                Kirigami.FormLayout {
++                Label {
+                     Layout.fillWidth: true
++                    Layout.bottomMargin: 6
+ 
+-                    TextField {
+-                        id: hostnameField
++                    text: i18nc("@label:textbox", "Hostname:")
++                    font.pixelSize: Kirigami.Theme.defaultFont.pixelSize * 0.92
++                    font.weight: Font.Medium
++                    color: Qt.alpha(Kirigami.Theme.textColor, 0.75)
++                }
+ 
+-                        Kirigami.FormData.label: i18nc("@label:textbox", "Hostname:")
+-                        inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
++                TextField {
++                    id: hostnameField
+ 
+-                        Layout.fillWidth: true
+-                        Layout.minimumWidth: 0
++                    Layout.fillWidth: true
++                    Layout.minimumWidth: 0
++                    Layout.preferredHeight: 44
+ 
+-                        text: HostnameUtil.hostname
+-                        onTextChanged: {
+-                            root.hasEdited = true;
+-                            root.validationPending = true;
+-                            validationDebouncer.reset();
+-                        }
++                    inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
+ 
+-                        onAccepted: {
+-                            if (root.nextEnabled) {
+-                                root.nextRequested();
+-                            }
+-                        }
++                    text: HostnameUtil.hostname
++                    onTextChanged: {
++                        root.hasEdited = true;
++                        root.validationPending = true;
++                        validationDebouncer.reset();
++                    }
+ 
+-                        onEditingFinished: {
+-                            HostnameUtil.hostname = text;
+-                            // `onEditingFinished` means the user pressed Enter or
+-                            // moved focus away so we want to validate immediately
+-                            // rather than waiting for the debouncer.
+-                            validationDebouncer.stop();
+-                            root.updateValidation();
++                    onAccepted: {
++                        if (root.nextEnabled) {
++                            root.nextRequested();
+                         }
+                     }
+ 
+-                    Kirigami.InlineMessage {
+-                        Layout.fillWidth: true
+-                        visible: root.hasEdited && !root.validationPending && root.debouncedHostnameMessage.length > 0
+-                        text: root.debouncedHostnameMessage
+-                        type: Kirigami.MessageType.Error
++                    onEditingFinished: {
++                        HostnameUtil.hostname = text;
++                        // `onEditingFinished` means the user pressed Enter or
++                        // moved focus away so we want to validate immediately
++                        // rather than waiting for the debouncer.
++                        validationDebouncer.stop();
++                        root.updateValidation();
+                     }
++                }
+ 
+-                    PlasmaSetupComponents.Debouncer {
+-                        id: validationDebouncer
+-                        onDebounced: root.updateValidation()
+-                    }
++                Kirigami.InlineMessage {
++                    Layout.fillWidth: true
++                    Layout.topMargin: 6
++
++                    visible: root.hasEdited && !root.validationPending && root.debouncedHostnameMessage.length > 0
++                    text: root.debouncedHostnameMessage
++                    type: Kirigami.MessageType.Error
++                }
++
++                PlasmaSetupComponents.Debouncer {
++                    id: validationDebouncer
++                    onDebounced: root.updateValidation()
+                 }
+             }
+         }

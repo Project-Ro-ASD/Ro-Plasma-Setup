@@ -1,0 +1,17 @@
+{
+  "purpose": "Test-only copy of the published Ro-Theme org.ro.theme QML directory module. Never shipped; never edited. The pages import it from /usr/share/ro-theme/qml/org/ro/theme; the harness points a staged copy of a page at this directory because the host may have an older ro-theme.",
+  "source_repository": "Project-Ro-ASD/Ro-Theme",
+  "source_commit": "b387e611cc8aea236a287cf87b90ec5d5b801ec4",
+  "source_release": "2.0.4 (pending, Ro-Theme PR #25)",
+  "source_path": "platform/qml/org/ro/theme",
+  "files": {
+    "qml/org/ro/theme/DawnScene.qml": "2acadd6f47d2ab27158fff42165aa47f50b9317e3caef533c511306df52d93d8",
+    "qml/org/ro/theme/RoBrand.qml": "7a180429bcfa1f8a63102cf3ce93c16099dd59072d08146349d8dd282d21ea4f",
+    "qml/org/ro/theme/RoGreeting.qml": "feb7628ca7ce5b812deadb16f69eb90f43657d5c5849d21357a679f4d2e241d6",
+    "qml/org/ro/theme/RoNavButton.qml": "8a20cd697e7f10ec3b8607ae415e33f89d0b7e38ef4dd9eb72a78fb00d914be4",
+    "qml/org/ro/theme/RoTokens.qml": "b232e35ce04352d2a51af90e66d2ed59f9a877bda223a3e8835a4f9c43d98cb2",
+    "qml/org/ro/theme/qmldir": "5131d7e7156010bfa9fc55bab01d37ce632fcc223f8940341b924ca934a45f8f"
+  },
+  "production_import": "file:///usr/share/ro-theme/qml/org/ro/theme",
+  "production_logo": "file:///usr/share/ro-theme/brand/roasd-logo.png"
+}

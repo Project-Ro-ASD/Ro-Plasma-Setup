@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MIT
+#include "pages.h"
+
 #include <KPackage/Package>
 #include <KPackage/PackageLoader>
 #include <KPluginMetaData>
@@ -50,6 +52,9 @@ int main(int argc, char **argv)
         return 2;
     }
     QGuiApplication app(argc, argv);
+    if (app.arguments().contains(QStringLiteral("--page"))) {
+        return runPageProbe(app);
+    }
     try {
         const QString id = QStringLiteral("org.ro.plasmasetup.development");
         const bool absent = app.arguments().contains(QStringLiteral("--absent"));

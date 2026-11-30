@@ -4,14 +4,16 @@ RUN dnf -y --setopt=install_weak_deps=False install python3 rpm cpio cmake ninja
 COPY tools /src/tools
 COPY tests /src/tests
 COPY docs/research /src/docs/research
-RUN python3 -m unittest discover -s /src/tests -v
+# Harness contract tests only; tests/test_patches.py checks the PR-03 source tree
+# (needs git, diff and the ro/ and upstream/ copies) and runs on the host.
+RUN python3 -m unittest discover -s /src/tests -p 'test_contracts.py' -v
 RUN python3 /src/tools/harness.py prepare --cache /opt/baseline
 # Exact verified RPM, not the newest package in the Fedora repositories. Disable
 # scriptlets: no setup service, sysusers, tmpfiles or completion trigger runs.
 RUN dnf -y --setopt=install_weak_deps=False --setopt=tsflags=noscripts install /opt/baseline/plasma-setup-6.8.2-1.fc44.x86_64.rpm && dnf clean all
 # Fedora's KPackage development RPM does not pull this CMake/header dependency
 # when weak dependencies are disabled.
-RUN dnf -y --setopt=install_weak_deps=False install kf6-kcoreaddons-devel && dnf clean all
+RUN dnf -y --setopt=install_weak_deps=False install kf6-kcoreaddons-devel kf6-ki18n-devel && dnf clean all
 RUN python3 /src/tools/harness.py installed && \
     cmake -S /src/tests/runtime -B /opt/probe-build -G Ninja \
     -DPLASMA_SETUP_SOURCE=/opt/baseline/source/plasma-setup-6.8.2 && \

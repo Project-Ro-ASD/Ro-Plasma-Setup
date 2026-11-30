@@ -1,0 +1,11 @@
+diff -u a/modules/finished/contents/ui/main.qml b/modules/finished/contents/ui/main.qml
+--- a/modules/finished/contents/ui/main.qml
++++ b/modules/finished/contents/ui/main.qml
+@@ -59,6 +59,7 @@
+                 Layout.maximumHeight: mainColumn.height - finishedMessage.height - Kirigami.Units.gridUnit
+                 fillMode: Image.PreserveAspectFit
+                 source: "konqi-calling.png"
++                visible: false // Ro: no KDE mascot; the dawn scene is the closing image
+             }
+         }
+     }

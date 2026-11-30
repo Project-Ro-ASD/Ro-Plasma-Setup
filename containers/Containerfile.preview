@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: Project Ro-ASD
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Development only: runs the rebuilt plasma-setup on a virtual X screen for screenshots.
+# Needs the image from Containerfile.build. Ro-Theme files are bind-mounted by tools/preview.sh.
+#   podman build -f containers/Containerfile.preview -t ro-plasma-setup-preview .
+FROM localhost/ro-plasma-setup-build
+
+# Runtime dependencies of the RPM except ro-theme (mounted from a Ro-Theme checkout instead)
+RUN rpm -qpR RPMS/x86_64/plasma-setup-6.8.2-1.ro1.fc44.x86_64.rpm \
+      | grep -vE '^(rpmlib|ro-theme|/)' | awk '{print $1}' | sort -u > /tmp/deps \
+ && dnf -y install $(cat /tmp/deps) xorg-x11-server-Xvfb xdotool ImageMagick dbus-daemon \
+      mesa-dri-drivers plasma-integration plasma-breeze breeze-icon-theme kf6-qqc2-desktop-style \
+      kf6-kirigami-addons google-noto-sans-fonts \
+ && (rpm -e --nodeps --noscripts plasma-setup || true) \
+ && rpm -i --nodeps --noscripts RPMS/x86_64/plasma-setup-6.8.2-1.ro1.fc44.x86_64.rpm \
+ && dnf clean all
+
+# Screen recording for transition reviews (tools/preview.sh rec)
+RUN dnf -y install ffmpeg-free && dnf clean all
