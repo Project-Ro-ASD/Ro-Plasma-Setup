@@ -21,7 +21,7 @@ OUT = ROOT / "patches/plasma-setup"
 # patch name -> paths (files, or directories whose *.qml files are all new)
 GROUPS = {
     "0001-ro-wizard-shell": ["src/CMakeLists.txt", "src/qml/Wizard.qml", "src/qml/ro"],
-    "0002-ro-landing-backdrop": ["src/qml/LandingComponent.qml"],
+    "0002-ro-landing-backdrop": ["src/qml/LandingComponent.qml", "src/qml/SessionMenu.qml"],
     "0003-ro-controls-style": ["src/main.cpp"],
     "0004-ro-account-hostname-layout": ["modules/account/contents/ui/main.qml",
                                         "modules/hostname/contents/ui/main.qml"],
