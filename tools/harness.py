@@ -43,7 +43,6 @@ RO_WEIGHTS = (1, 110, 120, 130, 140, 190)
 # English source text of each labelled item; checked against the page QML by the unit tests.
 PAGE_TEXT = {
     "welcome": {
-        "title": "Welcome to Ro-ASD",
         "body": "A few short steps will set up your computer: keyboard, account, time and network.",
         "hint": "You can change every choice later in System Settings.",
     },
@@ -403,7 +402,7 @@ def check_page_result(name, result, translated, allow_logo_error=False):
     reactivation = result["reactivation"]
     require(reactivation["state_unchanged"] is True and reactivation["steps"] >= 5,
             f"{name}: re-activation changed state: {reactivation.get('difference')}")
-    return {"discovered": validate_order(result["pages"]), "title": state["title"]}
+    return {"discovered": validate_order(result["pages"]), "body": state.get("body")}
 
 
 def sandbox_environment(sandbox, data_dirs, language):
@@ -460,7 +459,7 @@ def run_pages(runner, base_pages):
                 expected_pages = validate_order(base_pages + [RO_PAGES[other] for other in staged])
                 require(checked["discovered"] == expected_pages, f"{name}/{scenario}: discovered order differs from expectation")
                 scenarios.append({"scenario": scenario, "language": language, "catalog": catalog, "logo_file": logo,
-                                  "title": checked["title"], "card_widths": list(CARD_WIDTHS), "rtl_checked": True,
+                                  "body": checked["body"], "card_widths": list(CARD_WIDTHS), "rtl_checked": True,
                                   "reactivation_steps": result["reactivation"]["steps"],
                                   "has_onPageActivated": result["reactivation"]["has_onPageActivated"],
                                   "persistent_state_unchanged": True, "discovered": checked["discovered"]})

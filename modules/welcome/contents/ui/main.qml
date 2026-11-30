@@ -82,17 +82,6 @@ PlasmaSetupComponents.SetupModule {
                     startDelay: 700
                 }
 
-                Kirigami.Heading {
-                    id: title
-                    objectName: "ro-welcome-title"
-                    Layout.fillWidth: true
-                    level: 2
-                    text: i18nd("org.ro.plasmasetup", "Welcome to Ro-ASD")
-                    wrapMode: Text.Wrap
-                    horizontalAlignment: Text.AlignHCenter
-                    Accessible.role: Accessible.Heading
-                }
-
                 QQC2.Label {
                     id: body
                     objectName: "ro-welcome-body"
