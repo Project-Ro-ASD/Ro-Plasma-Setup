@@ -118,7 +118,7 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
 +            color: "transparent"
 +            clip: false
  
--            radius: Kirigami.Settings.isMobile ? 0 : Kirigami.Units.cornerRadius + 8
+-            radius: Kirigami.Settings.isMobile ? 0 : Kirigami.Units.cornerRadius
 +            radius: 0
  
              anchors {

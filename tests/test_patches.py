@@ -61,7 +61,7 @@ class PatchTests(unittest.TestCase):
         for module in ("account", "hostname"):
             with self.subTest(module=module):
                 up_text = (
-                    ROOT / "upstream/plasma-setup-6.8.2/modules" / module / "contents/ui/main.qml"
+                    ROOT / "upstream/plasma-setup-6.8.4/modules" / module / "contents/ui/main.qml"
                 ).read_text(encoding="utf-8")
                 ro_text = (
                     ROOT / "ro/plasma-setup/modules" / module / "contents/ui/main.qml"
@@ -78,7 +78,7 @@ class PatchTests(unittest.TestCase):
     def test_shell_adds_no_user_visible_text(self):
         for name in ("Wizard.qml", "LandingComponent.qml"):
             with self.subTest(shell_file=name):
-                up_text = (ROOT / "upstream/plasma-setup-6.8.2/src/qml" / name).read_text(encoding="utf-8")
+                up_text = (ROOT / "upstream/plasma-setup-6.8.4/src/qml" / name).read_text(encoding="utf-8")
                 ro_text = (ROOT / "ro/plasma-setup/src/qml" / name).read_text(encoding="utf-8")
                 self.assertEqual(
                     set(_extract_i18n_literals(ro_text)),
