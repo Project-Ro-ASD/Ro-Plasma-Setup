@@ -33,6 +33,7 @@ Patch2005:      0005-ro-finished-page.patch
 Patch2006:      0006-ro-translucent-lists.patch
 Patch2007:      0007-ro-time-page.patch
 Patch2008:      0008-ro-prepare-page.patch
+Patch2009:      0009-ro-turkish-catalog.patch
 
 # Ro-ASD control style, installed outside the plasma-setup QML module
 Source10:       qmldir
@@ -202,6 +203,7 @@ exit 0
 - Ro-ASD rebuild: Ro wizard shell, landing backdrop, RoSetup style, account and hostname layout
 - ro-plasma-setup-pages: Ro welcome page and setup step skeletons
 - ro-plasma-setup-pages: KDE Welcome Center no longer opens on first login (/etc/xdg/kded5rc)
+- Turkish translations for the strings added by the Ro patches
 
 * Tue Oct 27 2026 Steve Cossette <steve@ninjasinpajamas.com> - 6.8.2-1
 - 6.8.2

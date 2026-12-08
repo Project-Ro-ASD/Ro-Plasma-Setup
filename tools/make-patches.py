@@ -35,6 +35,7 @@ GROUPS = {
                           "modules/timeutil/timeutil.h"],
     "0008-ro-prepare-page": ["modules/prepare/contents/ui/main.qml",
                              "modules/prepareutil/prepareutil.cpp"],
+    "0009-ro-turkish-catalog": ["po/tr/org.kde.plasmasetup.po"],
 }
 
 
