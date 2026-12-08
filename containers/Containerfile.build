@@ -12,9 +12,9 @@ WORKDIR /root/rpmbuild
 # (spectool left SOURCES empty without an error when the download failed).
 # Keep in sync with Version in packaging/fedora/plasma-setup.spec.
 RUN mkdir -p SOURCES && cd SOURCES && \
-    for f in plasma-setup-6.8.2.tar.xz plasma-setup-6.8.2.tar.xz.sig; do \
+    for f in plasma-setup-6.8.4.tar.xz plasma-setup-6.8.4.tar.xz.sig; do \
       curl -fL --connect-timeout 20 --retry 5 --retry-all-errors -o "$f" \
-        "https://download.kde.org/stable/plasma/6.8.2/$f" || exit 1; \
+        "https://download.kde.org/stable/plasma/6.8.4/$f" || exit 1; \
     done
 COPY packaging/fedora/plasma-setup.spec SPECS/
 # Separate layer: dependencies are cached across patch edits

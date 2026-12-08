@@ -43,7 +43,7 @@ shell and take their text colors from `Kirigami.Theme`.
   `DawnScene`, `RoGreeting` and `RoTokens`. The module is not copied here.
   The tests use a pinned, test-only copy under `tests/fixtures/ro-theme/` and
   point a staged copy of the page at it; the shipped page keeps the system path.
-- The Plasma Setup build certified for this release (`6.8.2-1.fc44`), plus the
+- The Plasma Setup build certified for this release (`6.8.4-1.fc44`), plus the
   Qt Quick, Qt Quick Controls, Qt Quick Layouts, Qt Quick Shapes and Kirigami
   QML modules, and KI18n for `i18nd`.
 

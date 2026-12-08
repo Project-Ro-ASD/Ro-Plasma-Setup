@@ -237,7 +237,7 @@ QJsonObject layoutPass(QQmlEngine &engine, QObject *module, const QString &page,
 }
 
 // Models the wizard's Back/forward handling: call the hook when the page defines
-// one (6.8.2 also runs it on Back) and re-show the page. Nothing may change.
+// one (6.8.4 also runs it on Back) and re-show the page. Nothing may change.
 QJsonObject reactivationPass(QQmlEngine &engine, QObject *module, const QString &page)
 {
     module->setProperty("cardWidth", 480.0);

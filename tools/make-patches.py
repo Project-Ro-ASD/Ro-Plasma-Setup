@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = "6.8.2"
+VERSION = "6.8.4"
 UPSTREAM = ROOT / f"upstream/plasma-setup-{VERSION}"
 RO = ROOT / "ro/plasma-setup"
 OUT = ROOT / "patches/plasma-setup"

@@ -2,36 +2,36 @@
   "schema_version": 1,
   "provenance": {
     "pr01_commit": "89a8d2b42539830f4de81bcef9871656d97d0069",
-    "baseline_path": "docs/research/baseline-2026-11-03.json",
-    "baseline_sha256": "89b118a07a9811e653bdfb238b734f1a90c77e124820a7560706a288c8e5614c",
-    "supersedes_baseline_path": "docs/research/baseline-2026-10-09.json",
-    "supersedes_baseline_sha256": "91f3d4f30446e13e870a5eceb07a677ede6fb5577cd64aa8fd0a0d52dbabbeb3",
-    "note": "Repin to 6.8.2. Minimal executable subset of the repinned evidence; additional component and loader/metadata hashes from the same verified archive and binary RPM."
+    "baseline_path": "docs/research/baseline-2026-12-08.json",
+    "baseline_sha256": "5ef91bffcab7927426431787e2b539624a508fcd86f59ccb21095a539850403a",
+    "supersedes_baseline_path": "docs/research/baseline-2026-11-03.json",
+    "supersedes_baseline_sha256": "89b118a07a9811e653bdfb238b734f1a90c77e124820a7560706a288c8e5614c",
+    "note": "Repin to 6.8.4. Minimal executable subset of the repinned evidence; additional component and loader/metadata hashes from the same verified archive and binary RPM."
   },
-  "nevra": "plasma-setup-6.8.2-1.fc44.x86_64",
+  "nevra": "plasma-setup-6.8.4-1.fc44.x86_64",
   "fedora_release": "44",
   "artifacts": [
     {
       "kind": "source",
-      "filename": "plasma-setup-6.8.2-1.fc44.src.rpm",
-      "url": "https://kojipkgs.fedoraproject.org/packages/plasma-setup/6.8.2/1.fc44/src/plasma-setup-6.8.2-1.fc44.src.rpm",
-      "sha256": "0d60a9f44b3128dfebb315f3358cca2eca0d920f652252c16f3e9cd32bd9af3b"
+      "filename": "plasma-setup-6.8.4-1.fc44.src.rpm",
+      "url": "https://kojipkgs.fedoraproject.org/packages/plasma-setup/6.8.4/1.fc44/src/plasma-setup-6.8.4-1.fc44.src.rpm",
+      "sha256": "ee8773d725060a33cfe0c5ea830d7940ca6da9b818246a7c7506da225a4b872b"
     },
     {
       "kind": "binary",
-      "filename": "plasma-setup-6.8.2-1.fc44.x86_64.rpm",
-      "url": "https://kojipkgs.fedoraproject.org/packages/plasma-setup/6.8.2/1.fc44/x86_64/plasma-setup-6.8.2-1.fc44.x86_64.rpm",
-      "sha256": "7bbfbb837f61a762f5779a4e566206b16ee9fe7f3402ddff028b319cc5a20fdb"
+      "filename": "plasma-setup-6.8.4-1.fc44.x86_64.rpm",
+      "url": "https://kojipkgs.fedoraproject.org/packages/plasma-setup/6.8.4/1.fc44/x86_64/plasma-setup-6.8.4-1.fc44.x86_64.rpm",
+      "sha256": "5612d1f1cd36714d269ced2786a9e65c28c9c1cdf2643bfc6f57efc91bd13e75"
     }
   ],
   "srpm_contents": [
     {
-      "path": "plasma-setup-6.8.2.tar.xz",
-      "sha256": "d10c2d766e2b1a3afaa70c2995f0abc8eb9ff2da19c9a4e794ae9e89859758d7"
+      "path": "plasma-setup-6.8.4.tar.xz",
+      "sha256": "5184f6f0e7f813832b317801847eff98b7ea1cdcd70654263bd0869a331fda96"
     },
     {
-      "path": "plasma-setup-6.8.2.tar.xz.sig",
-      "sha256": "dcf6d905f795c97827d0d45605466d9e0b134e53d017124eb24527016a716fb5"
+      "path": "plasma-setup-6.8.4.tar.xz.sig",
+      "sha256": "b38115cd214b53b11355f1dbff075b3c1674e03038f8c241badbf6bbdea337b5"
     },
     {
       "path": "plasma-setup-load-default-wallpaper.patch",
@@ -43,13 +43,13 @@
     },
     {
       "path": "plasma-setup.spec",
-      "sha256": "ab2f4750045321a39e557b2160d4ead7d9110729a1e56b2929a67aa4332eb177"
+      "sha256": "53291ff5a807a1223efe785b245e9ac138f3f5d578e0a7be6afbcbe8e4e984aa"
     }
   ],
   "source_files": {
     "src/pagesmodel.cpp": "58063a0e0410234463f726db9fa1a31cf7fb85159b68d07ae3ede2b35ae8eaa7",
     "src/packagestructure/plasmasetuppackage.cpp": "eb10f6b8e7a5dd00a50300440474b559d3d9055d727e91f8c2ca173c95ecc3b9",
-    "src/qml/Wizard.qml": "8fbf858cfe397e213ba268dae3f04be29217ede140b0fa92cee597825a257d6a",
+    "src/qml/Wizard.qml": "2677c9e70e6c1c5fba72a99993be4f7f4c69edf4bb351ed1bb460ab53817e023",
     "src/components/CMakeLists.txt": "a7dafe4c978bedec391fa371c994610df506ac0f5284f9a4aec4b5ce6337b507",
     "src/components/setupmodule.cpp": "632a3b2f7af8cca421838e07100f18f1fdd423e59e76234b9f641b8a13a6ae2b",
     "src/components/setupmodule.h": "a09276eff0d3571d091d829d048621672410e78e9f3cfbbf77eff39bc99821cb",
@@ -106,7 +106,7 @@
     }
   ],
   "runtime_files": {
-    "usr/lib64/qt6/plugins/kf6/packagestructure/plasmasetup.so": "b477c774f9460fa07269398ebf10743035bcab6449ee67b1b1e01638f2e1e62a",
+    "usr/lib64/qt6/plugins/kf6/packagestructure/plasmasetup.so": "926144c4603b08b9715052e885f46c1560dab55a55121bab1a1a488e7d4afa60",
     "usr/lib64/qt6/qml/org/kde/plasmasetup/components/qmldir": "6b1e7ede3b2d90cf43acc13bf091fff58f1e1ea6474707f68ec0e44766dc313d",
     "usr/lib64/qt6/qml/org/kde/plasmasetup/components/componentsplugin.qmltypes": "ad08d9e4a4f91ae2ee4a44f290e76168d462de35f0492aca44d144546f4e48e4",
     "usr/share/plasma/packages/org.kde.plasmasetup.language/metadata.json": "ad55415b4c4d468957ee02a2bd437e846b27a4891df13f95be3c5b62e29e9d0b",

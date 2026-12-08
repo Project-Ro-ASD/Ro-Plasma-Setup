@@ -7,7 +7,7 @@
 %global _hardened_build 1
 
 Name:           plasma-setup
-Version:        6.8.2
+Version:        6.8.4
 Release:        1.ro1%{?dist}
 Summary:        Initial setup for systems using KDE Plasma
 License:        (GPL-2.0-or-later or GPL-3.0-or-later) and GPL-2.0-or-later and GPL-3.0-or-later and (LGPL-2.0-or-later or LGPL-3.0-or-later) and (LGPL-2.1-or-later or LGPL-3.0-or-later) and LGPL-2.1-or-later and BSD-2-Clause and CC0-1.0
@@ -199,11 +199,20 @@ exit 0
 
 
 %changelog
+* Tue Dec 08 2026 Project Ro-ASD - 6.8.4-1.ro1
+- Rebase on plasma-setup 6.8.4; the Ro patches are regenerated, Fedora's patches are unchanged
+
 * Mon Nov 23 2026 Project Ro-ASD - 6.8.2-1.ro1
 - Ro-ASD rebuild: Ro wizard shell, landing backdrop, RoSetup style, account and hostname layout
 - ro-plasma-setup-pages: Ro welcome page and setup step skeletons
 - ro-plasma-setup-pages: KDE Welcome Center no longer opens on first login (/etc/xdg/kded5rc)
 - Turkish translations for the strings added by the Ro patches
+
+* Tue Dec 01 2026 Steve Cossette <farchord@gmail.com> - 6.8.4-1
+- 6.8.4
+
+* Thu Nov 12 2026 Steve Cossette <farchord@gmail.com> - 6.8.3-1
+- 6.8.3
 
 * Tue Oct 27 2026 Steve Cossette <steve@ninjasinpajamas.com> - 6.8.2-1
 - 6.8.2
