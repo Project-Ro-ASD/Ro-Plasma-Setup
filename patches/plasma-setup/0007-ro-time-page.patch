@@ -1,7 +1,7 @@
 diff -u a/modules/time/contents/ui/main.qml b/modules/time/contents/ui/main.qml
 --- a/modules/time/contents/ui/main.qml
 +++ b/modules/time/contents/ui/main.qml
-@@ -3,59 +3,276 @@
+@@ -3,59 +3,277 @@
  //
  // SPDX-License-Identifier: GPL-2.0-or-later
  
@@ -208,9 +208,10 @@ diff -u a/modules/time/contents/ui/main.qml b/modules/time/contents/ui/main.qml
 +                    leftPadding: 0
 +                    rightPadding: 0
 +                    implicitWidth: implicitHeight
-+                    text: i18n("Back")
++                    // No text: RoNavButton draws any text next to the icon, and the round button has no room for it
++                    Accessible.name: i18n("Back")
 +                    ToolTip.visible: hovered
-+                    ToolTip.text: text
++                    ToolTip.text: i18n("Back")
 +                    onClicked: root.showingList = false
 +                }
 +

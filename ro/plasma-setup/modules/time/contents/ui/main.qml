@@ -184,9 +184,10 @@ PlasmaSetupComponents.SetupModule {
                     leftPadding: 0
                     rightPadding: 0
                     implicitWidth: implicitHeight
-                    text: i18n("Back")
+                    // No text: RoNavButton draws any text next to the icon, and the round button has no room for it
+                    Accessible.name: i18n("Back")
                     ToolTip.visible: hovered
-                    ToolTip.text: text
+                    ToolTip.text: i18n("Back")
                     onClicked: root.showingList = false
                 }
 
