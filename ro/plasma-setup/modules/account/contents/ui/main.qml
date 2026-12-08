@@ -45,6 +45,11 @@ PlasmaSetupComponents.SetupModule {
      */
     function ensureVisible(item: Item): void {
         const flickable = scroll.contentItem;
+        if (flickable.contentHeight <= flickable.height) {
+            flickable.contentY = 0;
+            return;
+        }
+
         const itemPos = item.mapToItem(flickable.contentItem, 0, 0);
         const margin = Kirigami.Units.gridUnit;
 
@@ -56,7 +61,10 @@ PlasmaSetupComponents.SetupModule {
         if (itemTop < visibleTop + margin) {
             flickable.contentY = Math.max(0, itemTop - margin);
         } else if (itemBottom > visibleBottom - margin) {
-            flickable.contentY = itemBottom - flickable.height + margin;
+            flickable.contentY = Math.min(
+                flickable.contentHeight - flickable.height,
+                itemBottom - flickable.height + margin
+            );
         }
     }
 
@@ -70,14 +78,29 @@ PlasmaSetupComponents.SetupModule {
             width: scroll.availableWidth
             height: mainColumn.implicitHeight
 
-            // Ro: on short screens (e.g. 1280×800) the form would scroll; a smaller avatar and
-            // half gaps save `compactSaving` px. Set imperatively: as a binding it would loop.
-            readonly property real compactSaving: (88 - 60) + (14 + 14 + 18 + 28 + 18) / 2
+            // Ro: on short screens (e.g. 1280×800, where Wizard leaves ~382 px) the ~506 px form
+            // would scroll; hiding the avatar and tightening vertical margins save `compactSaving` px
+            // (~352 px total). Set imperatively: as a binding it would loop.
             property bool compact: false
-            readonly property real gap: compact ? 0.5 : 1
+            property bool updatingCompact: false
+            readonly property real introTopGap: compact ? 0 : 14
+            readonly property real headerBottomGap: compact ? 6 : 14
+            readonly property real fieldGap: compact ? 8 : 18
+            readonly property real groupGap: compact ? 12 : 28
+            readonly property real labelGap: compact ? 4 : 6
+            readonly property real compactSaving: 88 + 14 + (14 - 6) + 2 * (18 - 8) + (28 - 12) + 4 * (6 - 4)
+
             function updateCompact(): void {
-                const fullHeight = mainColumn.implicitHeight + (compact ? compactSaving : 0);
+                if (updatingCompact) {
+                    return;
+                }
+                updatingCompact = true;
+                const inlineWarningsHeight =
+                    (usernameWarning.visible ? usernameWarning.implicitHeight + usernameWarning.Layout.topMargin : 0) +
+                    (passwordWarning.visible ? passwordWarning.implicitHeight + passwordWarning.Layout.topMargin : 0);
+                const fullHeight = mainColumn.implicitHeight - inlineWarningsHeight + (compact ? compactSaving : 0);
                 compact = scroll.height > 0 && fullHeight > scroll.height;
+                updatingCompact = false;
             }
             Connections {
                 target: scroll
@@ -102,9 +125,10 @@ PlasmaSetupComponents.SetupModule {
                     id: avatar
 
                     Layout.alignment: Qt.AlignHCenter
+                    visible: !centered.compact
 
                     // Square button
-                    implicitWidth: centered.compact ? 60 : 88
+                    implicitWidth: 88
                     implicitHeight: implicitWidth
 
                     name: fullNameField.text
@@ -117,7 +141,7 @@ PlasmaSetupComponents.SetupModule {
                 }
 
                 Label {
-                    Layout.topMargin: 14 * centered.gap
+                    Layout.topMargin: centered.introTopGap
                     Layout.fillWidth: true
 
                     wrapMode: Text.Wrap
@@ -129,7 +153,7 @@ PlasmaSetupComponents.SetupModule {
 
                 Item {
                     Layout.fillWidth: true
-                    Layout.bottomMargin: 14 * centered.gap
+                    Layout.bottomMargin: centered.headerBottomGap
                     implicitHeight: Math.max(administratorLabel.implicitHeight, helpButton.implicitHeight)
 
                     Label {
@@ -162,7 +186,7 @@ PlasmaSetupComponents.SetupModule {
 
                 Label {
                     Layout.fillWidth: true
-                    Layout.bottomMargin: 6
+                    Layout.bottomMargin: centered.labelGap
 
                     text: i18nc("@label:textbox", "Full Name")
                     font.pixelSize: Kirigami.Theme.defaultFont.pixelSize * 0.92
@@ -198,8 +222,8 @@ PlasmaSetupComponents.SetupModule {
 
                 Label {
                     Layout.fillWidth: true
-                    Layout.topMargin: 18 * centered.gap
-                    Layout.bottomMargin: 6
+                    Layout.topMargin: centered.fieldGap
+                    Layout.bottomMargin: centered.labelGap
 
                     text: i18nc("@label:textbox", "Username")
                     font.pixelSize: Kirigami.Theme.defaultFont.pixelSize * 0.92
@@ -229,6 +253,8 @@ PlasmaSetupComponents.SetupModule {
                 }
 
                 Kirigami.InlineMessage {
+                    id: usernameWarning
+
                     Layout.fillWidth: true
                     Layout.topMargin: 6
                     type: Kirigami.MessageType.Error
@@ -240,8 +266,8 @@ PlasmaSetupComponents.SetupModule {
 
                 Label {
                     Layout.fillWidth: true
-                    Layout.topMargin: 28 * centered.gap
-                    Layout.bottomMargin: 6
+                    Layout.topMargin: centered.groupGap
+                    Layout.bottomMargin: centered.labelGap
 
                     text: i18nc("@label:textbox", "Password")
                     font.pixelSize: Kirigami.Theme.defaultFont.pixelSize * 0.92
@@ -273,8 +299,8 @@ PlasmaSetupComponents.SetupModule {
 
                 Label {
                     Layout.fillWidth: true
-                    Layout.topMargin: 18 * centered.gap
-                    Layout.bottomMargin: 6
+                    Layout.topMargin: centered.fieldGap
+                    Layout.bottomMargin: centered.labelGap
 
                     text: i18nc("@label:textbox", "Confirm Password")
                     font.pixelSize: Kirigami.Theme.defaultFont.pixelSize * 0.92

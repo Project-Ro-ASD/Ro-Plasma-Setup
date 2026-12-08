@@ -143,6 +143,13 @@ for po in ro-pages/po/*.po; do
   msgfmt -o %{buildroot}%{_datadir}/locale/$lang/LC_MESSAGES/org.ro.plasmasetup.mo "$po"
 done
 %find_lang org.ro.plasmasetup
+# Ro Plasma Setup is the welcome: KDE's Welcome Center does not open on first login
+# (kded in KF6 still reads kded5rc)
+install -d %{buildroot}%{_sysconfdir}/xdg
+cat > %{buildroot}%{_sysconfdir}/xdg/kded5rc <<'EOF_KDED'
+[Module-kded_plasma_welcome]
+autoload=false
+EOF_KDED
 rm -fv %{buildroot}%{_kf6_libdir}/libcomponentspluginplugin.a
 
 
@@ -186,6 +193,7 @@ exit 0
 %{_datadir}/%{name}/
 
 %files -n ro-plasma-setup-pages -f org.ro.plasmasetup.lang
+%config(noreplace) %{_sysconfdir}/xdg/kded5rc
 %{_kf6_datadir}/plasma/packages/org.ro.plasmasetup.*/
 
 
@@ -193,6 +201,7 @@ exit 0
 * Mon Nov 23 2026 Project Ro-ASD - 6.8.2-1.ro1
 - Ro-ASD rebuild: Ro wizard shell, landing backdrop, RoSetup style, account and hostname layout
 - ro-plasma-setup-pages: Ro welcome page and setup step skeletons
+- ro-plasma-setup-pages: KDE Welcome Center no longer opens on first login (/etc/xdg/kded5rc)
 
 * Tue Oct 27 2026 Steve Cossette <steve@ninjasinpajamas.com> - 6.8.2-1
 - 6.8.2
