@@ -9,20 +9,76 @@ diff -u a/modules/account/contents/ui/main.qml b/modules/account/contents/ui/mai
  //
  // SPDX-License-Identifier: LGPL-2.0-or-later
  
-@@ -63,26 +64,30 @@
+@@ -44,6 +45,11 @@
+      */
+     function ensureVisible(item: Item): void {
+         const flickable = scroll.contentItem;
++        if (flickable.contentHeight <= flickable.height) {
++            flickable.contentY = 0;
++            return;
++        }
++
+         const itemPos = item.mapToItem(flickable.contentItem, 0, 0);
+         const margin = Kirigami.Units.gridUnit;
+ 
+@@ -55,7 +61,10 @@
+         if (itemTop < visibleTop + margin) {
+             flickable.contentY = Math.max(0, itemTop - margin);
+         } else if (itemBottom > visibleBottom - margin) {
+-            flickable.contentY = itemBottom - flickable.height + margin;
++            flickable.contentY = Math.min(
++                flickable.contentHeight - flickable.height,
++                itemBottom - flickable.height + margin
++            );
+         }
+     }
+ 
+@@ -63,25 +72,63 @@
          id: scroll
          clip: true
  
 -        ColumnLayout {
 -            id: mainColumn
--            width: scroll.availableWidth
--            height: Math.max(implicitHeight, scroll.availableHeight)
 +        Item {
 +            id: centered
++
+             width: scroll.availableWidth
+-            height: Math.max(implicitHeight, scroll.availableHeight)
++            height: mainColumn.implicitHeight
  
 -            Item { Layout.fillHeight: true }
-+            width: scroll.availableWidth
-+            height: mainColumn.implicitHeight
++            // Ro: on short screens (e.g. 1280×800, where Wizard leaves ~382 px) the ~506 px form
++            // would scroll; hiding the avatar and tightening vertical margins save `compactSaving` px
++            // (~352 px total). Set imperatively: as a binding it would loop.
++            property bool compact: false
++            property bool updatingCompact: false
++            readonly property real introTopGap: compact ? 0 : 14
++            readonly property real headerBottomGap: compact ? 6 : 14
++            readonly property real fieldGap: compact ? 8 : 18
++            readonly property real groupGap: compact ? 12 : 28
++            readonly property real labelGap: compact ? 4 : 6
++            readonly property real compactSaving: 88 + 14 + (14 - 6) + 2 * (18 - 8) + (28 - 12) + 4 * (6 - 4)
++
++            function updateCompact(): void {
++                if (updatingCompact) {
++                    return;
++                }
++                updatingCompact = true;
++                const inlineWarningsHeight =
++                    (usernameWarning.visible ? usernameWarning.implicitHeight + usernameWarning.Layout.topMargin : 0) +
++                    (passwordWarning.visible ? passwordWarning.implicitHeight + passwordWarning.Layout.topMargin : 0);
++                const fullHeight = mainColumn.implicitHeight - inlineWarningsHeight + (compact ? compactSaving : 0);
++                compact = scroll.height > 0 && fullHeight > scroll.height;
++                updatingCompact = false;
++            }
++            Connections {
++                target: scroll
++                function onHeightChanged(): void { centered.updateCompact(); }
++            }
++            Connections {
++                target: mainColumn
++                function onImplicitHeightChanged(): void { centered.updateCompact(); }
++            }
  
              ColumnLayout {
 -                Layout.alignment: Qt.AlignHCenter
@@ -42,16 +98,15 @@ diff -u a/modules/account/contents/ui/main.qml b/modules/account/contents/ui/mai
  
 -                    Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
 +                    Layout.alignment: Qt.AlignHCenter
++                    visible: !centered.compact
  
                      // Square button
 -                    implicitWidth: Kirigami.Units.gridUnit * 5
--                    implicitHeight: implicitWidth
 +                    implicitWidth: 88
-+                    implicitHeight: 88
+                     implicitHeight: implicitWidth
  
                      name: fullNameField.text
- 
-@@ -93,23 +98,20 @@
+@@ -93,23 +140,20 @@
                      enabled: false
                  }
  
@@ -61,7 +116,7 @@ diff -u a/modules/account/contents/ui/main.qml b/modules/account/contents/ui/mai
 -                }
 -
                  Label {
-+                    Layout.topMargin: 14
++                    Layout.topMargin: centered.introTopGap
 +                    Layout.fillWidth: true
 +
                      wrapMode: Text.Wrap
@@ -77,11 +132,11 @@ diff -u a/modules/account/contents/ui/main.qml b/modules/account/contents/ui/mai
  
                  Item {
                      Layout.fillWidth: true
-+                    Layout.bottomMargin: 14
++                    Layout.bottomMargin: centered.headerBottomGap
                      implicitHeight: Math.max(administratorLabel.implicitHeight, helpButton.implicitHeight)
  
                      Label {
-@@ -118,12 +120,14 @@
+@@ -118,12 +162,14 @@
                          anchors.horizontalCenter: parent.horizontalCenter
                          width: Math.min(
                              implicitWidth,
@@ -97,7 +152,7 @@ diff -u a/modules/account/contents/ui/main.qml b/modules/account/contents/ui/mai
                      }
  
                      Kirigami.ContextualHelpButton {
-@@ -136,129 +140,171 @@
+@@ -136,129 +182,173 @@
                      }
                  }
  
@@ -110,7 +165,7 @@ diff -u a/modules/account/contents/ui/main.qml b/modules/account/contents/ui/mai
 -                Kirigami.FormLayout {
 +                Label {
                      Layout.fillWidth: true
-+                    Layout.bottomMargin: 6
++                    Layout.bottomMargin: centered.labelGap
  
 -                    TextField {
 -                        id: fullNameField
@@ -165,8 +220,8 @@ diff -u a/modules/account/contents/ui/main.qml b/modules/account/contents/ui/mai
 +
 +                Label {
 +                    Layout.fillWidth: true
-+                    Layout.topMargin: 18
-+                    Layout.bottomMargin: 6
++                    Layout.topMargin: centered.fieldGap
++                    Layout.bottomMargin: centered.labelGap
  
 -                        Kirigami.FormData.label: i18nc("@label:textbox", "Username")
 +                    text: i18nc("@label:textbox", "Username")
@@ -215,7 +270,9 @@ diff -u a/modules/account/contents/ui/main.qml b/modules/account/contents/ui/mai
 -                            }
 -                        }
 +                    inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
-+
+ 
+-                        placeholderText: "" // Form label already indicates this
+-                        onTextChanged: debouncer.reset()
 +                    Binding {
 +                        target: AccountController
 +                        property: 'username'
@@ -224,32 +281,32 @@ diff -u a/modules/account/contents/ui/main.qml b/modules/account/contents/ui/mai
 +                }
 +
 +                Kirigami.InlineMessage {
++                    id: usernameWarning
++
 +                    Layout.fillWidth: true
 +                    Layout.topMargin: 6
 +                    type: Kirigami.MessageType.Error
 +                    text: root.usernameValidationMessage
 +                    visible: root.usernameValidationMessage.length > 0 && usernameField.text.length > 0
 +                }
- 
--                        placeholderText: "" // Form label already indicates this
--                        onTextChanged: debouncer.reset()
++
 +                // ---- Group 2: password + confirmation ----
- 
--                        Binding {
--                            target: AccountController
--                            property: 'password'
--                            value: passwordField.text
++
 +                Label {
 +                    Layout.fillWidth: true
-+                    Layout.topMargin: 28
-+                    Layout.bottomMargin: 6
++                    Layout.topMargin: centered.groupGap
++                    Layout.bottomMargin: centered.labelGap
 +
 +                    text: i18nc("@label:textbox", "Password")
 +                    font.pixelSize: Kirigami.Theme.defaultFont.pixelSize * 0.92
 +                    font.weight: Font.Medium
 +                    color: Qt.alpha(Kirigami.Theme.textColor, 0.75)
 +                }
-+
+ 
+-                        Binding {
+-                            target: AccountController
+-                            property: 'password'
+-                            value: passwordField.text
 +                Kirigami.PasswordField {
 +                    id: passwordField
 +
@@ -266,13 +323,24 @@ diff -u a/modules/account/contents/ui/main.qml b/modules/account/contents/ui/mai
 -                        id: repeatField
 +                    placeholderText: "" // Label above already indicates this
 +                    onTextChanged: debouncer.reset()
- 
--                        Kirigami.FormData.label: i18nc("@label:textbox", "Confirm Password")
++
 +                    Binding {
 +                        target: AccountController
 +                        property: 'password'
 +                        value: passwordField.text
 +                    }
++                }
++
++                Label {
++                    Layout.fillWidth: true
++                    Layout.topMargin: centered.fieldGap
++                    Layout.bottomMargin: centered.labelGap
+ 
+-                        Kirigami.FormData.label: i18nc("@label:textbox", "Confirm Password")
++                    text: i18nc("@label:textbox", "Confirm Password")
++                    font.pixelSize: Kirigami.Theme.defaultFont.pixelSize * 0.92
++                    font.weight: Font.Medium
++                    color: Qt.alpha(Kirigami.Theme.textColor, 0.75)
 +                }
  
 -                        onActiveFocusChanged: {
@@ -280,77 +348,66 @@ diff -u a/modules/account/contents/ui/main.qml b/modules/account/contents/ui/mai
 -                                Qt.callLater(() => root.ensureVisible(repeatField));
 -                            }
 -                        }
-+                Label {
-+                    Layout.fillWidth: true
-+                    Layout.topMargin: 18
-+                    Layout.bottomMargin: 6
++                Kirigami.PasswordField {
++                    id: repeatField
  
 -                        placeholderText: "" // Form label already indicates this
-+                    text: i18nc("@label:textbox", "Confirm Password")
-+                    font.pixelSize: Kirigami.Theme.defaultFont.pixelSize * 0.92
-+                    font.weight: Font.Medium
-+                    color: Qt.alpha(Kirigami.Theme.textColor, 0.75)
-+                }
++                    Layout.fillWidth: true
++                    Layout.preferredHeight: 44
  
 -                        onAccepted: {
 -                            if (root.nextEnabled) {
 -                                root.nextRequested();
 -                            }
--                        }
-+                Kirigami.PasswordField {
-+                    id: repeatField
- 
--                        onTextChanged: debouncer.reset()
-+                    Layout.fillWidth: true
-+                    Layout.preferredHeight: 44
- 
--                        onEditingFinished: {
--                            debouncer.isTriggered = true;
 +                    onActiveFocusChanged: {
 +                        if (activeFocus) {
 +                            Qt.callLater(() => root.ensureVisible(repeatField));
+                         }
++                    }
+ 
+-                        onTextChanged: debouncer.reset()
++                    placeholderText: "" // Label above already indicates this
+ 
+-                        onEditingFinished: {
+-                            debouncer.isTriggered = true;
++                    onAccepted: {
++                        if (root.nextEnabled) {
++                            root.nextRequested();
                          }
                      }
  
 -                    PlasmaSetupComponents.Debouncer {
 -                        id: debouncer
-+                    placeholderText: "" // Label above already indicates this
++                    onTextChanged: debouncer.reset()
 +
-+                    onAccepted: {
-+                        if (root.nextEnabled) {
-+                            root.nextRequested();
-+                        }
++                    onEditingFinished: {
++                        debouncer.isTriggered = true;
                      }
++                }
++
++                PlasmaSetupComponents.Debouncer {
++                    id: debouncer
++                }
  
 -                    Kirigami.InlineMessage {
 -                        id: passwordWarning
-+                    onTextChanged: debouncer.reset()
++                Kirigami.InlineMessage {
++                    id: passwordWarning
  
 -                        Layout.fillWidth: true
 -                        type: Kirigami.MessageType.Error
 -                        text: i18n("Passwords must match")
 -                        visible: passwordField.text !== "" && repeatField.text !== "" && passwordField.text !== repeatField.text && debouncer.isTriggered
-+                    onEditingFinished: {
-+                        debouncer.isTriggered = true;
-                     }
-                 }
--            }
- 
--            Item { Layout.fillHeight: true }
-+                PlasmaSetupComponents.Debouncer {
-+                    id: debouncer
-+                }
-+
-+                Kirigami.InlineMessage {
-+                    id: passwordWarning
-+
+-                    }
 +                    Layout.fillWidth: true
 +                    Layout.topMargin: 6
 +                    type: Kirigami.MessageType.Error
 +                    text: i18n("Passwords must match")
 +                    visible: passwordField.text !== "" && repeatField.text !== "" && passwordField.text !== repeatField.text && debouncer.isTriggered
-+                }
-+            }
+                 }
+             }
+-
+-            Item { Layout.fillHeight: true }
          }
      }
  }

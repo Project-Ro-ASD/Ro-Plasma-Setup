@@ -28,12 +28,14 @@ GROUPS = {
     "0005-ro-finished-page": ["modules/finished/contents/ui/main.qml"],
     "0006-ro-translucent-lists": ["modules/language/contents/ui/main.qml",
                                   "modules/keyboard/contents/ui/main.qml",
-                                  "modules/prepare/contents/ui/main.qml",
                                   "modules/wifi/contents/ui/main.qml"],
     "0007-ro-time-page": ["modules/time/contents/ui/main.qml",
                           "modules/timeutil/CMakeLists.txt",
                           "modules/timeutil/timeutil.cpp",
                           "modules/timeutil/timeutil.h"],
+    "0008-ro-prepare-page": ["modules/prepare/contents/ui/main.qml",
+                             "modules/prepareutil/prepareutil.cpp"],
+    "0009-ro-turkish-catalog": ["po/tr/org.kde.plasmasetup.po"],
 }
 
 

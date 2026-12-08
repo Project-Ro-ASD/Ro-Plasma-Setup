@@ -1,0 +1,19 @@
+diff -u a/po/tr/org.kde.plasmasetup.po b/po/tr/org.kde.plasmasetup.po
+--- a/po/tr/org.kde.plasmasetup.po
++++ b/po/tr/org.kde.plasmasetup.po
+@@ -534,3 +534,15 @@
+ 
+ #~ msgid "Let's set up your user account"
+ #~ msgstr "Kullanıcı hesabınızı ayarlayalım"
++
++#: modules/time/contents/ui/main.qml
++msgid "Change…"
++msgstr "Değiştir…"
++
++#: modules/time/contents/ui/main.qml
++msgid "Set time automatically from the internet"
++msgstr "Saati internetten otomatik olarak ayarla"
++
++#: modules/time/contents/ui/main.qml
++msgid "Search city or country…"
++msgstr "Şehir veya ülke ara…"

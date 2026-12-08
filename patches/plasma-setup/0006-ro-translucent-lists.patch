@@ -28,26 +28,6 @@ diff -u a/modules/keyboard/contents/ui/main.qml b/modules/keyboard/contents/ui/m
                          }
                      }
  
-diff -u a/modules/prepare/contents/ui/main.qml b/modules/prepare/contents/ui/main.qml
---- a/modules/prepare/contents/ui/main.qml
-+++ b/modules/prepare/contents/ui/main.qml
-@@ -69,6 +69,16 @@
-                     id: darkThemeCard
-                     maximumWidth: root.cardWidth
- 
-+                    // Ro: translucent card so the dawn scene shows through (the card's background
-+                    // item sets its own colour set, so the colour is replaced once it exists)
-+                    Component.onCompleted: {
-+                        for (const item of children) {
-+                            if (item._backgroundColor !== undefined) {
-+                                item.color = Qt.binding(() => Qt.alpha(item._backgroundColor, 0.39));
-+                            }
-+                        }
-+                    }
-+
-                     Layout.alignment: Qt.AlignTop | Qt.AlignHCenter
- 
-                     FormCard.FormSwitchDelegate {
 diff -u a/modules/wifi/contents/ui/main.qml b/modules/wifi/contents/ui/main.qml
 --- a/modules/wifi/contents/ui/main.qml
 +++ b/modules/wifi/contents/ui/main.qml
