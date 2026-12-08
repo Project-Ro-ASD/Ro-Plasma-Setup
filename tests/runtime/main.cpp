@@ -121,7 +121,7 @@ int main(int argc, char **argv)
             QSignalSpy available(module.get(), SIGNAL(availableChanged()));
             QSignalSpy next(module.get(), SIGNAL(nextEnabledChanged()));
             QSignalSpy item(module.get(), SIGNAL(contentItemChanged()));
-            // nextRequested() exists since 6.8.x; the 6.8.2 baseline requires it as part of the public interface.
+            // nextRequested() exists since 6.8.x; the 6.8.4 baseline requires it as part of the public interface.
             QSignalSpy requested(module.get(), SIGNAL(nextRequested()));
             require(available.isValid() && next.isValid() && item.isValid() && requested.isValid(), QStringLiteral("missing public notify signals"));
             require(module->setProperty("available", false) && !module->property("available").toBool(), QStringLiteral("available false failed"));

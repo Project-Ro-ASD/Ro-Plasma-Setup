@@ -17,7 +17,7 @@ import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCK = json.loads((ROOT / "tests/baseline.json").read_text())
-# Upstream version comes only from the pinned NEVRA, e.g. plasma-setup-6.8.2-1.fc44.x86_64.
+# Upstream version comes only from the pinned NEVRA, e.g. plasma-setup-6.8.4-1.fc44.x86_64.
 VERSION = LOCK["nevra"].split("-")[2]
 SAMPLE = ROOT / "tests/development-package"
 SAMPLE_ID = "org.ro.plasmasetup.development"
