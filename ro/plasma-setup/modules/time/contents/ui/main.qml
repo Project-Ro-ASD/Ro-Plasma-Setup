@@ -122,7 +122,7 @@ PlasmaSetupComponents.SetupModule {
                 Layout.alignment: Qt.AlignHCenter
                 variant: 1
                 dark: Kirigami.ColorUtils.brightnessForColor(Kirigami.Theme.backgroundColor) === Kirigami.ColorUtils.Dark
-                text: i18n("Change…")
+                text: i18nd("plasma-setup-time", "Change…")
                 icon.name: "document-edit-symbolic"
                 onClicked: root.openList()
             }
@@ -149,13 +149,13 @@ PlasmaSetupComponents.SetupModule {
 
                     Label {
                         Layout.fillWidth: true
-                        text: i18n("Set time automatically from the internet")
+                        text: i18nd("plasma-setup-time", "Set time automatically from the internet")
                         wrapMode: Text.Wrap
                     }
                     Switch {
                         checked: Time.TimeUtil.ntp
                         onToggled: Time.TimeUtil.ntp = checked
-                        Accessible.name: i18n("Set time automatically from the internet")
+                        Accessible.name: i18nd("plasma-setup-time", "Set time automatically from the internet")
                     }
                 }
             }
@@ -185,16 +185,16 @@ PlasmaSetupComponents.SetupModule {
                     rightPadding: 0
                     implicitWidth: implicitHeight
                     // No text: RoNavButton draws any text next to the icon, and the round button has no room for it
-                    Accessible.name: i18n("Back")
+                    Accessible.name: i18nd("plasma-setup-time", "Back")
                     ToolTip.visible: hovered
-                    ToolTip.text: i18n("Back")
+                    ToolTip.text: i18nd("plasma-setup-time", "Back")
                     onClicked: root.showingList = false
                 }
 
                 Kirigami.SearchField {
                     id: searchField
                     Layout.fillWidth: true
-                    placeholderText: i18n("Search city or country…")
+                    placeholderText: i18nd("plasma-setup-time", "Search city or country…")
                     onTextChanged: zoneList.filter(text)
                     Keys.onEscapePressed: root.showingList = false
                 }
