@@ -25,3 +25,11 @@ repin report). It recommends a
 separate customization package using documented KPackage pages first. Further
 branding requires small upstream presentation hooks. The installer seed remains
 `/var/lib/ro-asd/firstboot/installer-seed-v1.json`.
+
+## Release
+
+Tags use `v<Version>-<Release>` without `%{?dist}`, matching the spec, for
+example `v6.8.4-1.ro3`. Pushing such a tag builds the Fedora 44 x86_64 RPMs
+(plasma-setup, ro-plasma-setup-pages) plus the SRPM and publishes the release that the
+Ro-Infrastructure pipeline (packages.ro-asd.org) takes.
+The repository must have immutable releases enabled.

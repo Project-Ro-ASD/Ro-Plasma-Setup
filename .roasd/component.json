@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "component": "ro-plasma-setup",
+  "component_type": "component",
+  "component_class": "desktop-integration",
+  "package_names": [
+    "plasma-setup",
+    "ro-plasma-setup-pages"
+  ],
+  "fedora_release": 44,
+  "architectures": [
+    "x86_64"
+  ],
+  "source_rpm": true,
+  "upstream_family": "KDE Plasma plasma-setup (Ro rebuild)"
+}

@@ -8,7 +8,7 @@
 
 Name:           plasma-setup
 Version:        6.8.4
-Release:        1.ro2%{?dist}
+Release:        1.ro3%{?dist}
 Summary:        Initial setup for systems using KDE Plasma
 License:        (GPL-2.0-or-later or GPL-3.0-or-later) and GPL-2.0-or-later and GPL-3.0-or-later and (LGPL-2.0-or-later or LGPL-3.0-or-later) and (LGPL-2.1-or-later or LGPL-3.0-or-later) and LGPL-2.1-or-later and BSD-2-Clause and CC0-1.0
 URL:            https://invent.kde.org/plasma/%{name}
@@ -101,7 +101,8 @@ ExcludeArch:    %{ix86}
 
 %package -n ro-plasma-setup-pages
 Summary:        Ro-ASD pages for Plasma Setup: welcome and the Ro setup steps
-BuildArch:      noarch
+# Built per architecture (not noarch): the Ro-ASD release pipeline needs every package of a release
+# for each architecture it ships, and plasma-setup itself is x86_64.
 Requires:       %{name} = %{version}-%{release}
 # RoGreeting language start (PSU-07)
 Requires:       ro-theme >= 2.0.4
@@ -199,6 +200,10 @@ exit 0
 
 
 %changelog
+* Fri Dec 11 2026 Project Ro-ASD - 6.8.4-1.ro3
+- ro-plasma-setup-pages is built per architecture instead of noarch, so a release has one
+  complete x86_64 package set (Ro-Infrastructure release pipeline); the content is unchanged
+
 * Thu Dec 10 2026 Project Ro-ASD - 6.8.4-1.ro2
 - Time page: the round Back button of the time zone list shows only the arrow
 - Time page: Turkish for its labels (Change, set time automatically, Back,
