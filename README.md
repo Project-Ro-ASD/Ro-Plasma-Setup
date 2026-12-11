@@ -25,3 +25,10 @@ repin report). It recommends a
 separate customization package using documented KPackage pages first. Further
 branding requires small upstream presentation hooks. The installer seed remains
 `/var/lib/ro-asd/firstboot/installer-seed-v1.json`.
+
+## Release
+
+Tags use `v<Version>-<Release>` without `%{?dist}`, matching the spec, for
+example `v6.8.4-1.ro2`. Pushing such a tag builds the Fedora 44 x86_64 and
+noarch RPMs plus the SRPM and publishes a Ro-Repo V2 producer release.
+The repository must have immutable releases enabled.
