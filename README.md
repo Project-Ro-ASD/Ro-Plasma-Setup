@@ -29,6 +29,7 @@ branding requires small upstream presentation hooks. The installer seed remains
 ## Release
 
 Tags use `v<Version>-<Release>` without `%{?dist}`, matching the spec, for
-example `v6.8.4-1.ro2`. Pushing such a tag builds the Fedora 44 x86_64 and
-noarch RPMs plus the SRPM and publishes a Ro-Repo V2 producer release.
+example `v6.8.4-1.ro3`. Pushing such a tag builds the Fedora 44 x86_64 RPMs
+(plasma-setup, ro-plasma-setup-pages) plus the SRPM and publishes the release that the
+Ro-Infrastructure pipeline (packages.ro-asd.org) takes.
 The repository must have immutable releases enabled.

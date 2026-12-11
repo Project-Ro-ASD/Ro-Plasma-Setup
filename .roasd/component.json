@@ -9,8 +9,7 @@
   ],
   "fedora_release": 44,
   "architectures": [
-    "x86_64",
-    "noarch"
+    "x86_64"
   ],
   "source_rpm": true,
   "upstream_family": "KDE Plasma plasma-setup (Ro rebuild)"

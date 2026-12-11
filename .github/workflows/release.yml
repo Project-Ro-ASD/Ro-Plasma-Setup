@@ -1,8 +1,8 @@
 name: Release
 
-# Ro-Repo V2 producer release for the Ro rebuild of plasma-setup.
-# Tag v<Version>-<Release> (e.g. v6.8.4-1.ro2) = RPM Version and Release without %{?dist}.
-# It overrides Fedora's plasma-setup (Ro-Repo allow_fedora_override).
+# Producer release of the Ro rebuild of plasma-setup, taken by the Ro-Infrastructure pipeline (packages.ro-asd.org).
+# Tag v<Version>-<Release> (e.g. v6.8.4-1.ro3) = RPM Version and Release without %{?dist}.
+# Its plasma-setup replaces Fedora's package of the same name (higher release: 1.roN sorts after 1).
 
 "on":
   push:
@@ -58,7 +58,7 @@ jobs:
           echo "rpm_release=${RPM_RELEASE}" >> "${GITHUB_OUTPUT}"
 
   rpm:
-    name: Build Fedora 44 plasma-setup RPMs (x86_64, noarch)
+    name: Build Fedora 44 plasma-setup RPMs (x86_64)
     needs: metadata
     runs-on: ubuntu-24.04
     container:
@@ -139,7 +139,7 @@ jobs:
           TOPDIR="$HOME/rpmbuild"
           mkdir -p release-rpms
           # Only the names registered in Ro-Repo are published; debuginfo/debugsource stay out.
-          for entry in plasma-setup:x86_64 ro-plasma-setup-pages:noarch; do
+          for entry in plasma-setup:x86_64 ro-plasma-setup-pages:x86_64; do
             name="${entry%%:*}"
             arch="${entry##*:}"
             f="$(find "$TOPDIR/RPMS/${arch}" -maxdepth 1 -name "${name}-${RPM_VERSION}-*.${arch}.rpm" -print -quit)"
@@ -171,7 +171,7 @@ jobs:
         shell: bash
         run: |
           set -euxo pipefail
-          # ro-theme lives in Ro-Repo and is not in Fedora; a bare Fedora container cannot
+          # ro-theme lives in the Ro-ASD repositories and is not in Fedora; a bare Fedora container cannot
           # resolve it. Install with dependencies when possible, otherwise force the local RPM
           # (builddep already provides the KDE/Qt runtime) and still check its files.
           dnf install -y release-rpms/plasma-setup-[0-9]*.x86_64.rpm \
@@ -185,7 +185,7 @@ jobs:
           for so in "${SOS[@]}"; do ldd -r "$so" > /dev/null; done
 
           # ro-plasma-setup-pages requires ro-theme too: inspect it, do not install it.
-          PAGES_RPM="$(find release-rpms -maxdepth 1 -name 'ro-plasma-setup-pages-*.noarch.rpm' -print -quit)"
+          PAGES_RPM="$(find release-rpms -maxdepth 1 -name 'ro-plasma-setup-pages-*.x86_64.rpm' -print -quit)"
           test -n "${PAGES_RPM}"
           rpm -qpl "${PAGES_RPM}"
           rpm -qpR "${PAGES_RPM}" | grep -q '^ro-theme'
@@ -231,8 +231,7 @@ jobs:
           mapfile -t RPMS < <(find bundle -maxdepth 1 -type f -name '*.rpm' -printf '%f\n' | sort)
           printf '%s\n' "${RPMS[@]}"
           [[ "${#RPMS[@]}" -eq 3 ]]
-          [[ "$(printf '%s\n' "${RPMS[@]}" | grep -c '\.x86_64\.rpm$')" -eq 1 ]]
-          [[ "$(printf '%s\n' "${RPMS[@]}" | grep -c '\.noarch\.rpm$')" -eq 1 ]]
+          [[ "$(printf '%s\n' "${RPMS[@]}" | grep -c '\.x86_64\.rpm$')" -eq 2 ]]
           [[ "$(printf '%s\n' "${RPMS[@]}" | grep -c '\.src\.rpm$')" -eq 1 ]]
           ! printf '%s\n' "${RPMS[@]}" | grep -qE 'debuginfo|debugsource'
           ! find bundle -maxdepth 1 -type f -name '*.rpm' | grep -qE '/.*(fc4[0-3]|fc45).*\.rpm$'
