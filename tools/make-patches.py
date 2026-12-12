@@ -22,7 +22,7 @@ OUT = ROOT / "patches/plasma-setup"
 GROUPS = {
     "0001-ro-wizard-shell": ["src/CMakeLists.txt", "src/qml/Wizard.qml", "src/qml/ro"],
     "0002-ro-landing-backdrop": ["src/qml/LandingComponent.qml", "src/qml/SessionMenu.qml"],
-    "0003-ro-controls-style": ["src/main.cpp"],
+    "0003-ro-controls-style": ["src/main.cpp", "src/roaccessibility.h", "src/roaccessibility.cpp"],
     "0004-ro-account-hostname-layout": ["modules/account/contents/ui/main.qml",
                                         "modules/hostname/contents/ui/main.qml"],
     "0005-ro-finished-page": ["modules/finished/contents/ui/main.qml"],
@@ -34,7 +34,8 @@ GROUPS = {
                           "modules/timeutil/timeutil.cpp",
                           "modules/timeutil/timeutil.h"],
     "0008-ro-prepare-page": ["modules/prepare/contents/ui/main.qml",
-                             "modules/prepareutil/prepareutil.cpp"],
+                             "modules/prepareutil/prepareutil.cpp",
+                             "modules/prepareutil/prepareutil.h"],
     "0009-ro-turkish-catalog": ["po/tr/org.kde.plasmasetup.po",
                                   "po/tr/plasma-setup-time.po"],
 }

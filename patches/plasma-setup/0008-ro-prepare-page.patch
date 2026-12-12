@@ -1,20 +1,27 @@
 diff -u a/modules/prepare/contents/ui/main.qml b/modules/prepare/contents/ui/main.qml
 --- a/modules/prepare/contents/ui/main.qml
 +++ b/modules/prepare/contents/ui/main.qml
-@@ -65,23 +65,44 @@
+@@ -1,5 +1,6 @@
+ // SPDX-FileCopyrightText: 2023 Devin Lin <devin@kde.org>
+ // SPDX-FileCopyrightText: 2025 Kristen McWilliam <kristen@kde.org>
++// SPDX-FileCopyrightText: Project Ro-ASD
+ //
+ // SPDX-License-Identifier: GPL-2.0-or-later
+ 
+@@ -65,23 +66,259 @@
              // }
              // }
  
 -                FormCard.FormCard {
-+                // Ro: same box as the time page (a FormSwitchDelegate left no room for the
-+                // RoSetup switch, so its knob stuck out of the card)
-+                Rectangle {
-                     id: darkThemeCard
+-                    id: darkThemeCard
 -                    maximumWidth: root.cardWidth
 -
++                // Ro: koyu/açık önizleme kartları ve vurgu rengi, saat sayfasıyla aynı kutuda
++                Rectangle {
++                    id: appearanceCard
 +                    Layout.preferredWidth: root.cardWidth
                      Layout.alignment: Qt.AlignTop | Qt.AlignHCenter
-+                    implicitHeight: darkThemeRow.implicitHeight + 2 * Kirigami.Units.largeSpacing
++                    implicitHeight: appearanceColumn.implicitHeight + 2 * Kirigami.Units.largeSpacing
 +                    radius: Kirigami.Units.cornerRadius * 2
 +                    Kirigami.Theme.colorSet: Kirigami.Theme.View
 +                    Kirigami.Theme.inherit: false
@@ -22,12 +29,60 @@ diff -u a/modules/prepare/contents/ui/main.qml b/modules/prepare/contents/ui/mai
 +                    border.width: 1
 +                    border.color: Qt.alpha(Kirigami.Theme.textColor, 0.12)
 +
-+                    RowLayout {
-+                        id: darkThemeRow
++                    ColumnLayout {
++                        id: appearanceColumn
 +                        anchors.fill: parent
-+                        anchors.leftMargin: Kirigami.Units.gridUnit
-+                        anchors.rightMargin: Kirigami.Units.gridUnit
++                        anchors.margins: Kirigami.Units.largeSpacing
 +                        spacing: Kirigami.Units.largeSpacing
++
++                        RowLayout {
++                            Layout.fillWidth: true
++                            spacing: Kirigami.Units.largeSpacing
++
++                            ThemeCard {
++                                dark: true
++                                text: i18nc("@option:radio color scheme", "Dark")
++                            }
++                            ThemeCard {
++                                dark: false
++                                text: i18nc("@option:radio color scheme", "Light")
++                            }
++                        }
++
++                        Kirigami.Separator {
++                            Layout.fillWidth: true
++                        }
++
++                        Label {
++                            Layout.fillWidth: true
++                            text: i18nc("@label", "Accent color:")
++                            wrapMode: Text.Wrap
++                        }
++
++                        RowLayout {
++                            Layout.alignment: Qt.AlignHCenter
++                            spacing: Kirigami.Units.largeSpacing
++
++                            Repeater {
++                                // Veri: ilk öğe şemanın kendi vurgusu (AccentColor silinir), diğerleri sabit renkler
++                                model: [
++                                    { color: "", name: i18nc("@option:radio accent color", "Default") },
++                                    { color: "#3daee9", name: i18nc("@option:radio accent color", "Blue") },
++                                    { color: "#1abc9c", name: i18nc("@option:radio accent color", "Green") },
++                                    { color: "#f67400", name: i18nc("@option:radio accent color", "Orange") },
++                                    { color: "#da4453", name: i18nc("@option:radio accent color", "Red") },
++                                    { color: "#9b59b6", name: i18nc("@option:radio accent color", "Purple") }
++                                ]
++                                delegate: AccentButton {
++                                    required property var modelData
++                                    accent: modelData.color
++                                    Accessible.name: modelData.name
++                                    ToolTip.text: modelData.name
++                                    ToolTip.visible: hovered
++                                    ToolTip.delay: Kirigami.Units.toolTipDelay
++                                }
++                            }
++                        }
  
 -                    FormCard.FormSwitchDelegate {
 -                        id: darkThemeSwitch
@@ -36,31 +91,204 @@ diff -u a/modules/prepare/contents/ui/main.qml b/modules/prepare/contents/ui/mai
 -                        onCheckedChanged: {
 -                            if (checked !== Prepare.PrepareUtil.usingDarkTheme) {
 -                                Prepare.PrepareUtil.usingDarkTheme = checked;
++                        Kirigami.Separator {
++                            Layout.fillWidth: true
++                        }
++
++                        // Ro: ekran ölçekleme; değişiklik 10 sn içinde onaylanmazsa geri alınır
 +                        Label {
 +                            Layout.fillWidth: true
-+                            text: i18n("Dark Theme")
++                            text: i18n("Display Scaling")
 +                            wrapMode: Text.Wrap
 +                        }
-+                        Switch {
-+                            id: darkThemeSwitch
-+                            checked: Prepare.PrepareUtil.usingDarkTheme
-+                            Accessible.name: i18n("Dark Theme")
-+                            onToggled: {
-+                                if (checked !== Prepare.PrepareUtil.usingDarkTheme) {
-+                                    Prepare.PrepareUtil.usingDarkTheme = checked;
++
++                        // Düğmeler satırı eşit paylaşır; kart dar olsa da taşmaz.
++                        // Geri sayım sırasında yerini onay satırı alır, kartın boyu değişmez.
++                        RowLayout {
++                            id: scaleButtons
++                            Layout.fillWidth: true
++                            visible: scaleConfirm.secondsLeft === 0
++                            spacing: Kirigami.Units.smallSpacing
++
++                            Repeater {
++                                model: [100, 125, 150, 175, 200]
++                                delegate: Button {
++                                    required property int modelData
++                                    Layout.fillWidth: true
++                                    Layout.preferredWidth: 1
++                                    Layout.minimumWidth: 0
++                                    text: i18nc("@option:radio scale percentage", "%1%", modelData)
++                                    checkable: true
++                                    checked: Prepare.PrepareUtil.scaling === modelData
++                                    enabled: scaleConfirm.secondsLeft === 0
++                                    onClicked: scaleConfirm.apply(modelData)
 +                                }
++                            }
++                        }
++
++                        RowLayout {
++                            id: scaleConfirm
++                            property int previous: 100
++                            property int secondsLeft: 0
++
++                            function apply(value) {
++                                if (value === Prepare.PrepareUtil.scaling) {
++                                    return;
++                                }
++                                previous = Prepare.PrepareUtil.scaling;
++                                Prepare.PrepareUtil.scaling = value;
++                                secondsLeft = 10;
++                                countdown.restart();
++                            }
++                            function finish(keep) {
++                                countdown.stop();
++                                secondsLeft = 0;
++                                if (!keep) {
++                                    Prepare.PrepareUtil.scaling = previous;
++                                }
++                            }
++
++                            Layout.fillWidth: true
++                            Layout.preferredHeight: scaleButtons.implicitHeight
++                            visible: secondsLeft > 0
++                            spacing: Kirigami.Units.smallSpacing
++
++                            Timer {
++                                id: countdown
++                                interval: 1000
++                                repeat: true
++                                onTriggered: {
++                                    scaleConfirm.secondsLeft -= 1;
++                                    if (scaleConfirm.secondsLeft <= 0) {
++                                        scaleConfirm.finish(false);
++                                    }
++                                }
++                            }
++
++                            Label {
++                                Layout.fillWidth: true
++                                text: i18ncp("@info", "Keep this scale? Reverting in %1 second.", "Keep this scale? Reverting in %1 seconds.", scaleConfirm.secondsLeft)
++                                wrapMode: Text.Wrap
++                                maximumLineCount: 2
++                                elide: Text.ElideRight
++                                font: Kirigami.Theme.smallFont
++                                color: Kirigami.Theme.neutralTextColor
++                            }
++                            Button {
++                                text: i18nc("@action:button", "Keep")
++                                onClicked: scaleConfirm.finish(true)
++                            }
++                            Button {
++                                text: i18nc("@action:button", "Revert")
++                                onClicked: scaleConfirm.finish(false)
 +                            }
                          }
                      }
                  }
--            }
++        }
++    }
++
++    // Ro: seçilebilir tema önizlemesi; seçili kartın çerçevesi vurgu renginde, boyu değişmez
++    component ThemeCard: AbstractButton {
++        id: themeCard
++        required property bool dark
++        readonly property bool selected: Prepare.PrepareUtil.usingDarkTheme === dark
++
++        Layout.fillWidth: true
++        Layout.preferredWidth: 1
++        Layout.minimumWidth: 0
++        implicitWidth: 0
++        checkable: true
++        checked: selected
++        autoExclusive: false
++        Accessible.role: Accessible.RadioButton
++        Accessible.name: text
++        onClicked: {
++            if (!selected) {
++                Prepare.PrepareUtil.usingDarkTheme = dark;
++            }
++        }
++
++        contentItem: ColumnLayout {
++            spacing: Kirigami.Units.smallSpacing
++
++            Rectangle {
++                Layout.fillWidth: true
++                Layout.preferredHeight: width * 9 / 16
++                radius: Kirigami.Units.cornerRadius
++                color: Qt.alpha(Kirigami.Theme.textColor, 0.08)
++                border.width: themeCard.selected ? 2 : 1
++                border.color: themeCard.selected || themeCard.visualFocus
++                    ? Kirigami.Theme.highlightColor : Qt.alpha(Kirigami.Theme.textColor, 0.12)
++
++                Image {
++                    anchors.fill: parent
++                    anchors.margins: parent.border.width
++                    source: "file:///usr/share/plasma/look-and-feel/" + (themeCard.dark ? "org.ro.dark" : "org.ro.light")
++                        + "/contents/previews/preview.png"
++                    fillMode: Image.PreserveAspectCrop
++                    asynchronous: true
++                    smooth: true
++                }
+             }
++
++            RowLayout {
++                Layout.alignment: Qt.AlignHCenter
++                spacing: Kirigami.Units.smallSpacing
++
++                Kirigami.Icon {
++                    implicitWidth: Kirigami.Units.iconSizes.small
++                    implicitHeight: Kirigami.Units.iconSizes.small
++                    source: "checkmark"
++                    color: Kirigami.Theme.highlightColor
++                    // Yer her zaman ayrılır; seçim değişince yazı kaymaz
++                    opacity: themeCard.selected ? 1 : 0
++                }
++                Label {
++                    text: themeCard.text
++                }
++            }
++        }
++    }
++
++    // Ro: vurgu rengi dairesi; boş renk şemanın kendi vurgusu demek
++    component AccentButton: AbstractButton {
++        id: accentButton
++        required property string accent
++        readonly property bool selected: Prepare.PrepareUtil.accentColor === accent
++
++        implicitWidth: Kirigami.Units.iconSizes.medium
++        implicitHeight: Kirigami.Units.iconSizes.medium
++        Accessible.role: Accessible.RadioButton
++        Accessible.checked: selected
++        onClicked: Prepare.PrepareUtil.setAccentColor(accent)
++
++        background: Rectangle {
++            radius: width / 2
++            // Varsayılan daire temanın o anki vurgu rengini gösterir
++            color: accentButton.accent === "" ? Kirigami.Theme.highlightColor : accentButton.accent
++            border.width: accentButton.selected || accentButton.visualFocus ? 2 : 0
++            border.color: Kirigami.Theme.textColor
++        }
++        contentItem: Kirigami.Icon {
++            source: "checkmark"
++            color: "white"
++            visible: accentButton.selected
++            implicitWidth: Kirigami.Units.iconSizes.small
++            implicitHeight: Kirigami.Units.iconSizes.small
          }
      }
  }
 diff -u a/modules/prepareutil/prepareutil.cpp b/modules/prepareutil/prepareutil.cpp
 --- a/modules/prepareutil/prepareutil.cpp
 +++ b/modules/prepareutil/prepareutil.cpp
-@@ -11,9 +11,23 @@
+@@ -1,4 +1,5 @@
+ // SPDX-FileCopyrightText: 2023 by Devin Lin <devin@kde.org>
++// SPDX-FileCopyrightText: Project Ro-ASD
+ // SPDX-License-Identifier: GPL-2.0-or-later
+ 
+ #include "prepareutil.h"
+@@ -11,13 +12,31 @@
  #include <QDBusPendingCallWatcher>
  #include <QDBusPendingReply>
  #include <QProcess>
@@ -84,7 +312,15 @@ diff -u a/modules/prepareutil/prepareutil.cpp b/modules/prepareutil/prepareutil.
  PrepareUtil::PrepareUtil(QObject *parent)
      : QObject{parent}
      , m_colorsSettings{new ColorsSettings(this)}
-@@ -36,7 +50,8 @@
+ {
++    // Ro: ColorsSettings varsayılanı saydam, yani şemanın kendi vurgu rengi
++    const QColor accent = m_colorsSettings->accentColor();
++    m_accentColor = accent.alpha() == 0 ? QString() : accent.name();
++
+     connect(new KScreen::GetConfigOperation(), &KScreen::GetConfigOperation::finished, this, [this](auto *op) {
+         m_config = qobject_cast<KScreen::GetConfigOperation *>(op)->config();
+ 
+@@ -36,7 +55,8 @@
      });
  
      // set property initially
@@ -94,7 +330,49 @@ diff -u a/modules/prepareutil/prepareutil.cpp b/modules/prepareutil/prepareutil.
  }
  
  int PrepareUtil::scaling() const
-@@ -92,11 +107,7 @@
+@@ -50,21 +70,34 @@
+         return;
+     }
+ 
+-    // TODO: Find the display the app is on and only set the scaling for that display instead.
+-    // Setting for all displays is not ideal since they can have different densities.
++    // Ro: ölçek yalnız ana ekrana uygulanır; diğer ekranlar kendi ölçeğini korur.
+     const auto output = m_config->primaryOutput();
+-    qreal scalingNum = ((double)scaling) / 100;
+     if (!output) {
+         return;
+     }
+ 
++    const qreal scalingNum = ((double)scaling) / 100;
++    if (qFuzzyCompare(output->scale(), scalingNum)) {
++        if (m_scaling != scaling) {
++            m_scaling = scaling;
++            Q_EMIT scalingChanged();
++        }
++        return;
++    }
++
+     output->setScale(scalingNum);
+ 
++    // Ro: exec() arayüzü kilitliyordu; KScreen isteği bitince özellik güncellenir.
+     auto setop = new KScreen::SetConfigOperation(m_config, this);
+-    setop->exec();
+-
+-    m_scaling = scaling;
+-    Q_EMIT scalingChanged();
++    connect(setop, &KScreen::SetConfigOperation::finished, this, [this, scaling](KScreen::ConfigOperation *op) {
++        if (op->hasError()) {
++            return;
++        }
++        if (m_scaling != scaling) {
++            m_scaling = scaling;
++            Q_EMIT scalingChanged();
++        }
++    });
+ }
+ 
+ QStringList PrepareUtil::scalingOptions()
+@@ -92,14 +125,31 @@
  void PrepareUtil::setUsingDarkTheme(bool usingDarkTheme)
  {
      // use plasma-apply-lookandfeel since it has logic for notifying the shell of changes
@@ -107,3 +385,66 @@ diff -u a/modules/prepareutil/prepareutil.cpp b/modules/prepareutil/prepareutil.
  
      m_usingDarkTheme = usingDarkTheme;
      Q_EMIT usingDarkThemeChanged();
+ }
+ 
++QString PrepareUtil::accentColor() const
++{
++    return m_accentColor;
++}
++
++void PrepareUtil::setAccentColor(const QString &color)
++{
++    if (color.isEmpty()) {
++        // Vurgu rengi şema renklerine karıştırılarak yazılır; silip global temayı yeniden uygulamak
++        // şemanın kendi renklerini geri getirir.
++        m_colorsSettings->setAccentColor(QColor(Qt::transparent));
++        m_colorsSettings->save();
++        QProcess::startDetached(u"plasma-apply-lookandfeel"_s, {u"--apply"_s, lookAndFeel(m_usingDarkTheme)});
++    } else {
++        // plasma-apply-colorscheme kdeglobals'ı yazar ve açık uygulamalara bildirir
++        QProcess::startDetached(u"plasma-apply-colorscheme"_s, {u"--accent-color"_s, color});
++    }
++    m_accentColor = color;
++    Q_EMIT accentColorChanged();
++}
++
+ #include "moc_prepareutil.cpp"
+diff -u a/modules/prepareutil/prepareutil.h b/modules/prepareutil/prepareutil.h
+--- a/modules/prepareutil/prepareutil.h
++++ b/modules/prepareutil/prepareutil.h
+@@ -1,4 +1,5 @@
+ // SPDX-FileCopyrightText: 2023 by Devin Lin <devin@kde.org>
++// SPDX-FileCopyrightText: Project Ro-ASD
+ // SPDX-License-Identifier: GPL-2.0-or-later
+ 
+ #pragma once
+@@ -20,6 +21,8 @@
+     Q_PROPERTY(int scaling READ scaling WRITE setScaling NOTIFY scalingChanged)
+     Q_PROPERTY(QStringList scalingOptions READ scalingOptions CONSTANT)
+     Q_PROPERTY(bool usingDarkTheme READ usingDarkTheme WRITE setUsingDarkTheme NOTIFY usingDarkThemeChanged)
++    // Ro: accent colour as "#rrggbb", empty when the colour scheme's own accent is used
++    Q_PROPERTY(QString accentColor READ accentColor NOTIFY accentColorChanged)
+ 
+ public:
+     explicit PrepareUtil(QObject *parent = nullptr);
+@@ -32,14 +35,20 @@
+     bool usingDarkTheme() const;
+     void setUsingDarkTheme(bool usingDarkTheme);
+ 
++    QString accentColor() const;
++    Q_INVOKABLE void setAccentColor(const QString &color);
++
+ Q_SIGNALS:
+     void scalingChanged();
+     void usingDarkThemeChanged();
++    void accentColorChanged();
+ 
+ private:
+     int m_scaling;
+     bool m_usingDarkTheme;
+ 
++    QString m_accentColor; // Ro
++
+     ColorsSettings *m_colorsSettings;
+     KScreen::ConfigPtr m_config;
+ };

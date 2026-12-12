@@ -20,6 +20,7 @@
 
 #include "../plasma-setup-version.h"
 #include "initialstartutil.h"
+#include "roaccessibility.h"
 
 using namespace Qt::StringLiterals;
 
@@ -47,6 +48,10 @@ int main(int argc, char *argv[])
                      i18n("© 2021-2024 KDE Community"));
 
     QQmlApplicationEngine engine;
+
+    // Ro: accessibility switches on the landing screen (screen reader via org.a11y.Bus)
+    RoAccessibility roAccessibility;
+    engine.rootContext()->setContextProperty(QStringLiteral("RoAccessibility"), &roAccessibility);
 
     // Ro: add import paths for RoSetup style and ro-theme
     engine.addImportPath(QStringLiteral("/usr/share/ro-plasma-setup/qml"));

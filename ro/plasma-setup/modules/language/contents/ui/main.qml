@@ -118,7 +118,8 @@ PlasmaSetupComponents.SetupModule {
                         // Scroll to the current language when the view is ready
                         Qt.callLater(() => {
                             if (Language.LanguageUtil.currentLanguage) {
-                                scrollToCurrentLanguage();
+                                // Ro: Qt.callLater kapsamı kaybeder; işlev kimlikle çağrılır.
+                                languageListView.scrollToCurrentLanguage();
                             }
                         });
                     }

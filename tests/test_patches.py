@@ -9,6 +9,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 
+# Ro'nun hesap sayfasına bilerek eklediği metinler (F14 Caps Lock uyarısı); tr çevirisi Ro kataloğunda.
+RO_ADDED_I18N = {"account": Counter({"@info:status": 1, "Caps Lock is on": 1})}
 CONTROLLER_RE = re.compile(r"\b(?:AccountController|HostnameUtil)\.\w+")
 I18N_RE = re.compile(
     r'\bi18n(\w*)\(\s*"((?:[^"\\]|\\.)*)"(?:\s*,\s*"((?:[^"\\]|\\.)*)")?'
@@ -17,6 +19,11 @@ ALLOWED_SHELL_I18NC = {
     ("@action:button", "Back"),
     ("@action:button", "Next"),
     ("@action:button", "Finish"),
+    # Ro: açılış ekranındaki erişilebilirlik menüsü (F18); tr çevirisi Ro kataloğunda
+    ("@action:button", "Accessibility"),
+    ("@option:check", "Reduce motion"),
+    ("@option:check", "Large text"),
+    ("@option:check", "Screen reader"),
 }
 ATTRIBUTION_RE = re.compile(
     r"claude|anthropic|generated with|co-authored-by|gemini|copilot|chatgpt",
@@ -72,7 +79,7 @@ class PatchTests(unittest.TestCase):
                 )
                 self.assertEqual(
                     Counter(_extract_i18n_literals(ro_text)),
-                    Counter(_extract_i18n_literals(up_text)),
+                    Counter(_extract_i18n_literals(up_text)) + RO_ADDED_I18N.get(module, Counter()),
                 )
 
     def test_shell_adds_no_user_visible_text(self):

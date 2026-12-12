@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2023 by Devin Lin <devin@kde.org>
+// SPDX-FileCopyrightText: Project Ro-ASD
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "prepareutil.h"
@@ -32,6 +33,10 @@ PrepareUtil::PrepareUtil(QObject *parent)
     : QObject{parent}
     , m_colorsSettings{new ColorsSettings(this)}
 {
+    // Ro: ColorsSettings varsayılanı saydam, yani şemanın kendi vurgu rengi
+    const QColor accent = m_colorsSettings->accentColor();
+    m_accentColor = accent.alpha() == 0 ? QString() : accent.name();
+
     connect(new KScreen::GetConfigOperation(), &KScreen::GetConfigOperation::finished, this, [this](auto *op) {
         m_config = qobject_cast<KScreen::GetConfigOperation *>(op)->config();
 
@@ -65,21 +70,34 @@ void PrepareUtil::setScaling(int scaling)
         return;
     }
 
-    // TODO: Find the display the app is on and only set the scaling for that display instead.
-    // Setting for all displays is not ideal since they can have different densities.
+    // Ro: ölçek yalnız ana ekrana uygulanır; diğer ekranlar kendi ölçeğini korur.
     const auto output = m_config->primaryOutput();
-    qreal scalingNum = ((double)scaling) / 100;
     if (!output) {
+        return;
+    }
+
+    const qreal scalingNum = ((double)scaling) / 100;
+    if (qFuzzyCompare(output->scale(), scalingNum)) {
+        if (m_scaling != scaling) {
+            m_scaling = scaling;
+            Q_EMIT scalingChanged();
+        }
         return;
     }
 
     output->setScale(scalingNum);
 
+    // Ro: exec() arayüzü kilitliyordu; KScreen isteği bitince özellik güncellenir.
     auto setop = new KScreen::SetConfigOperation(m_config, this);
-    setop->exec();
-
-    m_scaling = scaling;
-    Q_EMIT scalingChanged();
+    connect(setop, &KScreen::SetConfigOperation::finished, this, [this, scaling](KScreen::ConfigOperation *op) {
+        if (op->hasError()) {
+            return;
+        }
+        if (m_scaling != scaling) {
+            m_scaling = scaling;
+            Q_EMIT scalingChanged();
+        }
+    });
 }
 
 QStringList PrepareUtil::scalingOptions()
@@ -111,6 +129,27 @@ void PrepareUtil::setUsingDarkTheme(bool usingDarkTheme)
 
     m_usingDarkTheme = usingDarkTheme;
     Q_EMIT usingDarkThemeChanged();
+}
+
+QString PrepareUtil::accentColor() const
+{
+    return m_accentColor;
+}
+
+void PrepareUtil::setAccentColor(const QString &color)
+{
+    if (color.isEmpty()) {
+        // Vurgu rengi şema renklerine karıştırılarak yazılır; silip global temayı yeniden uygulamak
+        // şemanın kendi renklerini geri getirir.
+        m_colorsSettings->setAccentColor(QColor(Qt::transparent));
+        m_colorsSettings->save();
+        QProcess::startDetached(u"plasma-apply-lookandfeel"_s, {u"--apply"_s, lookAndFeel(m_usingDarkTheme)});
+    } else {
+        // plasma-apply-colorscheme kdeglobals'ı yazar ve açık uygulamalara bildirir
+        QProcess::startDetached(u"plasma-apply-colorscheme"_s, {u"--accent-color"_s, color});
+    }
+    m_accentColor = color;
+    Q_EMIT accentColorChanged();
 }
 
 #include "moc_prepareutil.cpp"
