@@ -35,8 +35,9 @@ Item {
     AbstractButton {
         id: button
 
-        width: 44
-        height: 44
+        // implicit, so the Row next to SessionMenu reserves its place
+        implicitWidth: 44
+        implicitHeight: 44
         hoverEnabled: true
         text: i18nc("@action:button", "Accessibility")
         Accessible.name: text

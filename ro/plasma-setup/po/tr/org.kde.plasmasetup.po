@@ -618,7 +618,7 @@ msgstr "Mor"
 #: modules/prepare/contents/ui/main.qml
 msgctxt "@option:radio scale percentage"
 msgid "%1%"
-msgstr "%%%1"
+msgstr "%%1"
 
 #: modules/prepare/contents/ui/main.qml
 msgctxt "@info"

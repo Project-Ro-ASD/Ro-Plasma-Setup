@@ -107,7 +107,7 @@ diff -u a/po/tr/org.kde.plasmasetup.po b/po/tr/org.kde.plasmasetup.po
 +#: modules/prepare/contents/ui/main.qml
 +msgctxt "@option:radio scale percentage"
 +msgid "%1%"
-+msgstr "%%%1"
++msgstr "%%1"
 +
 +#: modules/prepare/contents/ui/main.qml
 +msgctxt "@info"

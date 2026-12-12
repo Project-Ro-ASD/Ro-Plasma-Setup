@@ -8,7 +8,7 @@ diff -u a/modules/prepare/contents/ui/main.qml b/modules/prepare/contents/ui/mai
  //
  // SPDX-License-Identifier: GPL-2.0-or-later
  
-@@ -65,23 +66,248 @@
+@@ -65,23 +66,254 @@
              // }
              // }
  
@@ -53,15 +53,15 @@ diff -u a/modules/prepare/contents/ui/main.qml b/modules/prepare/contents/ui/mai
 +                            Layout.fillWidth: true
 +                        }
 +
-+                        RowLayout {
++                        Label {
 +                            Layout.fillWidth: true
-+                            spacing: Kirigami.Units.largeSpacing
++                            text: i18nc("@label", "Accent color:")
++                            wrapMode: Text.Wrap
++                        }
 +
-+                            Label {
-+                                Layout.fillWidth: true
-+                                text: i18nc("@label", "Accent color:")
-+                                wrapMode: Text.Wrap
-+                            }
++                        RowLayout {
++                            Layout.alignment: Qt.AlignHCenter
++                            spacing: Kirigami.Units.largeSpacing
 +
 +                            Repeater {
 +                                // Veri: ilk öğe şemanın kendi vurgusu (AccentColor silinir), diğerleri sabit renkler
@@ -83,34 +83,6 @@ diff -u a/modules/prepare/contents/ui/main.qml b/modules/prepare/contents/ui/mai
 +                                }
 +                            }
 +                        }
-+
-+                        Kirigami.Separator {
-+                            Layout.fillWidth: true
-+                        }
-+
-+                        // Ro: ekran ölçekleme; değişiklik 10 sn içinde onaylanmazsa geri alınır
-+                        RowLayout {
-+                            Layout.fillWidth: true
-+                            spacing: Kirigami.Units.smallSpacing
-+
-+                            Label {
-+                                Layout.fillWidth: true
-+                                text: i18n("Display Scaling")
-+                                wrapMode: Text.Wrap
-+                            }
-+
-+                            Repeater {
-+                                model: [100, 125, 150, 175, 200]
-+                                delegate: Button {
-+                                    required property int modelData
-+                                    text: i18nc("@option:radio scale percentage", "%1%", modelData)
-+                                    checkable: true
-+                                    checked: Prepare.PrepareUtil.scaling === modelData
-+                                    enabled: scaleConfirm.secondsLeft === 0
-+                                    onClicked: scaleConfirm.apply(modelData)
-+                                }
-+                            }
-+                        }
  
 -                    FormCard.FormSwitchDelegate {
 -                        id: darkThemeSwitch
@@ -119,6 +91,38 @@ diff -u a/modules/prepare/contents/ui/main.qml b/modules/prepare/contents/ui/mai
 -                        onCheckedChanged: {
 -                            if (checked !== Prepare.PrepareUtil.usingDarkTheme) {
 -                                Prepare.PrepareUtil.usingDarkTheme = checked;
++                        Kirigami.Separator {
++                            Layout.fillWidth: true
++                        }
++
++                        // Ro: ekran ölçekleme; değişiklik 10 sn içinde onaylanmazsa geri alınır
++                        Label {
++                            Layout.fillWidth: true
++                            text: i18n("Display Scaling")
++                            wrapMode: Text.Wrap
++                        }
++
++                        // Düğmeler satırı eşit paylaşır; kart dar olsa da taşmaz
++                        RowLayout {
++                            Layout.fillWidth: true
++                            spacing: Kirigami.Units.smallSpacing
++
++                            Repeater {
++                                model: [100, 125, 150, 175, 200]
++                                delegate: Button {
++                                    required property int modelData
++                                    Layout.fillWidth: true
++                                    Layout.preferredWidth: 1
++                                    Layout.minimumWidth: 0
++                                    text: i18nc("@option:radio scale percentage", "%1%", modelData)
++                                    checkable: true
++                                    checked: Prepare.PrepareUtil.scaling === modelData
++                                    enabled: scaleConfirm.secondsLeft === 0
++                                    onClicked: scaleConfirm.apply(modelData)
++                                }
++                            }
++                        }
++
 +                        // Onay satırı her zaman yer kaplar; görünüp kaybolunca kart boyu değişmez
 +                        RowLayout {
 +                            id: scaleConfirm
@@ -187,6 +191,8 @@ diff -u a/modules/prepare/contents/ui/main.qml b/modules/prepare/contents/ui/mai
 +
 +        Layout.fillWidth: true
 +        Layout.preferredWidth: 1
++        Layout.minimumWidth: 0
++        implicitWidth: 0
 +        checkable: true
 +        checked: selected
 +        autoExclusive: false
@@ -195,8 +201,8 @@ diff -u a/modules/prepare/contents/ui/main.qml b/modules/prepare/contents/ui/mai
 +        onClicked: {
 +            if (!selected) {
 +                Prepare.PrepareUtil.usingDarkTheme = dark;
-             }
-         }
++            }
++        }
 +
 +        contentItem: ColumnLayout {
 +            spacing: Kirigami.Units.smallSpacing
@@ -219,7 +225,7 @@ diff -u a/modules/prepare/contents/ui/main.qml b/modules/prepare/contents/ui/mai
 +                    asynchronous: true
 +                    smooth: true
 +                }
-+            }
+             }
 +
 +            RowLayout {
 +                Layout.alignment: Qt.AlignHCenter
@@ -265,7 +271,7 @@ diff -u a/modules/prepare/contents/ui/main.qml b/modules/prepare/contents/ui/mai
 +            visible: accentButton.selected
 +            implicitWidth: Kirigami.Units.iconSizes.small
 +            implicitHeight: Kirigami.Units.iconSizes.small
-+        }
+         }
      }
  }
 diff -u a/modules/prepareutil/prepareutil.cpp b/modules/prepareutil/prepareutil.cpp

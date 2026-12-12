@@ -103,15 +103,15 @@ PlasmaSetupComponents.SetupModule {
                             Layout.fillWidth: true
                         }
 
-                        RowLayout {
+                        Label {
                             Layout.fillWidth: true
-                            spacing: Kirigami.Units.largeSpacing
+                            text: i18nc("@label", "Accent color:")
+                            wrapMode: Text.Wrap
+                        }
 
-                            Label {
-                                Layout.fillWidth: true
-                                text: i18nc("@label", "Accent color:")
-                                wrapMode: Text.Wrap
-                            }
+                        RowLayout {
+                            Layout.alignment: Qt.AlignHCenter
+                            spacing: Kirigami.Units.largeSpacing
 
                             Repeater {
                                 // Veri: ilk öğe şemanın kendi vurgusu (AccentColor silinir), diğerleri sabit renkler
@@ -139,20 +139,24 @@ PlasmaSetupComponents.SetupModule {
                         }
 
                         // Ro: ekran ölçekleme; değişiklik 10 sn içinde onaylanmazsa geri alınır
+                        Label {
+                            Layout.fillWidth: true
+                            text: i18n("Display Scaling")
+                            wrapMode: Text.Wrap
+                        }
+
+                        // Düğmeler satırı eşit paylaşır; kart dar olsa da taşmaz
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: Kirigami.Units.smallSpacing
-
-                            Label {
-                                Layout.fillWidth: true
-                                text: i18n("Display Scaling")
-                                wrapMode: Text.Wrap
-                            }
 
                             Repeater {
                                 model: [100, 125, 150, 175, 200]
                                 delegate: Button {
                                     required property int modelData
+                                    Layout.fillWidth: true
+                                    Layout.preferredWidth: 1
+                                    Layout.minimumWidth: 0
                                     text: i18nc("@option:radio scale percentage", "%1%", modelData)
                                     checkable: true
                                     checked: Prepare.PrepareUtil.scaling === modelData
@@ -230,6 +234,8 @@ PlasmaSetupComponents.SetupModule {
 
         Layout.fillWidth: true
         Layout.preferredWidth: 1
+        Layout.minimumWidth: 0
+        implicitWidth: 0
         checkable: true
         checked: selected
         autoExclusive: false
