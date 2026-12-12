@@ -9,6 +9,16 @@ diff -u a/modules/language/contents/ui/main.qml b/modules/language/contents/ui/m
                      }
                  }
  
+@@ -117,7 +118,8 @@
+                         // Scroll to the current language when the view is ready
+                         Qt.callLater(() => {
+                             if (Language.LanguageUtil.currentLanguage) {
+-                                scrollToCurrentLanguage();
++                                // Ro: Qt.callLater kapsamı kaybeder; işlev kimlikle çağrılır.
++                                languageListView.scrollToCurrentLanguage();
+                             }
+                         });
+                     }
 diff -u a/modules/keyboard/contents/ui/main.qml b/modules/keyboard/contents/ui/main.qml
 --- a/modules/keyboard/contents/ui/main.qml
 +++ b/modules/keyboard/contents/ui/main.qml
