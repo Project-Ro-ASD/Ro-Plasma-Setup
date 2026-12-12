@@ -1,7 +1,16 @@
 diff -u a/src/CMakeLists.txt b/src/CMakeLists.txt
 --- a/src/CMakeLists.txt
 +++ b/src/CMakeLists.txt
-@@ -44,6 +44,10 @@
+@@ -25,6 +25,8 @@
+     displayutil.h
+     initialstartutil.cpp
+     initialstartutil.h
++    roaccessibility.cpp
++    roaccessibility.h
+     keyboardutil.cpp
+     keyboardutil.h
+     ${plasmasetup_DBUS_SRCS}
+@@ -44,6 +46,11 @@
          qml/SessionMenu.qml
          qml/Wizard.qml
          qml/LandingComponent.qml
@@ -9,24 +18,31 @@ diff -u a/src/CMakeLists.txt b/src/CMakeLists.txt
 +        qml/ro/RoMeasure.qml
 +        qml/ro/RoNavFooter.qml
 +        qml/ro/RoExit.qml
++        qml/ro/RoAccessibilityMenu.qml
  )
  
  target_link_libraries(plasma-setup
 diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
 --- a/src/qml/Wizard.qml
 +++ b/src/qml/Wizard.qml
-@@ -34,6 +34,10 @@
+@@ -34,6 +34,16 @@
  
      readonly property bool onFinalPage: currentIndex === (stepCount - 1)
  
 +    // Ro: full-screen dawn scene instead of the page background (PSU-07 G)
 +    background: Item {}
-+    readonly property bool roReducedMotion: Kirigami.Units.longDuration === 0
++    // Ro: accessibility switches from the landing menu (default follows the system setting)
++    property bool roReducedMotion: Kirigami.Units.longDuration === 0
++    property bool roLargeText: false
++    property bool roScreenReader: typeof RoAccessibility !== "undefined"
++        ? RoAccessibility.screenReaderEnabled
++        : false
++    readonly property real roFontScale: roLargeText ? 1.25 : 1.0
 +
      // step animation
      // manually doing the animation is more performant and less glitchy with window resize than a SwipeView
      property real previousStepItemX: 0
-@@ -42,8 +46,8 @@
+@@ -42,8 +52,8 @@
  
      NumberAnimation on previousStepItemX {
          id: previousStepAnim
@@ -37,7 +53,7 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
          onFinished: {
              if (root.previousStepItemX != 0) {
                  root.previousStepItem.visible = false;
-@@ -53,14 +57,14 @@
+@@ -53,14 +63,14 @@
  
      NumberAnimation on currentStepItemX {
          id: currentStepAnim
@@ -56,7 +72,7 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
          onFinished: {
              if (root.nextStepItemX != 0) {
                  root.nextStepItem.visible = false;
-@@ -74,7 +78,11 @@
+@@ -74,7 +84,11 @@
      }
  
      function activateLanding(): void {
@@ -69,7 +85,7 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
      }
  
      function finishFinalPage(): void {
-@@ -108,7 +116,7 @@
+@@ -108,7 +122,7 @@
          currentIndex++;
  
          if (root.onFinalPage) {
@@ -78,7 +94,7 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
          }
  
          stepHeading.changeText(currentStepItem.name);
-@@ -148,6 +156,29 @@
+@@ -148,6 +162,29 @@
          }
      }
  
@@ -108,7 +124,42 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
      LandingComponent {
          id: landingComponent
          anchors.fill: parent
-@@ -223,10 +254,11 @@
+@@ -165,6 +202,17 @@
+ 
+             activatePage(root.currentStepItem);
+         }
++
++        reducedMotion: root.roReducedMotion
++        largeText: root.roLargeText
++        screenReader: root.roScreenReader
++        onReducedMotionToggled: (enabled) => root.roReducedMotion = enabled
++        onLargeTextToggled: (enabled) => root.roLargeText = enabled
++        onScreenReaderToggled: (enabled) => {
++            if (typeof RoAccessibility !== "undefined") {
++                RoAccessibility.screenReaderEnabled = enabled;
++            }
++        }
+     }
+ 
+     PagesModel {
+@@ -201,14 +249,14 @@
+ 
+         Behavior on opacity {
+             NumberAnimation {
+-                duration: 1000
++                duration: root.roReducedMotion ? 0 : 1000
+                 easing.type: Easing.OutExpo
+             }
+         }
+ 
+         Behavior on translateY {
+             NumberAnimation {
+-                duration: 1000
++                duration: root.roReducedMotion ? 0 : 1000
+                 easing.type: Easing.OutExpo
+             }
+         }
+@@ -223,10 +271,11 @@
              Kirigami.Theme.inherit: false
              Kirigami.Theme.colorSet: Kirigami.Theme.Window
  
@@ -123,7 +174,7 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
  
              anchors {
                  // On mobile, behave like a full-height page (no floating card)
-@@ -236,6 +268,8 @@
+@@ -236,6 +285,8 @@
  
                  // Only center the floating card on desktop
                  centerIn: Kirigami.Settings.isMobile ? undefined : parent
@@ -132,7 +183,16 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
              }
  
              width: Kirigami.Settings.isMobile ? undefined : parent.width * 0.4
-@@ -259,11 +293,15 @@
+@@ -243,7 +294,7 @@
+ 
+             Behavior on height {
+                 NumberAnimation {
+-                    duration: Kirigami.Units.longDuration
++                    duration: root.roReducedMotion ? 0 : Kirigami.Units.longDuration
+                     easing.type: Easing.InOutQuad
+                 }
+             }
+@@ -259,11 +310,15 @@
                      id: stepHeading
                      opacity: 0
                      horizontalAlignment: Text.AlignHCenter
@@ -140,7 +200,7 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
 +                    // Ro heading: Inter SemiBold, 3 % of the screen height, near the top
 +                    font.family: "Inter"
 +                    font.weight: Font.DemiBold
-+                    font.pixelSize: Math.round(root.height * 0.03)
++                    font.pixelSize: Math.round(root.height * 0.03 * root.roFontScale)
 +                    font.letterSpacing: 0.3
  
                      Layout.fillWidth: true
@@ -150,19 +210,62 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
  
                      property string toText
  
-@@ -291,7 +329,10 @@
+@@ -274,7 +329,7 @@
  
-                 Item {
+                     NumberAnimation on opacity {
+                         id: toHidden
+-                        duration: 200
++                        duration: root.roReducedMotion ? 0 : 200
+                         to: 0
+                         onFinished: {
+                             stepHeading.text = stepHeading.toText;
+@@ -284,27 +339,52 @@
+ 
+                     NumberAnimation on opacity {
+                         id: toShown
+-                        duration: 200
++                        duration: root.roReducedMotion ? 0 : 200
+                         to: 1
+                     }
+                 }
+ 
+-                Item {
++                // Ro: fixed page area, content close to the heading. With large text the page
++                // area grows inside a ScrollView instead of the window.
++                ScrollView {
++                    id: pageScroll
++
                      Layout.fillWidth: true
 -                    Layout.fillHeight: true
-+                    // Ro: fixed page area, content close to the heading
 +                    Layout.preferredHeight: root.height * 0.5
 +                    Layout.alignment: Qt.AlignTop
 +                    Layout.topMargin: root.height * 0.02
++
++                    contentWidth: availableWidth
++                    contentHeight: pageArea.height
++                    clip: true
++
++                    ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
++                    ScrollBar.vertical.policy: root.roLargeText ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff
  
-                     // setup steps
-                     Repeater {
-@@ -302,9 +343,15 @@
+-                    // setup steps
+-                    Repeater {
+-                        id: stepsRepeater
+-                        model: pagesModel
+-                        delegate: PageDelegate {}
+-                        Layout.alignment: Qt.AlignHCenter
++                    Item {
++                        id: pageArea
++                        width: pageScroll.availableWidth
++                        height: root.height * 0.5 * root.roFontScale
++
++                        // setup steps
++                        Repeater {
++                            id: stepsRepeater
++                            model: pagesModel
++                            delegate: PageDelegate {}
++                            Layout.alignment: Qt.AlignHCenter
++                        }
                      }
                  }
  
@@ -178,7 +281,7 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
  
                      Layout.fillWidth: true
                      Layout.alignment: Qt.AlignBottom
-@@ -369,6 +416,41 @@
+@@ -369,6 +449,45 @@
          }
      }
  
@@ -196,6 +299,10 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
 +        onFinalPage: root.onFinalPage
 +        nextEnabled: root.currentModule?.nextEnabled ?? false
 +        dark: roBackdrop.scene ? roBackdrop.scene.dark : true
++        currentIndex: root.currentIndex
++        stepCount: root.stepCount
++        reducedMotion: root.roReducedMotion
++        showDots: !root.showingLanding
 +
 +        onBackClicked: root.requestPreviousPage()
 +        onNextClicked: root.requestNextPage()
@@ -220,7 +327,7 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
      /*!
      * Delegate that represents each page in the wizard.
      */
-@@ -397,7 +479,7 @@
+@@ -397,12 +516,15 @@
              )
          }
  
@@ -229,6 +336,188 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
          topPadding: Kirigami.Units.gridUnit
          bottomPadding: 0
          leftPadding: Kirigami.Units.gridUnit
+         rightPadding: Kirigami.Units.gridUnit
+ 
++        // Ro: large text scales the UI font; child controls inherit this.
++        font.pointSize: Math.round(Kirigami.Theme.defaultFont.pointSize * root.roFontScale)
++
+         transform: Translate {
+             x: {
+                 if (item.index === root.currentIndex - 1) {
+diff -u a/src/qml/ro/RoAccessibilityMenu.qml b/src/qml/ro/RoAccessibilityMenu.qml
+--- /dev/null
++++ b/src/qml/ro/RoAccessibilityMenu.qml
+@@ -0,0 +1,170 @@
++// SPDX-FileCopyrightText: Project Ro-ASD
++// SPDX-License-Identifier: GPL-2.0-or-later
++
++import QtQuick
++import QtQuick.Controls
++import QtQuick.Layouts
++import org.kde.kirigami as Kirigami
++
++/*!
++ * Small accessibility menu on the landing screen.
++ *
++ * A round glass button (same look as SessionMenu) opens a popup with the
++ * reduced motion, large text and screen reader switches. The values live in
++ * Wizard.qml; this component only displays them and emits the toggles.
++ */
++Item {
++    id: root
++
++    property bool reducedMotion: false
++    property bool largeText: false
++    property bool screenReader: false
++
++    signal reducedMotionToggled(bool enabled)
++    signal largeTextToggled(bool enabled)
++    signal screenReaderToggled(bool enabled)
++
++    // Same glass colours as SessionMenu (dawn scene: night or day sky).
++    readonly property color backgroundColor: Kirigami.Theme.backgroundColor
++    readonly property bool dark: (0.2126 * backgroundColor.r + 0.7152 * backgroundColor.g
++                                  + 0.0722 * backgroundColor.b) < 0.5
++
++    implicitWidth: button.implicitWidth
++    implicitHeight: button.implicitHeight
++
++    AbstractButton {
++        id: button
++
++        width: 44
++        height: 44
++        hoverEnabled: true
++        text: i18nc("@action:button", "Accessibility")
++        Accessible.name: text
++        ToolTip.visible: hovered
++        ToolTip.delay: Kirigami.Units.toolTipDelay
++        ToolTip.text: text
++
++        scale: pressed ? 0.97 : (hovered ? 1.03 : 1.0)
++        Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
++
++        background: Rectangle {
++            radius: height / 2
++            color: root.dark ? Qt.rgba(1, 1, 1, 0.10 + (button.hovered ? 0.08 : 0))
++                             : Qt.rgba(1, 1, 1, 0.62 + (button.hovered ? 0.12 : 0))
++            border.width: button.visualFocus ? 2 : 1
++            border.color: button.visualFocus ? Kirigami.Theme.highlightColor
++                        : (root.dark ? Qt.rgba(1, 1, 1, 0.25) : Qt.rgba(1, 1, 1, 0.85))
++        }
++
++        contentItem: Item {
++            Kirigami.Icon {
++                anchors.centerIn: parent
++                width: Kirigami.Units.iconSizes.small
++                height: width
++                source: "preferences-desktop-accessibility-symbolic"
++                color: root.dark ? "#FFFFFF" : "#0F1A33"
++                isMask: true
++            }
++        }
++
++        onClicked: menu.opened ? menu.close() : menu.open()
++
++        Keys.onEnterPressed: clicked()
++        Keys.onReturnPressed: clicked()
++        Keys.onDownPressed: menu.open()
++    }
++
++    Popup {
++        id: menu
++
++        parent: button
++        x: Math.round((button.width - width) / 2)
++        y: -height - Kirigami.Units.smallSpacing
++        width: Kirigami.Units.gridUnit * 14
++        padding: Kirigami.Units.smallSpacing
++        modal: false
++        focus: true
++        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
++
++        Kirigami.Theme.inherit: false
++        Kirigami.Theme.colorSet: Kirigami.Theme.Window
++
++        onOpened: reducedMotionSwitch.forceActiveFocus(Qt.TabFocusReason)
++
++        background: Rectangle {
++            radius: Kirigami.Units.smallSpacing
++            color: Kirigami.Theme.backgroundColor
++            border.width: 1
++            border.color: Kirigami.Theme.disabledTextColor
++        }
++
++        contentItem: ColumnLayout {
++            spacing: Kirigami.Units.smallSpacing
++
++            Label {
++                Layout.fillWidth: true
++                text: i18nc("@action:button", "Accessibility")
++                font.weight: Font.DemiBold
++                color: Kirigami.Theme.textColor
++                Accessible.name: text
++            }
++
++            RowLayout {
++                Layout.fillWidth: true
++                spacing: Kirigami.Units.smallSpacing
++
++                Label {
++                    Layout.fillWidth: true
++                    text: i18nc("@option:check", "Reduce motion")
++                    wrapMode: Text.Wrap
++                    color: Kirigami.Theme.textColor
++                }
++
++                Switch {
++                    id: reducedMotionSwitch
++                    checked: root.reducedMotion
++                    Accessible.name: i18nc("@option:check", "Reduce motion")
++                    onToggled: root.reducedMotionToggled(checked)
++                }
++            }
++
++            RowLayout {
++                Layout.fillWidth: true
++                spacing: Kirigami.Units.smallSpacing
++
++                Label {
++                    Layout.fillWidth: true
++                    text: i18nc("@option:check", "Large text")
++                    wrapMode: Text.Wrap
++                    color: Kirigami.Theme.textColor
++                }
++
++                Switch {
++                    id: largeTextSwitch
++                    checked: root.largeText
++                    Accessible.name: i18nc("@option:check", "Large text")
++                    onToggled: root.largeTextToggled(checked)
++                }
++            }
++
++            RowLayout {
++                Layout.fillWidth: true
++                spacing: Kirigami.Units.smallSpacing
++
++                Label {
++                    Layout.fillWidth: true
++                    text: i18nc("@option:check", "Screen reader")
++                    wrapMode: Text.Wrap
++                    color: Kirigami.Theme.textColor
++                }
++
++                Switch {
++                    id: screenReaderSwitch
++                    checked: root.screenReader
++                    Accessible.name: i18nc("@option:check", "Screen reader")
++                    onToggled: root.screenReaderToggled(checked)
++                }
++            }
++        }
++    }
++}
 diff -u a/src/qml/ro/RoBackdrop.qml b/src/qml/ro/RoBackdrop.qml
 --- /dev/null
 +++ b/src/qml/ro/RoBackdrop.qml
@@ -559,11 +848,12 @@ diff -u a/src/qml/ro/RoMeasure.qml b/src/qml/ro/RoMeasure.qml
 diff -u a/src/qml/ro/RoNavFooter.qml b/src/qml/ro/RoNavFooter.qml
 --- /dev/null
 +++ b/src/qml/ro/RoNavFooter.qml
-@@ -0,0 +1,95 @@
+@@ -0,0 +1,151 @@
 +// SPDX-FileCopyrightText: Project Ro-ASD
 +// SPDX-License-Identifier: GPL-2.0-or-later
 +
 +import QtQuick
++import QtQuick.Controls
 +import org.kde.kirigami as Kirigami
 +import org.ro.theme as RoTheme
 +
@@ -574,6 +864,10 @@ diff -u a/src/qml/ro/RoNavFooter.qml b/src/qml/ro/RoNavFooter.qml
 +    property bool onFinalPage: false
 +    property bool nextEnabled: true
 +    property bool dark: true
++    property int currentIndex: 0
++    property int stepCount: 0
++    property bool reducedMotion: false
++    property bool showDots: true
 +
 +    signal backClicked()
 +    signal nextClicked()
@@ -583,6 +877,9 @@ diff -u a/src/qml/ro/RoNavFooter.qml b/src/qml/ro/RoNavFooter.qml
 +    readonly property alias backButton: backBtn
 +
 +    readonly property real edgeMargin: 2 * Kirigami.Units.gridUnit
++    readonly property real dotSize: 6
++    readonly property real currentDotWidth: 18
++    readonly property real dotSpacing: 8
 +
 +    implicitHeight: backBtn.implicitHeight + edgeMargin
 +    height: implicitHeight
@@ -606,6 +903,54 @@ diff -u a/src/qml/ro/RoNavFooter.qml b/src/qml/ro/RoNavFooter.qml
 +
 +        Keys.onEnterPressed: clicked()
 +        Keys.onReturnPressed: clicked()
++    }
++
++    // Step indicator dots centered horizontally between the buttons
++    Item {
++        id: dotsContainer
++        anchors {
++            horizontalCenter: parent.horizontalCenter
++            bottom: parent.bottom
++            bottomMargin: root.edgeMargin
++        }
++        width: {
++            if (root.stepCount <= 1) return 0
++            return (root.stepCount - 1) * root.dotSize + root.currentDotWidth + (root.stepCount - 1) * root.dotSpacing
++        }
++        height: root.dotSize
++        visible: root.showDots && root.stepCount > 1
++        // Kabuk yeni metin eklemez (CONTRACT); noktalar yalnız görsel, ekran okuyucu atlar.
++        Accessible.ignored: true
++
++        Repeater {
++            id: dotsRepeater
++            model: root.stepCount
++
++            Rectangle {
++                id: dot
++                width: index === root.currentIndex ? root.currentDotWidth : root.dotSize
++                height: root.dotSize
++                radius: root.dotSize / 2
++                color: Kirigami.Theme.textColor
++                opacity: index === root.currentIndex ? 1.0 : 0.38
++
++                Behavior on width {
++                    NumberAnimation {
++                        duration: root.reducedMotion ? 0 : Kirigami.Units.longDuration
++                        easing.type: Easing.OutCubic
++                    }
++                }
++
++                // Position dots in a row centered in the container
++                x: {
++                    let xPos = 0
++                    for (let i = 0; i < index; ++i) {
++                        xPos += (i === root.currentIndex ? root.currentDotWidth : root.dotSize) + root.dotSpacing
++                    }
++                    return xPos
++                }
++            }
++        }
 +    }
 +
 +    RoTheme.RoNavButton {

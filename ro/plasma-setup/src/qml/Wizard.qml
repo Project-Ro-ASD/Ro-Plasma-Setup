@@ -36,7 +36,13 @@ Kirigami.Page {
 
     // Ro: full-screen dawn scene instead of the page background (PSU-07 G)
     background: Item {}
-    readonly property bool roReducedMotion: Kirigami.Units.longDuration === 0
+    // Ro: accessibility switches from the landing menu (default follows the system setting)
+    property bool roReducedMotion: Kirigami.Units.longDuration === 0
+    property bool roLargeText: false
+    property bool roScreenReader: typeof RoAccessibility !== "undefined"
+        ? RoAccessibility.screenReaderEnabled
+        : false
+    readonly property real roFontScale: roLargeText ? 1.25 : 1.0
 
     // step animation
     // manually doing the animation is more performant and less glitchy with window resize than a SwipeView
@@ -196,6 +202,17 @@ Kirigami.Page {
 
             activatePage(root.currentStepItem);
         }
+
+        reducedMotion: root.roReducedMotion
+        largeText: root.roLargeText
+        screenReader: root.roScreenReader
+        onReducedMotionToggled: (enabled) => root.roReducedMotion = enabled
+        onLargeTextToggled: (enabled) => root.roLargeText = enabled
+        onScreenReaderToggled: (enabled) => {
+            if (typeof RoAccessibility !== "undefined") {
+                RoAccessibility.screenReaderEnabled = enabled;
+            }
+        }
     }
 
     PagesModel {
@@ -232,14 +249,14 @@ Kirigami.Page {
 
         Behavior on opacity {
             NumberAnimation {
-                duration: 1000
+                duration: root.roReducedMotion ? 0 : 1000
                 easing.type: Easing.OutExpo
             }
         }
 
         Behavior on translateY {
             NumberAnimation {
-                duration: 1000
+                duration: root.roReducedMotion ? 0 : 1000
                 easing.type: Easing.OutExpo
             }
         }
@@ -277,7 +294,7 @@ Kirigami.Page {
 
             Behavior on height {
                 NumberAnimation {
-                    duration: Kirigami.Units.longDuration
+                    duration: root.roReducedMotion ? 0 : Kirigami.Units.longDuration
                     easing.type: Easing.InOutQuad
                 }
             }
@@ -296,7 +313,7 @@ Kirigami.Page {
                     // Ro heading: Inter SemiBold, 3 % of the screen height, near the top
                     font.family: "Inter"
                     font.weight: Font.DemiBold
-                    font.pixelSize: Math.round(root.height * 0.03)
+                    font.pixelSize: Math.round(root.height * 0.03 * root.roFontScale)
                     font.letterSpacing: 0.3
 
                     Layout.fillWidth: true
@@ -312,7 +329,7 @@ Kirigami.Page {
 
                     NumberAnimation on opacity {
                         id: toHidden
-                        duration: 200
+                        duration: root.roReducedMotion ? 0 : 200
                         to: 0
                         onFinished: {
                             stepHeading.text = stepHeading.toText;
@@ -322,24 +339,40 @@ Kirigami.Page {
 
                     NumberAnimation on opacity {
                         id: toShown
-                        duration: 200
+                        duration: root.roReducedMotion ? 0 : 200
                         to: 1
                     }
                 }
 
-                Item {
+                // Ro: fixed page area, content close to the heading. With large text the page
+                // area grows inside a ScrollView instead of the window.
+                ScrollView {
+                    id: pageScroll
+
                     Layout.fillWidth: true
-                    // Ro: fixed page area, content close to the heading
                     Layout.preferredHeight: root.height * 0.5
                     Layout.alignment: Qt.AlignTop
                     Layout.topMargin: root.height * 0.02
 
-                    // setup steps
-                    Repeater {
-                        id: stepsRepeater
-                        model: pagesModel
-                        delegate: PageDelegate {}
-                        Layout.alignment: Qt.AlignHCenter
+                    contentWidth: availableWidth
+                    contentHeight: pageArea.height
+                    clip: true
+
+                    ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+                    ScrollBar.vertical.policy: root.roLargeText ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff
+
+                    Item {
+                        id: pageArea
+                        width: pageScroll.availableWidth
+                        height: root.height * 0.5 * root.roFontScale
+
+                        // setup steps
+                        Repeater {
+                            id: stepsRepeater
+                            model: pagesModel
+                            delegate: PageDelegate {}
+                            Layout.alignment: Qt.AlignHCenter
+                        }
                     }
                 }
 
@@ -430,6 +463,10 @@ Kirigami.Page {
         onFinalPage: root.onFinalPage
         nextEnabled: root.currentModule?.nextEnabled ?? false
         dark: roBackdrop.scene ? roBackdrop.scene.dark : true
+        currentIndex: root.currentIndex
+        stepCount: root.stepCount
+        reducedMotion: root.roReducedMotion
+        showDots: !root.showingLanding
 
         onBackClicked: root.requestPreviousPage()
         onNextClicked: root.requestNextPage()
@@ -484,6 +521,9 @@ Kirigami.Page {
         bottomPadding: 0
         leftPadding: Kirigami.Units.gridUnit
         rightPadding: Kirigami.Units.gridUnit
+
+        // Ro: large text scales the UI font; child controls inherit this.
+        font.pointSize: Math.round(Kirigami.Theme.defaultFont.pointSize * root.roFontScale)
 
         transform: Translate {
             x: {

@@ -8,7 +8,7 @@
 
 Name:           plasma-setup
 Version:        6.8.4
-Release:        1.ro3%{?dist}
+Release:        1.ro4%{?dist}
 Summary:        Initial setup for systems using KDE Plasma
 License:        (GPL-2.0-or-later or GPL-3.0-or-later) and GPL-2.0-or-later and GPL-3.0-or-later and (LGPL-2.0-or-later or LGPL-3.0-or-later) and (LGPL-2.1-or-later or LGPL-3.0-or-later) and LGPL-2.1-or-later and BSD-2-Clause and CC0-1.0
 URL:            https://invent.kde.org/plasma/%{name}
@@ -200,6 +200,17 @@ exit 0
 
 
 %changelog
+* Sat Dec 12 2026 Project Ro-ASD - 6.8.4-1.ro4
+- Account page: password strength bar and a "Caps Lock is on" warning in a
+  reserved row, so the page does not move
+- Footer: step dots show where the wizard is
+- Accessibility menu on every page: reduce motion, large text and screen
+  reader (org.a11y.Status); the page area scrolls when large text needs it
+- Appearance page: light/dark cards, six accent colours and display scaling
+  100-200 % with a 10 second keep/revert confirmation; scaling is applied
+  to the primary output asynchronously
+- Turkish for all new strings
+
 * Fri Dec 11 2026 Project Ro-ASD - 6.8.4-1.ro3
 - ro-plasma-setup-pages is built per architecture instead of noarch, so a release has one
   complete x86_64 package set (Ro-Infrastructure release pipeline); the content is unchanged

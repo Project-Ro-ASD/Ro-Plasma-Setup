@@ -16,7 +16,15 @@ diff -u a/src/main.cpp b/src/main.cpp
  #include <QQmlApplicationEngine>
  #include <QQmlContext>
  #include <QQuickStyle>
-@@ -27,8 +29,14 @@
+@@ -18,6 +20,7 @@
+ 
+ #include "../plasma-setup-version.h"
+ #include "initialstartutil.h"
++#include "roaccessibility.h"
+ 
+ using namespace Qt::StringLiterals;
+ 
+@@ -27,8 +30,14 @@
  
      KLocalizedString::setApplicationDomain("org.kde.plasmasetup");
  
@@ -32,10 +40,14 @@ diff -u a/src/main.cpp b/src/main.cpp
      }
  
      KAboutData about(QStringLiteral("plasma-setup"),
-@@ -40,6 +48,10 @@
+@@ -40,6 +49,14 @@
  
      QQmlApplicationEngine engine;
  
++    // Ro: accessibility switches on the landing screen (screen reader via org.a11y.Bus)
++    RoAccessibility roAccessibility;
++    engine.rootContext()->setContextProperty(QStringLiteral("RoAccessibility"), &roAccessibility);
++
 +    // Ro: add import paths for RoSetup style and ro-theme
 +    engine.addImportPath(QStringLiteral("/usr/share/ro-plasma-setup/qml"));
 +    engine.addImportPath(QStringLiteral("/usr/share/ro-theme/qml"));
@@ -43,3 +55,96 @@ diff -u a/src/main.cpp b/src/main.cpp
      QCommandLineParser parser;
      parser.addOption(QCommandLineOption(QStringLiteral("remove-autologin"), i18n("Remove the Plasma Setup autologin configuration.")));
      about.setupCommandLine(&parser);
+diff -u a/src/roaccessibility.h b/src/roaccessibility.h
+--- /dev/null
++++ b/src/roaccessibility.h
+@@ -0,0 +1,30 @@
++// SPDX-FileCopyrightText: Project Ro-ASD
++//
++// SPDX-License-Identifier: GPL-2.0-or-later
++
++#pragma once
++
++#include <QObject>
++
++/*!
++ * Small wrapper around the at-spi session bus service used by the landing
++ * screen's accessibility menu. KDE's accessibility KCM writes the same
++ * org.a11y.Status.ScreenReaderEnabled property and starts/stops Orca.
++ */
++class RoAccessibility : public QObject
++{
++    Q_OBJECT
++    Q_PROPERTY(bool screenReaderEnabled READ screenReaderEnabled WRITE setScreenReaderEnabled NOTIFY screenReaderEnabledChanged)
++
++public:
++    explicit RoAccessibility(QObject *parent = nullptr);
++
++    bool screenReaderEnabled() const;
++    void setScreenReaderEnabled(bool enabled);
++
++Q_SIGNALS:
++    void screenReaderEnabledChanged();
++
++private:
++    bool m_screenReaderEnabled = false;
++};
+diff -u a/src/roaccessibility.cpp b/src/roaccessibility.cpp
+--- /dev/null
++++ b/src/roaccessibility.cpp
+@@ -0,0 +1,55 @@
++// SPDX-FileCopyrightText: Project Ro-ASD
++//
++// SPDX-License-Identifier: GPL-2.0-or-later
++
++#include "roaccessibility.h"
++
++#include <QDBusConnection>
++#include <QDBusMessage>
++#include <QDBusVariant>
++
++namespace
++{
++constexpr auto s_service = "org.a11y.Bus";
++constexpr auto s_path = "/org/a11y/bus";
++constexpr auto s_interface = "org.a11y.Status";
++constexpr auto s_property = "ScreenReaderEnabled";
++
++QDBusMessage propertyMessage(const QString &method)
++{
++    return QDBusMessage::createMethodCall(QString::fromLatin1(s_service),
++                                          QString::fromLatin1(s_path),
++                                          QStringLiteral("org.freedesktop.DBus.Properties"),
++                                          method);
++}
++} // namespace
++
++RoAccessibility::RoAccessibility(QObject *parent)
++    : QObject(parent)
++{
++    QDBusMessage reply = propertyMessage(QStringLiteral("Get")) << QString::fromLatin1(s_interface) << QString::fromLatin1(s_property);
++    reply = QDBusConnection::sessionBus().call(reply);
++    if (reply.type() == QDBusMessage::ReplyMessage && !reply.arguments().isEmpty()) {
++        m_screenReaderEnabled = reply.arguments().constFirst().value<QDBusVariant>().variant().toBool();
++    }
++}
++
++bool RoAccessibility::screenReaderEnabled() const
++{
++    return m_screenReaderEnabled;
++}
++
++void RoAccessibility::setScreenReaderEnabled(bool enabled)
++{
++    if (m_screenReaderEnabled == enabled) {
++        return;
++    }
++
++    QDBusMessage call = propertyMessage(QStringLiteral("Set"))
++        << QString::fromLatin1(s_interface) << QString::fromLatin1(s_property)
++        << QVariant::fromValue(QDBusVariant(enabled));
++    QDBusConnection::sessionBus().call(call);
++
++    m_screenReaderEnabled = enabled;
++    Q_EMIT screenReaderEnabledChanged();
++}

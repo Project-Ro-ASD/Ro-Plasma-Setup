@@ -1,7 +1,28 @@
 diff -u a/po/tr/org.kde.plasmasetup.po b/po/tr/org.kde.plasmasetup.po
 --- a/po/tr/org.kde.plasmasetup.po
 +++ b/po/tr/org.kde.plasmasetup.po
-@@ -534,3 +534,15 @@
+@@ -80,6 +80,11 @@
+ msgid "Passwords must match"
+ msgstr "Parolalar eşleşmeli"
+ 
++#: modules/account/contents/ui/main.qml
++msgctxt "@info:status"
++msgid "Caps Lock is on"
++msgstr "Caps Lock açık"
++
+ #: modules/cellular/contents/ui/EditProfileDialog.qml:14
+ #, kde-format
+ msgid "Edit APN"
+@@ -387,8 +392,6 @@
+ #~ msgid "Adjust the size of elements on the screen."
+ #~ msgstr "Ekrandaki ögelerin büyüklüğünü ayarlayın."
+ 
+-#~ msgid "Display Scaling"
+-#~ msgstr "Görüntü Ölçeklendirme"
+ 
+ #~ msgid "Upload new avatar"
+ #~ msgstr "Yeni avatar yükle"
+@@ -534,3 +537,107 @@
  
  #~ msgid "Let's set up your user account"
  #~ msgstr "Kullanıcı hesabınızı ayarlayalım"
@@ -17,6 +38,98 @@ diff -u a/po/tr/org.kde.plasmasetup.po b/po/tr/org.kde.plasmasetup.po
 +#: modules/time/contents/ui/main.qml
 +msgid "Search city or country…"
 +msgstr "Şehir veya ülke ara…"
++
++#: src/qml/ro/RoAccessibilityMenu.qml
++msgctxt "@action:button"
++msgid "Accessibility"
++msgstr "Erişilebilirlik"
++
++#: src/qml/ro/RoAccessibilityMenu.qml
++msgctxt "@option:check"
++msgid "Reduce motion"
++msgstr "Azaltılmış hareket"
++
++#: src/qml/ro/RoAccessibilityMenu.qml
++msgctxt "@option:check"
++msgid "Large text"
++msgstr "Büyük metin"
++
++#: src/qml/ro/RoAccessibilityMenu.qml
++msgctxt "@option:check"
++msgid "Screen reader"
++msgstr "Ekran okuyucu"
++
++#: modules/prepare/contents/ui/main.qml
++msgctxt "@option:radio color scheme"
++msgid "Dark"
++msgstr "Koyu"
++
++#: modules/prepare/contents/ui/main.qml
++msgctxt "@option:radio color scheme"
++msgid "Light"
++msgstr "Açık"
++
++#: modules/prepare/contents/ui/main.qml
++msgctxt "@label"
++msgid "Accent color:"
++msgstr "Vurgu rengi:"
++
++#: modules/prepare/contents/ui/main.qml
++msgctxt "@option:radio accent color"
++msgid "Default"
++msgstr "Varsayılan"
++
++#: modules/prepare/contents/ui/main.qml
++msgctxt "@option:radio accent color"
++msgid "Blue"
++msgstr "Mavi"
++
++#: modules/prepare/contents/ui/main.qml
++msgctxt "@option:radio accent color"
++msgid "Green"
++msgstr "Yeşil"
++
++#: modules/prepare/contents/ui/main.qml
++msgctxt "@option:radio accent color"
++msgid "Orange"
++msgstr "Turuncu"
++
++#: modules/prepare/contents/ui/main.qml
++msgctxt "@option:radio accent color"
++msgid "Red"
++msgstr "Kırmızı"
++
++#: modules/prepare/contents/ui/main.qml
++msgctxt "@option:radio accent color"
++msgid "Purple"
++msgstr "Mor"
++
++#: modules/prepare/contents/ui/main.qml
++msgctxt "@option:radio scale percentage"
++msgid "%1%"
++msgstr "%%%1"
++
++#: modules/prepare/contents/ui/main.qml
++msgctxt "@info"
++msgid "Keep this scale? Reverting in %1 second."
++msgid_plural "Keep this scale? Reverting in %1 seconds."
++msgstr[0] "Bu ölçek kalsın mı? %1 saniye içinde geri alınacak."
++msgstr[1] "Bu ölçek kalsın mı? %1 saniye içinde geri alınacak."
++
++#: modules/prepare/contents/ui/main.qml
++msgctxt "@action:button"
++msgid "Keep"
++msgstr "Koru"
++
++#: modules/prepare/contents/ui/main.qml
++msgctxt "@action:button"
++msgid "Revert"
++msgstr "Geri al"
++
++#: modules/prepare/contents/ui/main.qml
++#, kde-format
++msgid "Display Scaling"
++msgstr "Görüntü Ölçeklendirme"
 diff -u a/po/tr/plasma-setup-time.po b/po/tr/plasma-setup-time.po
 --- /dev/null
 +++ b/po/tr/plasma-setup-time.po

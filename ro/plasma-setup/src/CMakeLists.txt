@@ -25,6 +25,8 @@ add_executable(plasma-setup
     displayutil.h
     initialstartutil.cpp
     initialstartutil.h
+    roaccessibility.cpp
+    roaccessibility.h
     keyboardutil.cpp
     keyboardutil.h
     ${plasmasetup_DBUS_SRCS}
@@ -48,6 +50,7 @@ qt_target_qml_sources(plasma-setup
         qml/ro/RoMeasure.qml
         qml/ro/RoNavFooter.qml
         qml/ro/RoExit.qml
+        qml/ro/RoAccessibilityMenu.qml
 )
 
 target_link_libraries(plasma-setup

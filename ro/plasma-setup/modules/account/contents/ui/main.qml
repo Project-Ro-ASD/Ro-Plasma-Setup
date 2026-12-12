@@ -33,6 +33,23 @@ PlasmaSetupComponents.SetupModule {
 
     nextEnabled: root.usernameValid && passwordField.text.length > 0 && repeatField.text === passwordField.text
 
+    /*!
+     * Returns password strength level: 0 (empty), 1 (Zayıf), 2 (Orta), 3 (Güçlü).
+     * Criteria: length >= 8, length >= 12, mixed case, digits, symbols.
+     */
+    function strengthLevel(pwd: string): int {
+        if (pwd.length === 0) return 0;
+        let score = 0;
+        if (pwd.length >= 8) score++;
+        if (pwd.length >= 12) score++;
+        if (/[a-z]/.test(pwd) && /[A-Z]/.test(pwd)) score++;
+        if (/[0-9]/.test(pwd)) score++;
+        if (/[^a-zA-Z0-9]/.test(pwd)) score++;
+        if (score <= 2) return 1;      // Zayıf
+        if (score <= 4) return 2;      // Orta
+        return 3;                      // Güçlü
+    }
+
     function onPageActivated() {
         fullNameField.forceActiveFocus();
     }
@@ -284,11 +301,25 @@ PlasmaSetupComponents.SetupModule {
                     onActiveFocusChanged: {
                         if (activeFocus) {
                             Qt.callLater(() => root.ensureVisible(passwordField));
+                        } else {
+                            passwordField.capsLockOn = false;
                         }
                     }
 
                     placeholderText: "" // Label above already indicates this
                     onTextChanged: debouncer.reset()
+
+                    // Caps Lock QML'den okunamaz; harf tuşunda büyük/küçük harf Shift ile çelişirse açıktır.
+                    property bool capsLockOn: false
+                    Keys.onPressed: event => {
+                        const t = event.text;
+                        if (t.length !== 1 || t.toUpperCase() === t.toLowerCase()) {
+                            return; // harf değil
+                        }
+                        const upper = t === t.toUpperCase();
+                        const shift = (event.modifiers & Qt.ShiftModifier) !== 0;
+                        passwordField.capsLockOn = upper !== shift;
+                    }
 
                     Binding {
                         target: AccountController
@@ -337,6 +368,50 @@ PlasmaSetupComponents.SetupModule {
 
                 PlasmaSetupComponents.Debouncer {
                     id: debouncer
+                }
+
+                // Güç çubuğu ve Caps Lock satırı her zaman yer kaplar; yazarken sayfa oynamaz.
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    Layout.topMargin: 6
+                    spacing: 4
+
+                    Item {
+                        id: strengthBar
+                        readonly property int level: root.strengthLevel(passwordField.text)
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 4
+                        opacity: level > 0 ? 1 : 0
+
+                        Row {
+                            anchors.fill: parent
+                            spacing: 4
+
+                            Repeater {
+                                model: 3
+                                delegate: Rectangle {
+                                    required property int index
+                                    width: (strengthBar.width - 8) / 3
+                                    height: strengthBar.height
+                                    radius: 2
+                                    // Seviye kadar parça dolar: 1 kırmızı, 2 sarı, 3 yeşil.
+                                    color: index < strengthBar.level
+                                        ? (strengthBar.level === 1 ? Kirigami.Theme.negativeTextColor
+                                            : strengthBar.level === 2 ? Kirigami.Theme.neutralTextColor
+                                            : Kirigami.Theme.positiveTextColor)
+                                        : Qt.alpha(Kirigami.Theme.textColor, 0.15)
+                                }
+                            }
+                        }
+                    }
+
+                    Label {
+                        Layout.fillWidth: true
+                        text: i18nc("@info:status", "Caps Lock is on")
+                        color: Kirigami.Theme.neutralTextColor
+                        font: Kirigami.Theme.smallFont
+                        opacity: passwordField.capsLockOn ? 1 : 0
+                    }
                 }
 
                 Kirigami.InlineMessage {

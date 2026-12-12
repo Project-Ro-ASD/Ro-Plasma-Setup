@@ -23,7 +23,17 @@ Item {
 
     property bool landingActive: true
 
+    // Ro: accessibility switches (owned by Wizard.qml, shown in the landing menu)
+    property bool reducedMotion: false
+    property bool largeText: false
+    property bool screenReader: false
+
+    readonly property real roFontScale: largeText ? 1.25 : 1.0
+
     signal requestNextPage()
+    signal reducedMotionToggled(bool enabled)
+    signal largeTextToggled(bool enabled)
+    signal screenReaderToggled(bool enabled)
 
     function activateLanding(): void {
         backgroundImage.scale = scaleLanding;
@@ -37,11 +47,11 @@ Item {
     NumberAnimation on contentOpacity {
         id: contentOpacityAnim
         running: true
-        duration: 1000
+        duration: root.reducedMotion ? 0 : 1000
         to: 1
 
         // shorten animation after initial run
-        onFinished: duration = 200
+        onFinished: duration = root.reducedMotion ? 0 : 200
     }
 
     Image {
@@ -75,7 +85,7 @@ Item {
 
         NumberAnimation on opacity {
             running: true
-            duration: 400
+            duration: root.reducedMotion ? 0 : 400
             to: 1
             easing.type: Easing.InOutQuad
         }
@@ -86,7 +96,7 @@ Item {
 
         Behavior on scale {
             NumberAnimation {
-                duration: 2000
+                duration: root.reducedMotion ? 0 : 2000
                 easing.type: Easing.OutExpo
             }
         }
@@ -140,7 +150,7 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
 
-                font.pointSize: 18
+                font.pointSize: Math.round(18 * root.roFontScale)
                 color: Kirigami.Theme.textColor // Ro: readable on the light and dark dawn scene
             }
 
@@ -178,11 +188,13 @@ Item {
 
         // only switch to compact bottom bar when narrow, not merely short
         Item {
+            id: bottomBar
+
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignBottom
             Layout.preferredHeight: root.isNarrow
-                ? poweredBy.implicitHeight + Kirigami.Units.smallSpacing + sessionMenu.implicitHeight
-                : Math.max(poweredBy.implicitHeight, sessionMenu.implicitHeight)
+                ? poweredBy.implicitHeight + Kirigami.Units.smallSpacing + cornerButtons.implicitHeight
+                : Math.max(poweredBy.implicitHeight, cornerButtons.implicitHeight)
 
             Kirigami.Heading {
                 id: poweredBy
@@ -199,14 +211,33 @@ Item {
                 color: Kirigami.Theme.textColor // Ro: readable on the light and dark dawn scene
             }
 
-            SessionMenu {
-                id: sessionMenu
+            Row {
+                id: cornerButtons
+                spacing: 12 // Ro: same gap as the corner buttons
+
                 // Ro: fades with the landing text; otherwise it stays under the corner Next button
                 opacity: root.contentOpacity
                 visible: opacity > 0
                 enabled: root.landingActive
                 x: root.isNarrow ? (parent.width - width) / 2 : parent.width - width
                 y: root.isNarrow ? poweredBy.height + Kirigami.Units.smallSpacing : (parent.height - height) / 2
+
+                // Ro: accessibility button next to the session buttons; the popup opens above it
+                RoAccessibilityMenu {
+                    id: accessibilityMenu
+
+                    reducedMotion: root.reducedMotion
+                    largeText: root.largeText
+                    screenReader: root.screenReader
+
+                    onReducedMotionToggled: (enabled) => root.reducedMotionToggled(enabled)
+                    onLargeTextToggled: (enabled) => root.largeTextToggled(enabled)
+                    onScreenReaderToggled: (enabled) => root.screenReaderToggled(enabled)
+                }
+
+                SessionMenu {
+                    id: sessionMenu
+                }
             }
         }
     }
