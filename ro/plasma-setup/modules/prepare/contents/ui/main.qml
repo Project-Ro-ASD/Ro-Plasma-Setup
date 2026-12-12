@@ -145,9 +145,12 @@ PlasmaSetupComponents.SetupModule {
                             wrapMode: Text.Wrap
                         }
 
-                        // Düğmeler satırı eşit paylaşır; kart dar olsa da taşmaz
+                        // Düğmeler satırı eşit paylaşır; kart dar olsa da taşmaz.
+                        // Geri sayım sırasında yerini onay satırı alır, kartın boyu değişmez.
                         RowLayout {
+                            id: scaleButtons
                             Layout.fillWidth: true
+                            visible: scaleConfirm.secondsLeft === 0
                             spacing: Kirigami.Units.smallSpacing
 
                             Repeater {
@@ -166,7 +169,6 @@ PlasmaSetupComponents.SetupModule {
                             }
                         }
 
-                        // Onay satırı her zaman yer kaplar; görünüp kaybolunca kart boyu değişmez
                         RowLayout {
                             id: scaleConfirm
                             property int previous: 100
@@ -177,7 +179,7 @@ PlasmaSetupComponents.SetupModule {
                                     return;
                                 }
                                 previous = Prepare.PrepareUtil.scaling;
-                                Prepare.PrepareUtil.setScaling(value);
+                                Prepare.PrepareUtil.scaling = value;
                                 secondsLeft = 10;
                                 countdown.restart();
                             }
@@ -185,13 +187,13 @@ PlasmaSetupComponents.SetupModule {
                                 countdown.stop();
                                 secondsLeft = 0;
                                 if (!keep) {
-                                    Prepare.PrepareUtil.setScaling(previous);
+                                    Prepare.PrepareUtil.scaling = previous;
                                 }
                             }
 
                             Layout.fillWidth: true
-                            opacity: secondsLeft > 0 ? 1 : 0
-                            enabled: secondsLeft > 0
+                            Layout.preferredHeight: scaleButtons.implicitHeight
+                            visible: secondsLeft > 0
                             spacing: Kirigami.Units.smallSpacing
 
                             Timer {
@@ -210,6 +212,9 @@ PlasmaSetupComponents.SetupModule {
                                 Layout.fillWidth: true
                                 text: i18ncp("@info", "Keep this scale? Reverting in %1 second.", "Keep this scale? Reverting in %1 seconds.", scaleConfirm.secondsLeft)
                                 wrapMode: Text.Wrap
+                                maximumLineCount: 2
+                                elide: Text.ElideRight
+                                font: Kirigami.Theme.smallFont
                                 color: Kirigami.Theme.neutralTextColor
                             }
                             Button {

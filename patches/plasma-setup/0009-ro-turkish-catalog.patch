@@ -113,8 +113,8 @@ diff -u a/po/tr/org.kde.plasmasetup.po b/po/tr/org.kde.plasmasetup.po
 +msgctxt "@info"
 +msgid "Keep this scale? Reverting in %1 second."
 +msgid_plural "Keep this scale? Reverting in %1 seconds."
-+msgstr[0] "Bu ölçek kalsın mı? %1 saniye içinde geri alınacak."
-+msgstr[1] "Bu ölçek kalsın mı? %1 saniye içinde geri alınacak."
++msgstr[0] "Kalsın mı? %1 sn sonra geri alınır."
++msgstr[1] "Kalsın mı? %1 sn sonra geri alınır."
 +
 +#: modules/prepare/contents/ui/main.qml
 +msgctxt "@action:button"

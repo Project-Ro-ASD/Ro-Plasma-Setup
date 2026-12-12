@@ -41,7 +41,7 @@ Item {
         hoverEnabled: true
         text: i18nc("@action:button", "Accessibility")
         Accessible.name: text
-        ToolTip.visible: hovered
+        ToolTip.visible: hovered && !menu.opened
         ToolTip.delay: Kirigami.Units.toolTipDelay
         ToolTip.text: text
 
@@ -81,8 +81,8 @@ Item {
         parent: button
         x: Math.round((button.width - width) / 2)
         y: -height - Kirigami.Units.smallSpacing
-        width: Kirigami.Units.gridUnit * 14
-        padding: Kirigami.Units.smallSpacing
+        width: Kirigami.Units.gridUnit * 16
+        padding: Kirigami.Units.largeSpacing
         modal: false
         focus: true
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
@@ -93,7 +93,7 @@ Item {
         onOpened: reducedMotionSwitch.forceActiveFocus(Qt.TabFocusReason)
 
         background: Rectangle {
-            radius: Kirigami.Units.smallSpacing
+            radius: Kirigami.Units.cornerRadius * 2
             color: Kirigami.Theme.backgroundColor
             border.width: 1
             border.color: Kirigami.Theme.disabledTextColor
