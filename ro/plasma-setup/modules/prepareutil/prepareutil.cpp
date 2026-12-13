@@ -9,6 +9,10 @@
 #include <KScreen/Output>
 #include <KScreen/SetConfigOperation>
 
+#include <KConfigGroup>
+#include <KSharedConfig>
+
+#include <QColor>
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusPendingCallWatcher>
@@ -150,8 +154,16 @@ void PrepareUtil::setAccentColor(const QString &color)
         // plasma-apply-colorscheme kdeglobals'ı yazar ve açık uygulamalara bildirir. Ama --accent-color yolunda bildirimi
         // dosyayı diske yazmadan önce gönderiyor (6.8.4); uygulamalar bir önceki vurguyu okuyor. Araç bitince (dosya
         // yazılmış olur) PaletteChanged bildirimi yeniden gönderilir.
+        // Araç [General] AccentColor'ı da yazmıyor: vurgu kalıcı olmaz (şema yeniden uygulanınca, ör. açık/koyu
+        // değişince, kaybolur) ve GTK renkleri (kde-gtk-config yalnız AccentColor değişince yeniler) eski kalır.
+        // Araç bitince ikisi de burada yapılır.
         auto *process = new QProcess(this);
-        connect(process, &QProcess::finished, this, [process]() {
+        connect(process, &QProcess::finished, this, [process, color]() {
+            const KSharedConfigPtr globals = KSharedConfig::openConfig(u"kdeglobals"_s);
+            globals->reparseConfiguration(); // araç dosyayı yeni yazdı
+            KConfigGroup general(globals, u"General"_s);
+            general.writeEntry("AccentColor", QColor(color), KConfig::Notify);
+            general.sync();
             auto message = QDBusMessage::createSignal(u"/KGlobalSettings"_s, u"org.kde.KGlobalSettings"_s, u"notifyChange"_s);
             message << 0 << 0; // KGlobalSettings::PaletteChanged
             QDBusConnection::sessionBus().send(message);
