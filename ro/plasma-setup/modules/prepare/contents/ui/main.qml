@@ -111,21 +111,58 @@ PlasmaSetupComponents.SetupModule {
 
                         RowLayout {
                             Layout.alignment: Qt.AlignHCenter
-                            spacing: Kirigami.Units.largeSpacing
+                            spacing: Kirigami.Units.smallSpacing
 
                             Repeater {
-                                // Veri: ilk öğe şemanın kendi vurgusu (AccentColor silinir), diğerleri sabit renkler
-                                model: [
-                                    { color: "", name: i18nc("@option:radio accent color", "Default") },
-                                    { color: "#3daee9", name: i18nc("@option:radio accent color", "Blue") },
-                                    { color: "#1abc9c", name: i18nc("@option:radio accent color", "Green") },
-                                    { color: "#f67400", name: i18nc("@option:radio accent color", "Orange") },
-                                    { color: "#da4453", name: i18nc("@option:radio accent color", "Red") },
-                                    { color: "#9b59b6", name: i18nc("@option:radio accent color", "Purple") }
-                                ]
+                                // Veri: ilk öğe şemanın kendi vurgusu (Ro mavisi; AccentColor silinir), diğerleri KDE'nin
+                                // Renkler sayfasındaki vurgu renkleri (plasma-workspace kcms/colors/ui/AccentColorUI.qml)
+                                model: root.accentChoices
                                 delegate: AccentButton {
                                     required property var modelData
                                     accent: modelData.color
+                                    Accessible.name: modelData.name
+                                    ToolTip.text: modelData.name
+                                    ToolTip.visible: hovered
+                                    ToolTip.delay: Kirigami.Units.toolTipDelay
+                                }
+                            }
+                        }
+
+                        Label {
+                            Layout.fillWidth: true
+                            text: i18nc("@label", "Secondary color:")
+                            wrapMode: Text.Wrap
+                        }
+
+                        RowLayout {
+                            Layout.alignment: Qt.AlignHCenter
+                            spacing: Kirigami.Units.smallSpacing
+
+                            // Ara renk (kdeglobals [Ro] SecondaryColor): vurguya uyar, kapalı, ya da vurgu renklerinin
+                            // biriyle sabit; daireler o rengin gri yüzeyle uyumlu (sönük) hâlini gösterir
+                            SecondaryButton {
+                                value: "accent"
+                                swatch: root.harmonious(Kirigami.Theme.highlightColor)
+                                Accessible.name: i18nc("@option:radio secondary color", "Follow the accent color")
+                                ToolTip.text: Accessible.name
+                                ToolTip.visible: hovered
+                                ToolTip.delay: Kirigami.Units.toolTipDelay
+                            }
+                            SecondaryButton {
+                                value: "off"
+                                swatch: root.neutralSwatch
+                                Accessible.name: i18nc("@option:radio secondary color", "Off")
+                                ToolTip.text: Accessible.name
+                                ToolTip.visible: hovered
+                                ToolTip.delay: Kirigami.Units.toolTipDelay
+                            }
+                            Repeater {
+                                model: root.accentChoices.filter(choice => choice.color !== "#686b6f")
+                                delegate: SecondaryButton {
+                                    required property var modelData
+                                    readonly property color target: modelData.color === "" ? root.roBlue : modelData.color
+                                    value: Math.round(target.r * 255) + "," + Math.round(target.g * 255) + "," + Math.round(target.b * 255)
+                                    swatch: root.harmonious(target)
                                     Accessible.name: modelData.name
                                     ToolTip.text: modelData.name
                                     ToolTip.visible: hovered
@@ -282,7 +319,7 @@ PlasmaSetupComponents.SetupModule {
                 Kirigami.Icon {
                     implicitWidth: Kirigami.Units.iconSizes.small
                     implicitHeight: Kirigami.Units.iconSizes.small
-                    source: "checkmark"
+                    source: "checkmark-symbolic"
                     color: Kirigami.Theme.highlightColor
                     // Yer her zaman ayrılır; seçim değişince yazı kaymaz
                     opacity: themeCard.selected ? 1 : 0
@@ -295,26 +332,92 @@ PlasmaSetupComponents.SetupModule {
     }
 
     // Ro: vurgu rengi dairesi; boş renk şemanın kendi vurgusu demek
+    // Ro: vurgu seçenekleri; "" = şemanın kendi vurgusu (Ro mavisi)
+    readonly property var accentChoices: [
+        { color: "", name: i18nc("@option:radio accent color", "Default") },
+        { color: "#e93a9a", name: i18nc("@option:radio accent color", "Pink") },
+        { color: "#e93d58", name: i18nc("@option:radio accent color", "Red") },
+        { color: "#e9643a", name: i18nc("@option:radio accent color", "Orange") },
+        { color: "#e8cb2d", name: i18nc("@option:radio accent color", "Yellow") },
+        { color: "#3dd425", name: i18nc("@option:radio accent color", "Green") },
+        { color: "#00d3b8", name: i18nc("@option:radio accent color", "Teal") },
+        { color: "#3daee9", name: i18nc("@option:radio accent color", "Blue") },
+        { color: "#b875dc", name: i18nc("@option:radio accent color", "Lilac") },
+        { color: "#926ee4", name: i18nc("@option:radio accent color", "Purple") },
+        { color: "#686b6f", name: i18nc("@option:radio accent color", "Gray") }
+    ]
+    // Renk daireleri: en uzun satır (ara renk, 13 daire) kartın içine sığsın; iki satır aynı boyda
+    readonly property real colorCircleSize: Math.min(Kirigami.Units.iconSizes.medium,
+        Math.floor((root.cardWidth - 2 * Kirigami.Units.largeSpacing - 12 * Kirigami.Units.smallSpacing) / 13))
+    // Ro renk şemalarının kendi vurgusu (RoDark / RoLight Colors:Selection)
+    readonly property color roBlue: Prepare.PrepareUtil.usingDarkTheme ? "#7da2e8" : "#3059a6"
+    readonly property color neutralSwatch: Prepare.PrepareUtil.usingDarkTheme ? "#4a4d52" : "#c6c8cc"
+    // Ara renk dairesi: nötr griyle rengin karışımı, kartlarda görünecek tonun daha belirgin hâli
+    function harmonious(color) {
+        const c = Qt.lighter(color, 1.0)
+        const n = root.neutralSwatch
+        return Qt.rgba(n.r + (c.r - n.r) * 0.45, n.g + (c.g - n.g) * 0.45, n.b + (c.b - n.b) * 0.45, 1)
+    }
+
+    component SecondaryButton: AbstractButton {
+        id: secondaryButton
+        required property string value
+        required property color swatch
+        readonly property bool selected: Prepare.PrepareUtil.secondaryColor === value
+
+        implicitWidth: root.colorCircleSize
+        implicitHeight: root.colorCircleSize
+        Accessible.role: Accessible.RadioButton
+        Accessible.checked: selected
+        onClicked: Prepare.PrepareUtil.setSecondaryColor(value)
+
+        background: Rectangle {
+            radius: width / 2
+            color: secondaryButton.swatch
+            border.width: secondaryButton.selected || secondaryButton.visualFocus ? 2 : 0
+            border.color: Kirigami.Theme.textColor
+
+            // "Kapalı": çapraz çizgi
+            Rectangle {
+                visible: secondaryButton.value === "off"
+                anchors.centerIn: parent
+                width: parent.width * 0.7
+                height: 2
+                rotation: -45
+                color: Kirigami.Theme.textColor
+                opacity: 0.6
+            }
+        }
+        contentItem: Kirigami.Icon {
+            // "Vurguya uyar": bağlantı simgesi; seçiliyse onay işareti
+            source: secondaryButton.selected ? "checkmark-symbolic" : "link"
+            color: "white"
+            visible: secondaryButton.selected || secondaryButton.value === "accent"
+            implicitWidth: Kirigami.Units.iconSizes.small
+            implicitHeight: Kirigami.Units.iconSizes.small
+        }
+    }
+
     component AccentButton: AbstractButton {
         id: accentButton
         required property string accent
         readonly property bool selected: Prepare.PrepareUtil.accentColor === accent
 
-        implicitWidth: Kirigami.Units.iconSizes.medium
-        implicitHeight: Kirigami.Units.iconSizes.medium
+        implicitWidth: root.colorCircleSize
+        implicitHeight: root.colorCircleSize
         Accessible.role: Accessible.RadioButton
         Accessible.checked: selected
         onClicked: Prepare.PrepareUtil.setAccentColor(accent)
 
         background: Rectangle {
             radius: width / 2
-            // Varsayılan daire temanın o anki vurgu rengini gösterir
-            color: accentButton.accent === "" ? Kirigami.Theme.highlightColor : accentButton.accent
+            // Varsayılan daire şemanın kendi vurgusunu (Ro mavisi) gösterir; o anki vurgu başka olabilir
+            color: accentButton.accent === "" ? root.roBlue : accentButton.accent
             border.width: accentButton.selected || accentButton.visualFocus ? 2 : 0
             border.color: Kirigami.Theme.textColor
         }
         contentItem: Kirigami.Icon {
-            source: "checkmark"
+            source: "checkmark-symbolic"
             color: "white"
             visible: accentButton.selected
             implicitWidth: Kirigami.Units.iconSizes.small

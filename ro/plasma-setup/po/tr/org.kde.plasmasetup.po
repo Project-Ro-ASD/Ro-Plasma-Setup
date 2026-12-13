@@ -641,3 +641,43 @@ msgstr "Geri al"
 #, kde-format
 msgid "Display Scaling"
 msgstr "Görüntü Ölçeklendirme"
+
+#: modules/prepare/contents/ui/main.qml
+msgctxt "@option:radio accent color"
+msgid "Pink"
+msgstr "Pembe"
+
+#: modules/prepare/contents/ui/main.qml
+msgctxt "@option:radio accent color"
+msgid "Yellow"
+msgstr "Sarı"
+
+#: modules/prepare/contents/ui/main.qml
+msgctxt "@option:radio accent color"
+msgid "Teal"
+msgstr "Turkuaz"
+
+#: modules/prepare/contents/ui/main.qml
+msgctxt "@option:radio accent color"
+msgid "Lilac"
+msgstr "Leylak"
+
+#: modules/prepare/contents/ui/main.qml
+msgctxt "@option:radio accent color"
+msgid "Gray"
+msgstr "Gri"
+
+#: modules/prepare/contents/ui/main.qml
+msgctxt "@label"
+msgid "Secondary color:"
+msgstr "Ara renk:"
+
+#: modules/prepare/contents/ui/main.qml
+msgctxt "@option:radio secondary color"
+msgid "Follow the accent color"
+msgstr "Vurgu rengine uy"
+
+#: modules/prepare/contents/ui/main.qml
+msgctxt "@option:radio secondary color"
+msgid "Off"
+msgstr "Kapalı"

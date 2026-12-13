@@ -8,7 +8,7 @@ diff -u a/modules/prepare/contents/ui/main.qml b/modules/prepare/contents/ui/mai
  //
  // SPDX-License-Identifier: GPL-2.0-or-later
  
-@@ -65,23 +66,259 @@
+@@ -65,23 +66,362 @@
              // }
              // }
  
@@ -58,21 +58,22 @@ diff -u a/modules/prepare/contents/ui/main.qml b/modules/prepare/contents/ui/mai
 +                            text: i18nc("@label", "Accent color:")
 +                            wrapMode: Text.Wrap
 +                        }
-+
+ 
+-                    FormCard.FormSwitchDelegate {
+-                        id: darkThemeSwitch
+-                        text: i18n("Dark Theme")
+-                        checked: Prepare.PrepareUtil.usingDarkTheme
+-                        onCheckedChanged: {
+-                            if (checked !== Prepare.PrepareUtil.usingDarkTheme) {
+-                                Prepare.PrepareUtil.usingDarkTheme = checked;
 +                        RowLayout {
 +                            Layout.alignment: Qt.AlignHCenter
-+                            spacing: Kirigami.Units.largeSpacing
++                            spacing: Kirigami.Units.smallSpacing
 +
 +                            Repeater {
-+                                // Veri: ilk öğe şemanın kendi vurgusu (AccentColor silinir), diğerleri sabit renkler
-+                                model: [
-+                                    { color: "", name: i18nc("@option:radio accent color", "Default") },
-+                                    { color: "#3daee9", name: i18nc("@option:radio accent color", "Blue") },
-+                                    { color: "#1abc9c", name: i18nc("@option:radio accent color", "Green") },
-+                                    { color: "#f67400", name: i18nc("@option:radio accent color", "Orange") },
-+                                    { color: "#da4453", name: i18nc("@option:radio accent color", "Red") },
-+                                    { color: "#9b59b6", name: i18nc("@option:radio accent color", "Purple") }
-+                                ]
++                                // Veri: ilk öğe şemanın kendi vurgusu (Ro mavisi; AccentColor silinir), diğerleri KDE'nin
++                                // Renkler sayfasındaki vurgu renkleri (plasma-workspace kcms/colors/ui/AccentColorUI.qml)
++                                model: root.accentChoices
 +                                delegate: AccentButton {
 +                                    required property var modelData
 +                                    accent: modelData.color
@@ -83,14 +84,50 @@ diff -u a/modules/prepare/contents/ui/main.qml b/modules/prepare/contents/ui/mai
 +                                }
 +                            }
 +                        }
- 
--                    FormCard.FormSwitchDelegate {
--                        id: darkThemeSwitch
--                        text: i18n("Dark Theme")
--                        checked: Prepare.PrepareUtil.usingDarkTheme
--                        onCheckedChanged: {
--                            if (checked !== Prepare.PrepareUtil.usingDarkTheme) {
--                                Prepare.PrepareUtil.usingDarkTheme = checked;
++
++                        Label {
++                            Layout.fillWidth: true
++                            text: i18nc("@label", "Secondary color:")
++                            wrapMode: Text.Wrap
++                        }
++
++                        RowLayout {
++                            Layout.alignment: Qt.AlignHCenter
++                            spacing: Kirigami.Units.smallSpacing
++
++                            // Ara renk (kdeglobals [Ro] SecondaryColor): vurguya uyar, kapalı, ya da vurgu renklerinin
++                            // biriyle sabit; daireler o rengin gri yüzeyle uyumlu (sönük) hâlini gösterir
++                            SecondaryButton {
++                                value: "accent"
++                                swatch: root.harmonious(Kirigami.Theme.highlightColor)
++                                Accessible.name: i18nc("@option:radio secondary color", "Follow the accent color")
++                                ToolTip.text: Accessible.name
++                                ToolTip.visible: hovered
++                                ToolTip.delay: Kirigami.Units.toolTipDelay
++                            }
++                            SecondaryButton {
++                                value: "off"
++                                swatch: root.neutralSwatch
++                                Accessible.name: i18nc("@option:radio secondary color", "Off")
++                                ToolTip.text: Accessible.name
++                                ToolTip.visible: hovered
++                                ToolTip.delay: Kirigami.Units.toolTipDelay
++                            }
++                            Repeater {
++                                model: root.accentChoices.filter(choice => choice.color !== "#686b6f")
++                                delegate: SecondaryButton {
++                                    required property var modelData
++                                    readonly property color target: modelData.color === "" ? root.roBlue : modelData.color
++                                    value: Math.round(target.r * 255) + "," + Math.round(target.g * 255) + "," + Math.round(target.b * 255)
++                                    swatch: root.harmonious(target)
++                                    Accessible.name: modelData.name
++                                    ToolTip.text: modelData.name
++                                    ToolTip.visible: hovered
++                                    ToolTip.delay: Kirigami.Units.toolTipDelay
++                                }
++                            }
++                        }
++
 +                        Kirigami.Separator {
 +                            Layout.fillWidth: true
 +                        }
@@ -239,7 +276,7 @@ diff -u a/modules/prepare/contents/ui/main.qml b/modules/prepare/contents/ui/mai
 +                Kirigami.Icon {
 +                    implicitWidth: Kirigami.Units.iconSizes.small
 +                    implicitHeight: Kirigami.Units.iconSizes.small
-+                    source: "checkmark"
++                    source: "checkmark-symbolic"
 +                    color: Kirigami.Theme.highlightColor
 +                    // Yer her zaman ayrılır; seçim değişince yazı kaymaz
 +                    opacity: themeCard.selected ? 1 : 0
@@ -252,26 +289,92 @@ diff -u a/modules/prepare/contents/ui/main.qml b/modules/prepare/contents/ui/mai
 +    }
 +
 +    // Ro: vurgu rengi dairesi; boş renk şemanın kendi vurgusu demek
++    // Ro: vurgu seçenekleri; "" = şemanın kendi vurgusu (Ro mavisi)
++    readonly property var accentChoices: [
++        { color: "", name: i18nc("@option:radio accent color", "Default") },
++        { color: "#e93a9a", name: i18nc("@option:radio accent color", "Pink") },
++        { color: "#e93d58", name: i18nc("@option:radio accent color", "Red") },
++        { color: "#e9643a", name: i18nc("@option:radio accent color", "Orange") },
++        { color: "#e8cb2d", name: i18nc("@option:radio accent color", "Yellow") },
++        { color: "#3dd425", name: i18nc("@option:radio accent color", "Green") },
++        { color: "#00d3b8", name: i18nc("@option:radio accent color", "Teal") },
++        { color: "#3daee9", name: i18nc("@option:radio accent color", "Blue") },
++        { color: "#b875dc", name: i18nc("@option:radio accent color", "Lilac") },
++        { color: "#926ee4", name: i18nc("@option:radio accent color", "Purple") },
++        { color: "#686b6f", name: i18nc("@option:radio accent color", "Gray") }
++    ]
++    // Renk daireleri: en uzun satır (ara renk, 13 daire) kartın içine sığsın; iki satır aynı boyda
++    readonly property real colorCircleSize: Math.min(Kirigami.Units.iconSizes.medium,
++        Math.floor((root.cardWidth - 2 * Kirigami.Units.largeSpacing - 12 * Kirigami.Units.smallSpacing) / 13))
++    // Ro renk şemalarının kendi vurgusu (RoDark / RoLight Colors:Selection)
++    readonly property color roBlue: Prepare.PrepareUtil.usingDarkTheme ? "#7da2e8" : "#3059a6"
++    readonly property color neutralSwatch: Prepare.PrepareUtil.usingDarkTheme ? "#4a4d52" : "#c6c8cc"
++    // Ara renk dairesi: nötr griyle rengin karışımı, kartlarda görünecek tonun daha belirgin hâli
++    function harmonious(color) {
++        const c = Qt.lighter(color, 1.0)
++        const n = root.neutralSwatch
++        return Qt.rgba(n.r + (c.r - n.r) * 0.45, n.g + (c.g - n.g) * 0.45, n.b + (c.b - n.b) * 0.45, 1)
++    }
++
++    component SecondaryButton: AbstractButton {
++        id: secondaryButton
++        required property string value
++        required property color swatch
++        readonly property bool selected: Prepare.PrepareUtil.secondaryColor === value
++
++        implicitWidth: root.colorCircleSize
++        implicitHeight: root.colorCircleSize
++        Accessible.role: Accessible.RadioButton
++        Accessible.checked: selected
++        onClicked: Prepare.PrepareUtil.setSecondaryColor(value)
++
++        background: Rectangle {
++            radius: width / 2
++            color: secondaryButton.swatch
++            border.width: secondaryButton.selected || secondaryButton.visualFocus ? 2 : 0
++            border.color: Kirigami.Theme.textColor
++
++            // "Kapalı": çapraz çizgi
++            Rectangle {
++                visible: secondaryButton.value === "off"
++                anchors.centerIn: parent
++                width: parent.width * 0.7
++                height: 2
++                rotation: -45
++                color: Kirigami.Theme.textColor
++                opacity: 0.6
++            }
++        }
++        contentItem: Kirigami.Icon {
++            // "Vurguya uyar": bağlantı simgesi; seçiliyse onay işareti
++            source: secondaryButton.selected ? "checkmark-symbolic" : "link"
++            color: "white"
++            visible: secondaryButton.selected || secondaryButton.value === "accent"
++            implicitWidth: Kirigami.Units.iconSizes.small
++            implicitHeight: Kirigami.Units.iconSizes.small
++        }
++    }
++
 +    component AccentButton: AbstractButton {
 +        id: accentButton
 +        required property string accent
 +        readonly property bool selected: Prepare.PrepareUtil.accentColor === accent
 +
-+        implicitWidth: Kirigami.Units.iconSizes.medium
-+        implicitHeight: Kirigami.Units.iconSizes.medium
++        implicitWidth: root.colorCircleSize
++        implicitHeight: root.colorCircleSize
 +        Accessible.role: Accessible.RadioButton
 +        Accessible.checked: selected
 +        onClicked: Prepare.PrepareUtil.setAccentColor(accent)
 +
 +        background: Rectangle {
 +            radius: width / 2
-+            // Varsayılan daire temanın o anki vurgu rengini gösterir
-+            color: accentButton.accent === "" ? Kirigami.Theme.highlightColor : accentButton.accent
++            // Varsayılan daire şemanın kendi vurgusunu (Ro mavisi) gösterir; o anki vurgu başka olabilir
++            color: accentButton.accent === "" ? root.roBlue : accentButton.accent
 +            border.width: accentButton.selected || accentButton.visualFocus ? 2 : 0
 +            border.color: Kirigami.Theme.textColor
 +        }
 +        contentItem: Kirigami.Icon {
-+            source: "checkmark"
++            source: "checkmark-symbolic"
 +            color: "white"
 +            visible: accentButton.selected
 +            implicitWidth: Kirigami.Units.iconSizes.small
@@ -288,7 +391,16 @@ diff -u a/modules/prepareutil/prepareutil.cpp b/modules/prepareutil/prepareutil.
  // SPDX-License-Identifier: GPL-2.0-or-later
  
  #include "prepareutil.h"
-@@ -11,13 +12,31 @@
+@@ -8,16 +9,41 @@
+ #include <KScreen/Output>
+ #include <KScreen/SetConfigOperation>
+ 
++#include <KConfigGroup>
++#include <KSharedConfig>
++
++#include <QColor>
++#include <QDBusConnection>
++#include <QDBusMessage>
  #include <QDBusPendingCallWatcher>
  #include <QDBusPendingReply>
  #include <QProcess>
@@ -316,11 +428,12 @@ diff -u a/modules/prepareutil/prepareutil.cpp b/modules/prepareutil/prepareutil.
 +    // Ro: ColorsSettings varsayılanı saydam, yani şemanın kendi vurgu rengi
 +    const QColor accent = m_colorsSettings->accentColor();
 +    m_accentColor = accent.alpha() == 0 ? QString() : accent.name();
++    m_secondaryColor = KConfigGroup(KSharedConfig::openConfig(u"kdeglobals"_s), u"Ro"_s).readEntry("SecondaryColor", u"accent"_s);
 +
      connect(new KScreen::GetConfigOperation(), &KScreen::GetConfigOperation::finished, this, [this](auto *op) {
          m_config = qobject_cast<KScreen::GetConfigOperation *>(op)->config();
  
-@@ -36,7 +55,8 @@
+@@ -36,7 +62,8 @@
      });
  
      // set property initially
@@ -330,7 +443,7 @@ diff -u a/modules/prepareutil/prepareutil.cpp b/modules/prepareutil/prepareutil.
  }
  
  int PrepareUtil::scaling() const
-@@ -50,21 +70,34 @@
+@@ -50,21 +77,34 @@
          return;
      }
  
@@ -372,7 +485,7 @@ diff -u a/modules/prepareutil/prepareutil.cpp b/modules/prepareutil/prepareutil.
  }
  
  QStringList PrepareUtil::scalingOptions()
-@@ -92,14 +125,31 @@
+@@ -92,14 +132,75 @@
  void PrepareUtil::setUsingDarkTheme(bool usingDarkTheme)
  {
      // use plasma-apply-lookandfeel since it has logic for notifying the shell of changes
@@ -401,11 +514,55 @@ diff -u a/modules/prepareutil/prepareutil.cpp b/modules/prepareutil/prepareutil.
 +        m_colorsSettings->save();
 +        QProcess::startDetached(u"plasma-apply-lookandfeel"_s, {u"--apply"_s, lookAndFeel(m_usingDarkTheme)});
 +    } else {
-+        // plasma-apply-colorscheme kdeglobals'ı yazar ve açık uygulamalara bildirir
-+        QProcess::startDetached(u"plasma-apply-colorscheme"_s, {u"--accent-color"_s, color});
++        // plasma-apply-colorscheme kdeglobals'ı yazar ve açık uygulamalara bildirir. Ama --accent-color yolunda bildirimi
++        // dosyayı diske yazmadan önce gönderiyor (6.8.4); uygulamalar bir önceki vurguyu okuyor. Araç bitince (dosya
++        // yazılmış olur) PaletteChanged bildirimi yeniden gönderilir.
++        // Araç [General] AccentColor'ı da yazmıyor: vurgu kalıcı olmaz (şema yeniden uygulanınca, ör. açık/koyu
++        // değişince, kaybolur) ve GTK renkleri (kde-gtk-config yalnız AccentColor değişince yeniler) eski kalır.
++        // Araç bitince ikisi de burada yapılır.
++        auto *process = new QProcess(this);
++        connect(process, &QProcess::finished, this, [process, color]() {
++            const KSharedConfigPtr globals = KSharedConfig::openConfig(u"kdeglobals"_s);
++            globals->reparseConfiguration(); // araç dosyayı yeni yazdı
++            KConfigGroup general(globals, u"General"_s);
++            general.writeEntry("AccentColor", QColor(color), KConfig::Notify);
++            general.sync();
++            auto message = QDBusMessage::createSignal(u"/KGlobalSettings"_s, u"org.kde.KGlobalSettings"_s, u"notifyChange"_s);
++            message << 0 << 0; // KGlobalSettings::PaletteChanged
++            QDBusConnection::sessionBus().send(message);
++            process->deleteLater();
++        });
++        process->start(u"plasma-apply-colorscheme"_s, {u"--accent-color"_s, color});
 +    }
 +    m_accentColor = color;
 +    Q_EMIT accentColorChanged();
++}
++
++QString PrepareUtil::secondaryColor() const
++{
++    return m_secondaryColor;
++}
++
++void PrepareUtil::setSecondaryColor(const QString &value)
++{
++    // Ro-Theme (widget'lar), Ro-Style (düğmeler) ve Ro tepsisi bu anahtarı okur
++    const KSharedConfigPtr globals = KSharedConfig::openConfig(u"kdeglobals"_s);
++    globals->reparseConfiguration();
++    KConfigGroup ro(globals, u"Ro"_s);
++    if (value == u"accent"_s) {
++        ro.deleteEntry("SecondaryColor", KConfig::Notify); // varsayılan
++    } else {
++        ro.writeEntry("SecondaryColor", value, KConfig::Notify);
++    }
++    globals->sync();
++
++    // Ro-Style yeniden okuyup açık pencereleri yeniden çizer; widget'lar dosyayı kendileri izler
++    auto message = QDBusMessage::createSignal(u"/KGlobalSettings"_s, u"org.kde.KGlobalSettings"_s, u"notifyChange"_s);
++    message << 0 << 0; // KGlobalSettings::PaletteChanged
++    QDBusConnection::sessionBus().send(message);
++
++    m_secondaryColor = value;
++    Q_EMIT secondaryColorChanged();
 +}
 +
  #include "moc_prepareutil.cpp"
@@ -418,32 +575,39 @@ diff -u a/modules/prepareutil/prepareutil.h b/modules/prepareutil/prepareutil.h
  // SPDX-License-Identifier: GPL-2.0-or-later
  
  #pragma once
-@@ -20,6 +21,8 @@
+@@ -20,6 +21,10 @@
      Q_PROPERTY(int scaling READ scaling WRITE setScaling NOTIFY scalingChanged)
      Q_PROPERTY(QStringList scalingOptions READ scalingOptions CONSTANT)
      Q_PROPERTY(bool usingDarkTheme READ usingDarkTheme WRITE setUsingDarkTheme NOTIFY usingDarkThemeChanged)
 +    // Ro: accent colour as "#rrggbb", empty when the colour scheme's own accent is used
 +    Q_PROPERTY(QString accentColor READ accentColor NOTIFY accentColorChanged)
++    // Ro: second colour, kdeglobals [Ro] SecondaryColor: "accent" (default), "off" or "r,g,b"
++    Q_PROPERTY(QString secondaryColor READ secondaryColor NOTIFY secondaryColorChanged)
  
  public:
      explicit PrepareUtil(QObject *parent = nullptr);
-@@ -32,14 +35,20 @@
+@@ -32,14 +37,25 @@
      bool usingDarkTheme() const;
      void setUsingDarkTheme(bool usingDarkTheme);
  
 +    QString accentColor() const;
 +    Q_INVOKABLE void setAccentColor(const QString &color);
 +
++    QString secondaryColor() const;
++    Q_INVOKABLE void setSecondaryColor(const QString &value);
++
  Q_SIGNALS:
      void scalingChanged();
      void usingDarkThemeChanged();
 +    void accentColorChanged();
++    void secondaryColorChanged();
  
  private:
      int m_scaling;
      bool m_usingDarkTheme;
  
 +    QString m_accentColor; // Ro
++    QString m_secondaryColor; // Ro
 +
      ColorsSettings *m_colorsSettings;
      KScreen::ConfigPtr m_config;

@@ -22,7 +22,7 @@ diff -u a/po/tr/org.kde.plasmasetup.po b/po/tr/org.kde.plasmasetup.po
  
  #~ msgid "Upload new avatar"
  #~ msgstr "Yeni avatar yükle"
-@@ -534,3 +537,107 @@
+@@ -534,3 +537,147 @@
  
  #~ msgid "Let's set up your user account"
  #~ msgstr "Kullanıcı hesabınızı ayarlayalım"
@@ -130,6 +130,46 @@ diff -u a/po/tr/org.kde.plasmasetup.po b/po/tr/org.kde.plasmasetup.po
 +#, kde-format
 +msgid "Display Scaling"
 +msgstr "Görüntü Ölçeklendirme"
++
++#: modules/prepare/contents/ui/main.qml
++msgctxt "@option:radio accent color"
++msgid "Pink"
++msgstr "Pembe"
++
++#: modules/prepare/contents/ui/main.qml
++msgctxt "@option:radio accent color"
++msgid "Yellow"
++msgstr "Sarı"
++
++#: modules/prepare/contents/ui/main.qml
++msgctxt "@option:radio accent color"
++msgid "Teal"
++msgstr "Turkuaz"
++
++#: modules/prepare/contents/ui/main.qml
++msgctxt "@option:radio accent color"
++msgid "Lilac"
++msgstr "Leylak"
++
++#: modules/prepare/contents/ui/main.qml
++msgctxt "@option:radio accent color"
++msgid "Gray"
++msgstr "Gri"
++
++#: modules/prepare/contents/ui/main.qml
++msgctxt "@label"
++msgid "Secondary color:"
++msgstr "Ara renk:"
++
++#: modules/prepare/contents/ui/main.qml
++msgctxt "@option:radio secondary color"
++msgid "Follow the accent color"
++msgstr "Vurgu rengine uy"
++
++#: modules/prepare/contents/ui/main.qml
++msgctxt "@option:radio secondary color"
++msgid "Off"
++msgstr "Kapalı"
 diff -u a/po/tr/plasma-setup-time.po b/po/tr/plasma-setup-time.po
 --- /dev/null
 +++ b/po/tr/plasma-setup-time.po
