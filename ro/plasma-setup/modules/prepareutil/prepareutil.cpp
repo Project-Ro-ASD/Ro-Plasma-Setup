@@ -9,6 +9,12 @@
 #include <KScreen/Output>
 #include <KScreen/SetConfigOperation>
 
+#include <KConfigGroup>
+#include <KSharedConfig>
+
+#include <QColor>
+#include <QDBusConnection>
+#include <QDBusMessage>
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
 #include <QProcess>
@@ -145,8 +151,25 @@ void PrepareUtil::setAccentColor(const QString &color)
         m_colorsSettings->save();
         QProcess::startDetached(u"plasma-apply-lookandfeel"_s, {u"--apply"_s, lookAndFeel(m_usingDarkTheme)});
     } else {
-        // plasma-apply-colorscheme kdeglobals'ı yazar ve açık uygulamalara bildirir
-        QProcess::startDetached(u"plasma-apply-colorscheme"_s, {u"--accent-color"_s, color});
+        // plasma-apply-colorscheme kdeglobals'ı yazar ve açık uygulamalara bildirir. Ama --accent-color yolunda bildirimi
+        // dosyayı diske yazmadan önce gönderiyor (6.8.4); uygulamalar bir önceki vurguyu okuyor. Araç bitince (dosya
+        // yazılmış olur) PaletteChanged bildirimi yeniden gönderilir.
+        // Araç [General] AccentColor'ı da yazmıyor: vurgu kalıcı olmaz (şema yeniden uygulanınca, ör. açık/koyu
+        // değişince, kaybolur) ve GTK renkleri (kde-gtk-config yalnız AccentColor değişince yeniler) eski kalır.
+        // Araç bitince ikisi de burada yapılır.
+        auto *process = new QProcess(this);
+        connect(process, &QProcess::finished, this, [process, color]() {
+            const KSharedConfigPtr globals = KSharedConfig::openConfig(u"kdeglobals"_s);
+            globals->reparseConfiguration(); // araç dosyayı yeni yazdı
+            KConfigGroup general(globals, u"General"_s);
+            general.writeEntry("AccentColor", QColor(color), KConfig::Notify);
+            general.sync();
+            auto message = QDBusMessage::createSignal(u"/KGlobalSettings"_s, u"org.kde.KGlobalSettings"_s, u"notifyChange"_s);
+            message << 0 << 0; // KGlobalSettings::PaletteChanged
+            QDBusConnection::sessionBus().send(message);
+            process->deleteLater();
+        });
+        process->start(u"plasma-apply-colorscheme"_s, {u"--accent-color"_s, color});
     }
     m_accentColor = color;
     Q_EMIT accentColorChanged();
