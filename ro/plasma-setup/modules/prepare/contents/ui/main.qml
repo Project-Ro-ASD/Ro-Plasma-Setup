@@ -319,7 +319,7 @@ PlasmaSetupComponents.SetupModule {
                 Kirigami.Icon {
                     implicitWidth: Kirigami.Units.iconSizes.small
                     implicitHeight: Kirigami.Units.iconSizes.small
-                    source: "checkmark"
+                    source: "checkmark-symbolic"
                     color: Kirigami.Theme.highlightColor
                     // Yer her zaman ayrılır; seçim değişince yazı kaymaz
                     opacity: themeCard.selected ? 1 : 0
@@ -346,6 +346,9 @@ PlasmaSetupComponents.SetupModule {
         { color: "#926ee4", name: i18nc("@option:radio accent color", "Purple") },
         { color: "#686b6f", name: i18nc("@option:radio accent color", "Gray") }
     ]
+    // Renk daireleri: en uzun satır (ara renk, 13 daire) kartın içine sığsın; iki satır aynı boyda
+    readonly property real colorCircleSize: Math.min(Kirigami.Units.iconSizes.medium,
+        Math.floor((root.cardWidth - 2 * Kirigami.Units.largeSpacing - 12 * Kirigami.Units.smallSpacing) / 13))
     // Ro renk şemalarının kendi vurgusu (RoDark / RoLight Colors:Selection)
     readonly property color roBlue: Prepare.PrepareUtil.usingDarkTheme ? "#7da2e8" : "#3059a6"
     readonly property color neutralSwatch: Prepare.PrepareUtil.usingDarkTheme ? "#4a4d52" : "#c6c8cc"
@@ -362,8 +365,8 @@ PlasmaSetupComponents.SetupModule {
         required property color swatch
         readonly property bool selected: Prepare.PrepareUtil.secondaryColor === value
 
-        implicitWidth: Kirigami.Units.iconSizes.medium
-        implicitHeight: Kirigami.Units.iconSizes.medium
+        implicitWidth: root.colorCircleSize
+        implicitHeight: root.colorCircleSize
         Accessible.role: Accessible.RadioButton
         Accessible.checked: selected
         onClicked: Prepare.PrepareUtil.setSecondaryColor(value)
@@ -387,7 +390,7 @@ PlasmaSetupComponents.SetupModule {
         }
         contentItem: Kirigami.Icon {
             // "Vurguya uyar": bağlantı simgesi; seçiliyse onay işareti
-            source: secondaryButton.selected ? "checkmark" : "link"
+            source: secondaryButton.selected ? "checkmark-symbolic" : "link"
             color: "white"
             visible: secondaryButton.selected || secondaryButton.value === "accent"
             implicitWidth: Kirigami.Units.iconSizes.small
@@ -400,8 +403,8 @@ PlasmaSetupComponents.SetupModule {
         required property string accent
         readonly property bool selected: Prepare.PrepareUtil.accentColor === accent
 
-        implicitWidth: Kirigami.Units.iconSizes.medium
-        implicitHeight: Kirigami.Units.iconSizes.medium
+        implicitWidth: root.colorCircleSize
+        implicitHeight: root.colorCircleSize
         Accessible.role: Accessible.RadioButton
         Accessible.checked: selected
         onClicked: Prepare.PrepareUtil.setAccentColor(accent)
@@ -414,7 +417,7 @@ PlasmaSetupComponents.SetupModule {
             border.color: Kirigami.Theme.textColor
         }
         contentItem: Kirigami.Icon {
-            source: "checkmark"
+            source: "checkmark-symbolic"
             color: "white"
             visible: accentButton.selected
             implicitWidth: Kirigami.Units.iconSizes.small
