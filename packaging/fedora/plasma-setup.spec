@@ -8,7 +8,7 @@
 
 Name:           plasma-setup
 Version:        6.8.4
-Release:        1.ro4%{?dist}
+Release:        1.ro5%{?dist}
 Summary:        Initial setup for systems using KDE Plasma
 License:        (GPL-2.0-or-later or GPL-3.0-or-later) and GPL-2.0-or-later and GPL-3.0-or-later and (LGPL-2.0-or-later or LGPL-3.0-or-later) and (LGPL-2.1-or-later or LGPL-3.0-or-later) and LGPL-2.1-or-later and BSD-2-Clause and CC0-1.0
 URL:            https://invent.kde.org/plasma/%{name}
@@ -200,6 +200,11 @@ exit 0
 
 
 %changelog
+* Sun Dec 13 2026 Project Ro-ASD - 6.8.4-1.ro5
+- Appearance page: the chosen accent shows at once and is kept; it is saved
+  to [General] AccentColor and the palette change is announced again after
+  plasma-apply-colorscheme has written kdeglobals, so GTK colours follow too
+
 * Sat Dec 12 2026 Project Ro-ASD - 6.8.4-1.ro4
 - Account page: password strength bar and a "Caps Lock is on" warning in a
   reserved row, so the page does not move
