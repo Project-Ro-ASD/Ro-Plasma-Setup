@@ -42,6 +42,7 @@ PrepareUtil::PrepareUtil(QObject *parent)
     // Ro: ColorsSettings varsayılanı saydam, yani şemanın kendi vurgu rengi
     const QColor accent = m_colorsSettings->accentColor();
     m_accentColor = accent.alpha() == 0 ? QString() : accent.name();
+    m_secondaryColor = KConfigGroup(KSharedConfig::openConfig(u"kdeglobals"_s), u"Ro"_s).readEntry("SecondaryColor", u"accent"_s);
 
     connect(new KScreen::GetConfigOperation(), &KScreen::GetConfigOperation::finished, this, [this](auto *op) {
         m_config = qobject_cast<KScreen::GetConfigOperation *>(op)->config();
@@ -173,6 +174,33 @@ void PrepareUtil::setAccentColor(const QString &color)
     }
     m_accentColor = color;
     Q_EMIT accentColorChanged();
+}
+
+QString PrepareUtil::secondaryColor() const
+{
+    return m_secondaryColor;
+}
+
+void PrepareUtil::setSecondaryColor(const QString &value)
+{
+    // Ro-Theme (widget'lar), Ro-Style (düğmeler) ve Ro tepsisi bu anahtarı okur
+    const KSharedConfigPtr globals = KSharedConfig::openConfig(u"kdeglobals"_s);
+    globals->reparseConfiguration();
+    KConfigGroup ro(globals, u"Ro"_s);
+    if (value == u"accent"_s) {
+        ro.deleteEntry("SecondaryColor", KConfig::Notify); // varsayılan
+    } else {
+        ro.writeEntry("SecondaryColor", value, KConfig::Notify);
+    }
+    globals->sync();
+
+    // Ro-Style yeniden okuyup açık pencereleri yeniden çizer; widget'lar dosyayı kendileri izler
+    auto message = QDBusMessage::createSignal(u"/KGlobalSettings"_s, u"org.kde.KGlobalSettings"_s, u"notifyChange"_s);
+    message << 0 << 0; // KGlobalSettings::PaletteChanged
+    QDBusConnection::sessionBus().send(message);
+
+    m_secondaryColor = value;
+    Q_EMIT secondaryColorChanged();
 }
 
 #include "moc_prepareutil.cpp"
