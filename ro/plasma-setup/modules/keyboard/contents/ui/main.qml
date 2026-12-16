@@ -32,6 +32,7 @@ PlasmaSetupComponents.SetupModule {
         // Set the initial current item to the system's current layout.
         layoutsView.currentIndex = layoutsProxy.findCurrentLayoutIndex();
         // Set the initial current variant to the system's current variant.
+        root.rebuildVariants();
         variantView.currentIndex = variantProxy.findCurrentVariantIndex();
         // Reset the highlight move duration to the default value.
         layoutsView.highlightMoveDuration = -1;
@@ -152,10 +153,10 @@ PlasmaSetupComponents.SetupModule {
             const currentVariantName = KeyboardUtil.layoutVariant.split(",").pop().trim();
 
             // Iterate through the rows to find the variant that matches the system's current variant for the selected layout.
-            for (let i = 0; i < rowCount(); i++) {
-                const proxyIndex = index(i, 0);
-                const shortName = data(proxyIndex, KItemModels.KRoleNames.role("shortName"));
-                const variantName = data(proxyIndex, KItemModels.KRoleNames.role("variantName"));
+            // Ro: the view shows variantOrdered, so the index is looked up there
+            for (let i = 0; i < variantOrdered.count; i++) {
+                const shortName = variantOrdered.get(i).shortName;
+                const variantName = variantOrdered.get(i).variantName;
 
                 if (shortName === layoutShortName && variantName === currentVariantName) {
                     console.warn("Found keyboard variant matching system default. Layout:", shortName, "Variant:", variantName);
@@ -166,6 +167,68 @@ PlasmaSetupComponents.SetupModule {
             console.warn("No keyboard variant matching system default found for layout:", layoutShortName, "and variant name:", currentVariantName);
             return -1; // Not found
         }
+    }
+
+    // Ro: variants in a fixed order instead of the search score: the plain layout first (Turkish Q),
+    // then F, then the other variants of the same language, other languages after them, Kurdish last
+    ListModel {
+        id: variantOrdered
+    }
+
+    function variantRank(variantName: string, description: string, baseDescription: string): int {
+        if (variantName === "") {
+            return 0;
+        }
+        if (variantName === "f") {
+            return 1;
+        }
+        if (variantName.startsWith("ku") || description.startsWith("Kurdish")) {
+            return 9;
+        }
+        if (baseDescription.length > 0 && description.startsWith(baseDescription)) {
+            return 2;
+        }
+        return 5;
+    }
+
+    function rebuildVariants(): void {
+        const rows = [];
+        let baseDescription = "";
+        for (let i = 0; i < variantProxy.rowCount(); i++) {
+            const proxyIndex = variantProxy.index(i, 0);
+            const row = {
+                shortName: variantProxy.data(proxyIndex, KItemModels.KRoleNames.role("shortName")),
+                description: variantProxy.data(proxyIndex, KItemModels.KRoleNames.role("description")),
+                variantName: variantProxy.data(proxyIndex, KItemModels.KRoleNames.role("variantName")),
+                order: i
+            };
+            if (row.variantName === "") {
+                baseDescription = row.description;
+            }
+            rows.push(row);
+        }
+        // Searching may hide the plain layout; its name is then taken from the layout list
+        if (baseDescription === "" && layoutsView.currentItem) {
+            baseDescription = layoutsView.currentItem.description;
+        }
+        rows.sort((a, b) => (root.variantRank(a.variantName, a.description, baseDescription)
+                - root.variantRank(b.variantName, b.description, baseDescription)) || a.order - b.order);
+        const current = variantView.currentItem ? variantView.currentItem.variantName : null;
+        variantOrdered.clear();
+        for (const row of rows) {
+            variantOrdered.append({ shortName: row.shortName, description: row.description, variantName: row.variantName });
+        }
+        if (current !== null) {
+            variantView.currentIndex = rows.findIndex(row => row.variantName === current);
+        }
+    }
+
+    Connections {
+        target: variantProxy
+        function onModelReset() { Qt.callLater(root.rebuildVariants); }
+        function onRowsInserted() { Qt.callLater(root.rebuildVariants); }
+        function onRowsRemoved() { Qt.callLater(root.rebuildVariants); }
+        function onLayoutChanged() { Qt.callLater(root.rebuildVariants); }
     }
 
     contentItem: ColumnLayout {
@@ -241,7 +304,7 @@ PlasmaSetupComponents.SetupModule {
 
                     contentItem: ListView {
                         id: variantView
-                        model: layoutsView.currentItem ? variantProxy : []
+                        model: layoutsView.currentItem ? variantOrdered : []
                         delegate: LayoutDelegate {}
                         keyNavigationEnabled: true
                         activeFocusOnTab: true
