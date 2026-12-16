@@ -134,6 +134,21 @@ PlasmaSetupComponents.SetupModule {
             return true;
         }
 
+        // Ro: the filtered rows as plain objects (KRoleNames only works attached to the model)
+        function rows(): var {
+            const result = [];
+            for (let i = 0; i < rowCount(); i++) {
+                const proxyIndex = index(i, 0);
+                result.push({
+                    shortName: data(proxyIndex, KItemModels.KRoleNames.role("shortName")),
+                    description: data(proxyIndex, KItemModels.KRoleNames.role("description")),
+                    variantName: data(proxyIndex, KItemModels.KRoleNames.role("variantName")),
+                    order: i
+                });
+            }
+            return result;
+        }
+
         // Returns the index matching the system's current keyboard layout variant, or -1 if not found.
         function findCurrentVariantIndex(): int {
             const layoutIndex = layoutsView.currentIndex;
@@ -154,9 +169,9 @@ PlasmaSetupComponents.SetupModule {
 
             // Iterate through the rows to find the variant that matches the system's current variant for the selected layout.
             // Ro: the view shows variantOrdered, so the index is looked up there
-            for (let i = 0; i < variantOrdered.count; i++) {
-                const shortName = variantOrdered.get(i).shortName;
-                const variantName = variantOrdered.get(i).variantName;
+            for (let i = 0; i < root.variantRows.length; i++) {
+                const shortName = root.variantRows[i].shortName;
+                const variantName = root.variantRows[i].variantName;
 
                 if (shortName === layoutShortName && variantName === currentVariantName) {
                     console.warn("Found keyboard variant matching system default. Layout:", shortName, "Variant:", variantName);
@@ -171,9 +186,8 @@ PlasmaSetupComponents.SetupModule {
 
     // Ro: variants in a fixed order instead of the search score: the plain layout first (Turkish Q),
     // then F, then the other variants of the same language, other languages after them, Kurdish last
-    ListModel {
-        id: variantOrdered
-    }
+    // A plain array: a ListModel filled after the view exists leaves its roles unknown to the delegates
+    property var variantRows: []
 
     function variantRank(variantName: string, description: string, baseDescription: string): int {
         if (variantName === "") {
@@ -192,20 +206,12 @@ PlasmaSetupComponents.SetupModule {
     }
 
     function rebuildVariants(): void {
-        const rows = [];
+        const rows = variantProxy.rows();
         let baseDescription = "";
-        for (let i = 0; i < variantProxy.rowCount(); i++) {
-            const proxyIndex = variantProxy.index(i, 0);
-            const row = {
-                shortName: variantProxy.data(proxyIndex, KItemModels.KRoleNames.role("shortName")),
-                description: variantProxy.data(proxyIndex, KItemModels.KRoleNames.role("description")),
-                variantName: variantProxy.data(proxyIndex, KItemModels.KRoleNames.role("variantName")),
-                order: i
-            };
+        for (const row of rows) {
             if (row.variantName === "") {
                 baseDescription = row.description;
             }
-            rows.push(row);
         }
         // Searching may hide the plain layout; its name is then taken from the layout list
         if (baseDescription === "" && layoutsView.currentItem) {
@@ -214,10 +220,7 @@ PlasmaSetupComponents.SetupModule {
         rows.sort((a, b) => (root.variantRank(a.variantName, a.description, baseDescription)
                 - root.variantRank(b.variantName, b.description, baseDescription)) || a.order - b.order);
         const current = variantView.currentItem ? variantView.currentItem.variantName : null;
-        variantOrdered.clear();
-        for (const row of rows) {
-            variantOrdered.append({ shortName: row.shortName, description: row.description, variantName: row.variantName });
-        }
+        root.variantRows = rows;
         if (current !== null) {
             variantView.currentIndex = rows.findIndex(row => row.variantName === current);
         }
@@ -304,8 +307,13 @@ PlasmaSetupComponents.SetupModule {
 
                     contentItem: ListView {
                         id: variantView
-                        model: layoutsView.currentItem ? variantOrdered : []
-                        delegate: LayoutDelegate {}
+                        model: layoutsView.currentItem ? root.variantRows : []
+                        delegate: LayoutDelegate {
+                            required property var modelData
+                            shortName: modelData.shortName
+                            description: modelData.description
+                            variantName: modelData.variantName
+                        }
                         keyNavigationEnabled: true
                         activeFocusOnTab: true
                     }

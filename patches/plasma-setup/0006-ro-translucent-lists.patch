@@ -39,21 +39,20 @@ diff -u a/modules/keyboard/contents/ui/main.qml b/modules/keyboard/contents/ui/m
 -                const shortName = data(proxyIndex, KItemModels.KRoleNames.role("shortName"));
 -                const variantName = data(proxyIndex, KItemModels.KRoleNames.role("variantName"));
 +            // Ro: the view shows variantOrdered, so the index is looked up there
-+            for (let i = 0; i < variantOrdered.count; i++) {
-+                const shortName = variantOrdered.get(i).shortName;
-+                const variantName = variantOrdered.get(i).variantName;
++            for (let i = 0; i < root.variantRows.length; i++) {
++                const shortName = root.variantRows[i].shortName;
++                const variantName = root.variantRows[i].variantName;
  
                  if (shortName === layoutShortName && variantName === currentVariantName) {
                      console.warn("Found keyboard variant matching system default. Layout:", shortName, "Variant:", variantName);
-@@ -168,6 +169,68 @@
+@@ -168,6 +169,64 @@
          }
      }
  
 +    // Ro: variants in a fixed order instead of the search score: the plain layout first (Turkish Q),
 +    // then F, then the other variants of the same language, other languages after them, Kurdish last
-+    ListModel {
-+        id: variantOrdered
-+    }
++    // A plain array: a ListModel filled after the view exists leaves its roles unknown to the delegates
++    property var variantRows: []
 +
 +    function variantRank(variantName: string, description: string, baseDescription: string): int {
 +        if (variantName === "") {
@@ -94,10 +93,7 @@ diff -u a/modules/keyboard/contents/ui/main.qml b/modules/keyboard/contents/ui/m
 +        rows.sort((a, b) => (root.variantRank(a.variantName, a.description, baseDescription)
 +                - root.variantRank(b.variantName, b.description, baseDescription)) || a.order - b.order);
 +        const current = variantView.currentItem ? variantView.currentItem.variantName : null;
-+        variantOrdered.clear();
-+        for (const row of rows) {
-+            variantOrdered.append({ shortName: row.shortName, description: row.description, variantName: row.variantName });
-+        }
++        root.variantRows = rows;
 +        if (current !== null) {
 +            variantView.currentIndex = rows.findIndex(row => row.variantName === current);
 +        }
@@ -114,7 +110,7 @@ diff -u a/modules/keyboard/contents/ui/main.qml b/modules/keyboard/contents/ui/m
      contentItem: ColumnLayout {
          id: mainColumn
  
-@@ -209,6 +272,7 @@
+@@ -209,6 +268,7 @@
                      Component.onCompleted: {
                          if (background) {
                              background.visible = true;
@@ -122,7 +118,7 @@ diff -u a/modules/keyboard/contents/ui/main.qml b/modules/keyboard/contents/ui/m
                          }
                      }
  
-@@ -234,12 +298,13 @@
+@@ -234,13 +294,19 @@
                      Component.onCompleted: {
                          if (background) {
                              background.visible = true;
@@ -133,10 +129,17 @@ diff -u a/modules/keyboard/contents/ui/main.qml b/modules/keyboard/contents/ui/m
                      contentItem: ListView {
                          id: variantView
 -                        model: layoutsView.currentItem ? variantProxy : []
-+                        model: layoutsView.currentItem ? variantOrdered : []
-                         delegate: LayoutDelegate {}
+-                        delegate: LayoutDelegate {}
++                        model: layoutsView.currentItem ? root.variantRows : []
++                        delegate: LayoutDelegate {
++                            required property var modelData
++                            shortName: modelData.shortName
++                            description: modelData.description
++                            variantName: modelData.variantName
++                        }
                          keyNavigationEnabled: true
                          activeFocusOnTab: true
+                     }
 diff -u a/modules/wifi/contents/ui/main.qml b/modules/wifi/contents/ui/main.qml
 --- a/modules/wifi/contents/ui/main.qml
 +++ b/modules/wifi/contents/ui/main.qml
