@@ -35,10 +35,10 @@ RO_PAGES = {
     "welcome": {"id": "org.ro.plasmasetup.welcome", "weight": 1},
     # ro-family has content; the others are PR-03 skeleton pages (frame only)
     "ro-family": {"id": "org.ro.plasmasetup.family", "weight": 110},
-    "ro-system": {"id": "org.ro.plasmasetup.system", "weight": 120},
     "ro-preferences": {"id": "org.ro.plasmasetup.preferences", "weight": 130},
     "ro-ready": {"id": "org.ro.plasmasetup.ready", "weight": 140},
 }
+# 120 was the dropped "Choose your system" page; the slot stays reserved
 RO_WEIGHTS = (1, 110, 120, 130, 140, 190)
 # English source text of each labelled item; checked against the page QML by the unit tests.
 PAGE_TEXT = {
@@ -47,7 +47,7 @@ PAGE_TEXT = {
         "hint": "You can change every choice later in System Settings.",
     },
     # Skeleton pages carry no text of their own
-    "ro-family": {}, "ro-system": {}, "ro-preferences": {}, "ro-ready": {},
+    "ro-family": {}, "ro-preferences": {}, "ro-ready": {},
 }
 # Card widths for the layout checks: narrow and the wizard's maximum (30 grid units of 18 px).
 CARD_WIDTHS = (320, 540)

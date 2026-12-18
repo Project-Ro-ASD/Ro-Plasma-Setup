@@ -191,8 +191,14 @@ class PatchTests(unittest.TestCase):
                 self.assertIn(head, flat(pot))
                 self.assertRegex(flat(po), re.escape(head) + r'msgstr "[^"]+"')
 
+    def test_system_page_removed(self):
+        # The "Choose your system" page (weight 120) was dropped; it must not come back by accident
+        self.assertFalse((ROOT / "modules/ro-system").exists())
+        spec = (ROOT / "packaging/fedora/plasma-setup.spec").read_text(encoding="utf-8")
+        self.assertNotIn("ro-system", spec)
+
     def test_skeleton_pages(self):
-        for page in ("ro-system", "ro-preferences", "ro-ready"):
+        for page in ("ro-preferences", "ro-ready"):
             with self.subTest(page=page):
                 mod_dir = ROOT / "modules" / page
                 meta = json.loads((mod_dir / "metadata.json").read_text(encoding="utf-8"))

@@ -7,8 +7,7 @@ Extra, read-only KPackage pages for KDE Plasma Setup
 |-------------------|----------------------------------|--------------|---------------------------------|
 | `welcome/`        | `org.ro.plasmasetup.welcome`     | 1            | After language, before keyboard |
 | `ro-family/`      | `org.ro.plasmasetup.family`      | 110          | After upstream setup steps      |
-| `ro-system/`      | `org.ro.plasmasetup.system`      | 120          | After `ro-family`               |
-| `ro-preferences/` | `org.ro.plasmasetup.preferences` | 130          | After `ro-system`               |
+| `ro-preferences/` | `org.ro.plasmasetup.preferences` | 130          | After `ro-family`               |
 | `ro-ready/`       | `org.ro.plasmasetup.ready`       | 140          | Final step before finish        |
 
 - **welcome**: multilingual greeting (`RoTheme.RoGreeting`) over the dawn
@@ -20,8 +19,6 @@ Extra, read-only KPackage pages for KDE Plasma Setup
   to the system (Software Store, Hardware Center, Welcome, Gallery, Music,
   Screenshot, Files, System Settings), each with its icon, name and one
   sentence. Informational only; a card opens nothing.
-- **ro-system** ("Choose your system"): empty skeleton page (`ro-page-slot`);
-  content is provided separately.
 - **ro-preferences** ("Preferences"): empty skeleton page (`ro-page-slot`);
   content is provided separately.
 - **ro-ready** ("Ready to begin"): empty skeleton page (`ro-page-slot`);

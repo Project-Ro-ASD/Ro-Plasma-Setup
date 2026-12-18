@@ -134,7 +134,7 @@ install -Dpm0644 -t %{buildroot}%{_datadir}/ro-plasma-setup/qml/RoSetup %{SOURCE
 
 # Ro pages after the upstream catalog list, so their catalog stays out of it
 mkdir -p ro-pages && tar -xzf %{SOURCE20} -C ro-pages
-for page in welcome:welcome ro-family:family ro-system:system ro-preferences:preferences ro-ready:ready; do
+for page in welcome:welcome ro-family:family ro-preferences:preferences ro-ready:ready; do
   dir=%{buildroot}%{_kf6_datadir}/plasma/packages/org.ro.plasmasetup.${page#*:}
   mkdir -p "$dir"
   cp -a "ro-pages/modules/${page%%%%:*}/." "$dir/"
