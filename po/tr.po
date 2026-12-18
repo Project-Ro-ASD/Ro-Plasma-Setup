@@ -43,8 +43,8 @@ msgid "Hardware Center"
 msgstr "Donanım Merkezi"
 
 #: modules/ro-family/contents/ui/main.qml
-msgid "Watch your hardware, control the fans and install drivers."
-msgstr "Donanımınızı izleyin, fanları yönetin ve sürücüleri kurun."
+msgid "Watch your hardware, manage the fans and drivers."
+msgstr "Donanımı izleyin, fanları ve sürücüleri yönetin."
 
 #: modules/ro-family/contents/ui/main.qml
 msgctxt "@title application name"
@@ -52,8 +52,8 @@ msgid "Welcome"
 msgstr "Hoş Geldiniz"
 
 #: modules/ro-family/contents/ui/main.qml
-msgid "A short tour of your new desktop and its first steps."
-msgstr "Yeni masaüstünüzü ve ilk adımları tanıtan kısa bir tur."
+msgid "A short tour of your new desktop."
+msgstr "Yeni masaüstünüzü tanıtan kısa bir tur."
 
 #: modules/ro-family/contents/ui/main.qml
 msgctxt "@title application name"
@@ -79,8 +79,8 @@ msgid "Screenshot"
 msgstr "Ekran Görüntüsü"
 
 #: modules/ro-family/contents/ui/main.qml
-msgid "Capture the whole screen, a window or a region."
-msgstr "Ekranın tamamını, bir pencereyi ya da bir bölgeyi yakalayın."
+msgid "Capture the screen, a window or a region."
+msgstr "Ekranı, bir pencereyi ya da bir bölgeyi yakalayın."
 
 #: modules/ro-family/contents/ui/main.qml
 msgctxt "@title application name"
@@ -89,7 +89,7 @@ msgstr "Dosyalar"
 
 #: modules/ro-family/contents/ui/main.qml
 msgid "Browse and organize your files."
-msgstr "Dosyalarınıza göz atın ve onları düzenleyin."
+msgstr "Dosyalarınıza göz atın ve düzenleyin."
 
 #: modules/ro-family/contents/ui/main.qml
 msgctxt "@title application name"

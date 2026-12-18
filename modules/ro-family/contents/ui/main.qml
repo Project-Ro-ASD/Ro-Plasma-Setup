@@ -24,10 +24,10 @@ PlasmaSetupComponents.SetupModule {
           text: i18nd("org.ro.plasmasetup", "Find, install and update applications.") },
         { icon: "io.github.projectroasd.rocontrol",
           name: i18ndc("org.ro.plasmasetup", "@title application name", "Hardware Center"),
-          text: i18nd("org.ro.plasmasetup", "Watch your hardware, control the fans and install drivers.") },
+          text: i18nd("org.ro.plasmasetup", "Watch your hardware, manage the fans and drivers.") },
         { icon: "ro-assist",
           name: i18ndc("org.ro.plasmasetup", "@title application name", "Welcome"),
-          text: i18nd("org.ro.plasmasetup", "A short tour of your new desktop and its first steps.") },
+          text: i18nd("org.ro.plasmasetup", "A short tour of your new desktop.") },
         { icon: "ro-gallery",
           name: i18ndc("org.ro.plasmasetup", "@title application name", "Gallery"),
           text: i18nd("org.ro.plasmasetup", "Your photos and videos in one place.") },
@@ -36,7 +36,7 @@ PlasmaSetupComponents.SetupModule {
           text: i18nd("org.ro.plasmasetup", "Play and organize your music library.") },
         { icon: "org.ro_asd.ro_screenshot",
           name: i18ndc("org.ro.plasmasetup", "@title application name", "Screenshot"),
-          text: i18nd("org.ro.plasmasetup", "Capture the whole screen, a window or a region.") },
+          text: i18nd("org.ro.plasmasetup", "Capture the screen, a window or a region.") },
         { icon: "org.kde.dolphin",
           name: i18ndc("org.ro.plasmasetup", "@title application name", "Files"),
           text: i18nd("org.ro.plasmasetup", "Browse and organize your files.") },
@@ -51,8 +51,8 @@ PlasmaSetupComponents.SetupModule {
 
         // The host supplies cardWidth. This page only reads it to size its own content.
         readonly property real referenceWidth: root.cardWidth > 0 ? root.cardWidth : Kirigami.Units.gridUnit * 30
-        // Two columns of cards; one when the page is too narrow for two readable cards.
-        readonly property int columns: panel.width >= Kirigami.Units.gridUnit * 24 ? 2 : 1
+        // A shelf of tiles: four in a row on a wide page, two on a narrow one.
+        readonly property int columns: column.width >= Kirigami.Units.gridUnit * 40 ? 4 : 2
 
         implicitWidth: referenceWidth
         implicitHeight: column.implicitHeight
@@ -63,13 +63,14 @@ PlasmaSetupComponents.SetupModule {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: -parent.height * 0.04
-            width: Math.min(parent.width, page.referenceWidth * 1.2)
+            width: Math.min(parent.width, Kirigami.Units.gridUnit * 50)
             spacing: Kirigami.Units.largeSpacing
 
             QQC2.Label {
                 id: body
                 objectName: "ro-family-body"
                 Layout.fillWidth: true
+                Layout.bottomMargin: Kirigami.Units.largeSpacing
                 text: i18nd("org.ro.plasmasetup",
                             "Ro-ASD comes with applications of its own. Here are the ones you will meet first:")
                 wrapMode: Text.Wrap
@@ -86,7 +87,7 @@ PlasmaSetupComponents.SetupModule {
 
                 Repeater {
                     model: root.apps
-                    delegate: AppCard {
+                    delegate: AppTile {
                         required property var modelData
                         required property int index
                         objectName: "ro-family-card-" + index
@@ -104,6 +105,7 @@ PlasmaSetupComponents.SetupModule {
                 id: hint
                 objectName: "ro-family-hint"
                 Layout.fillWidth: true
+                Layout.topMargin: Kirigami.Units.largeSpacing
                 text: i18nd("org.ro.plasmasetup",
                             "You will find all of them in the application menu.")
                 wrapMode: Text.Wrap
@@ -113,57 +115,61 @@ PlasmaSetupComponents.SetupModule {
         }
     }
 
-    // One application: icon, name and a single sentence, on the translucent card of the other Ro pages.
-    component AppCard: Rectangle {
-        id: card
+    // One application as a tile: large icon, name and a single sentence, centred,
+    // on the translucent card of the other Ro pages.
+    component AppTile: Rectangle {
+        id: tile
         property string iconName
         property string title
         property string description
 
-        implicitHeight: cardRow.implicitHeight + 2 * Kirigami.Units.largeSpacing
-        radius: Kirigami.Units.cornerRadius * 2
+        implicitHeight: tileColumn.implicitHeight + 2 * Kirigami.Units.gridUnit
+        radius: Kirigami.Units.cornerRadius * 3
         Kirigami.Theme.colorSet: Kirigami.Theme.View
         Kirigami.Theme.inherit: false
         color: Qt.alpha(Kirigami.Theme.backgroundColor, 0.39)
         border.width: 1
-        border.color: Qt.alpha(Kirigami.Theme.textColor, 0.12)
+        border.color: Qt.alpha(Kirigami.Theme.textColor, 0.10)
 
         Accessible.role: Accessible.StaticText
         Accessible.name: title
         Accessible.description: description
 
-        RowLayout {
-            id: cardRow
+        ColumnLayout {
+            id: tileColumn
             anchors.fill: parent
-            anchors.margins: Kirigami.Units.largeSpacing
+            anchors.margins: Kirigami.Units.gridUnit
+            anchors.leftMargin: Kirigami.Units.largeSpacing
+            anchors.rightMargin: Kirigami.Units.largeSpacing
             spacing: Kirigami.Units.largeSpacing
 
             Kirigami.Icon {
-                Layout.alignment: Qt.AlignTop
-                Layout.preferredWidth: Kirigami.Units.iconSizes.large
-                Layout.preferredHeight: Kirigami.Units.iconSizes.large
-                source: card.iconName
+                Layout.alignment: Qt.AlignHCenter
+                Layout.preferredWidth: Kirigami.Units.gridUnit * 4
+                Layout.preferredHeight: Kirigami.Units.gridUnit * 4
+                source: tile.iconName
                 fallback: "application-x-executable"
             }
 
-            ColumnLayout {
+            QQC2.Label {
                 Layout.fillWidth: true
-                Layout.alignment: Qt.AlignVCenter
-                spacing: Kirigami.Units.smallSpacing
+                text: tile.title
+                font.weight: Font.DemiBold
+                font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.15
+                wrapMode: Text.Wrap
+                horizontalAlignment: Text.AlignHCenter
+            }
 
-                QQC2.Label {
-                    Layout.fillWidth: true
-                    text: card.title
-                    font.weight: Font.DemiBold
-                    wrapMode: Text.Wrap
-                }
-
-                QQC2.Label {
-                    Layout.fillWidth: true
-                    text: card.description
-                    wrapMode: Text.Wrap
-                    opacity: 0.8
-                }
+            QQC2.Label {
+                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignTop
+                Layout.fillHeight: true
+                text: tile.description
+                wrapMode: Text.Wrap
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignTop
+                font: Kirigami.Theme.smallFont
+                opacity: 0.8
             }
         }
     }

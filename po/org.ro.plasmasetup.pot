@@ -40,7 +40,7 @@ msgid "Hardware Center"
 msgstr ""
 
 #: modules/ro-family/contents/ui/main.qml
-msgid "Watch your hardware, control the fans and install drivers."
+msgid "Watch your hardware, manage the fans and drivers."
 msgstr ""
 
 #: modules/ro-family/contents/ui/main.qml
@@ -49,7 +49,7 @@ msgid "Welcome"
 msgstr ""
 
 #: modules/ro-family/contents/ui/main.qml
-msgid "A short tour of your new desktop and its first steps."
+msgid "A short tour of your new desktop."
 msgstr ""
 
 #: modules/ro-family/contents/ui/main.qml
@@ -76,7 +76,7 @@ msgid "Screenshot"
 msgstr ""
 
 #: modules/ro-family/contents/ui/main.qml
-msgid "Capture the whole screen, a window or a region."
+msgid "Capture the screen, a window or a region."
 msgstr ""
 
 #: modules/ro-family/contents/ui/main.qml
