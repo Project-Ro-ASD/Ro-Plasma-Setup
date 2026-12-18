@@ -71,8 +71,8 @@ PlasmaSetupComponents.SetupModule {
             id: column
             objectName: "ro-ready-column"
             anchors.horizontalCenter: parent.horizontalCenter
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: -parent.height * 0.06
+            // Centred when it fits; from the top when it is taller, so the wizard scrolls it
+            y: Math.max(0, (parent.height - implicitHeight) / 2)
             width: Math.min(parent.width, Kirigami.Units.gridUnit * 50)
             spacing: Kirigami.Units.largeSpacing
 
@@ -130,14 +130,17 @@ PlasmaSetupComponents.SetupModule {
 
                     // Scrolls when the list is long
                     QQC2.ScrollView {
+                        id: appScroll
                         objectName: "ro-ready-apps"
                         Layout.fillWidth: true
                         Layout.preferredHeight: Math.min(appGrid.implicitHeight, Kirigami.Units.gridUnit * 7)
+                        contentWidth: availableWidth
+                        contentHeight: appGrid.implicitHeight
                         QQC2.ScrollBar.horizontal.policy: QQC2.ScrollBar.AlwaysOff
 
                         GridLayout {
                             id: appGrid
-                            width: parent.width
+                            width: appScroll.availableWidth
                             columns: 2
                             columnSpacing: Kirigami.Units.largeSpacing
                             rowSpacing: Kirigami.Units.smallSpacing

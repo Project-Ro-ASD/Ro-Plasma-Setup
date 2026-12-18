@@ -47,8 +47,8 @@ PlasmaSetupComponents.SetupModule {
         objectName: "ro-preferences-content"
 
         readonly property real referenceWidth: root.cardWidth > 0 ? root.cardWidth : Kirigami.Units.gridUnit * 30
-        readonly property int columns: column.width >= Kirigami.Units.gridUnit * 48 ? 3
-                                       : column.width >= Kirigami.Units.gridUnit * 30 ? 2 : 1
+        readonly property int columns: column.width >= Kirigami.Units.gridUnit * 36 ? 3
+                                       : column.width >= Kirigami.Units.gridUnit * 24 ? 2 : 1
 
         implicitWidth: referenceWidth
         implicitHeight: column.implicitHeight
@@ -57,8 +57,8 @@ PlasmaSetupComponents.SetupModule {
             id: column
             objectName: "ro-preferences-column"
             anchors.horizontalCenter: parent.horizontalCenter
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: -parent.height * 0.03
+            // Centred when it fits; from the top when it is taller, so the wizard scrolls it
+            y: Math.max(0, (parent.height - implicitHeight) / 2)
             width: Math.min(parent.width, Kirigami.Units.gridUnit * 62)
             spacing: Kirigami.Units.largeSpacing
 
@@ -235,10 +235,10 @@ PlasmaSetupComponents.SetupModule {
         Accessible.checked: on
         Accessible.onToggleAction: clicked()
 
-        implicitHeight: Math.max(Kirigami.Units.gridUnit * 2.5, row.implicitHeight + 2 * Kirigami.Units.smallSpacing)
+        implicitHeight: row.implicitHeight + 2 * Kirigami.Units.smallSpacing
         padding: Kirigami.Units.smallSpacing
-        leftPadding: Kirigami.Units.largeSpacing
-        rightPadding: Kirigami.Units.largeSpacing
+        leftPadding: Kirigami.Units.smallSpacing * 2
+        rightPadding: Kirigami.Units.smallSpacing * 2
         opacity: enabled ? 1 : 0.6
 
         background: Rectangle {
@@ -260,25 +260,27 @@ PlasmaSetupComponents.SetupModule {
                 fallback: "application-x-executable"
             }
 
-            QQC2.Label {
+            ColumnLayout {
                 Layout.fillWidth: true
-                text: choice.name
-                elide: Text.ElideRight
-            }
+                spacing: 0
 
-            QQC2.Label {
-                id: badge
-                leftPadding: Kirigami.Units.smallSpacing
-                rightPadding: Kirigami.Units.smallSpacing
-                font: Kirigami.Theme.smallFont
-                text: choice.source === "installed" ? i18ndc("org.ro.plasmasetup", "@info:status application is preinstalled", "Installed")
-                    : choice.source === "soon" ? i18ndc("org.ro.plasmasetup", "@info:status application not yet available", "Coming soon")
-                    : choice.source === "rpm" ? "RPM" : "Flatpak"
-                background: Rectangle {
-                    radius: Kirigami.Units.cornerRadius
-                    color: choice.source === "installed" ? Qt.alpha(Kirigami.Theme.positiveTextColor, 0.25)
-                         : choice.source === "soon" ? Qt.alpha(Kirigami.Theme.neutralTextColor, 0.25)
-                         : Qt.alpha(Kirigami.Theme.textColor, 0.10)
+                QQC2.Label {
+                    Layout.fillWidth: true
+                    text: choice.name
+                    elide: Text.ElideRight
+                }
+
+                QQC2.Label {
+                    id: badge
+                    Layout.fillWidth: true
+                    font: Kirigami.Theme.smallFont
+                    elide: Text.ElideRight
+                    color: choice.source === "installed" ? Kirigami.Theme.positiveTextColor
+                         : choice.source === "soon" ? Kirigami.Theme.neutralTextColor
+                         : Kirigami.Theme.disabledTextColor
+                    text: choice.source === "installed" ? i18ndc("org.ro.plasmasetup", "@info:status application is preinstalled", "Installed")
+                        : choice.source === "soon" ? i18ndc("org.ro.plasmasetup", "@info:status application not yet available", "Coming soon")
+                        : choice.source === "rpm" ? "RPM" : "Flatpak"
                 }
             }
 
