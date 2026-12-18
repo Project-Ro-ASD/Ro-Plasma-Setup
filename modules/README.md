@@ -15,8 +15,10 @@ Extra, read-only KPackage pages for KDE Plasma Setup
   scene, a welcome title, a short summary of the setup steps (keyboard,
   account, time, network), and a note that every choice can be changed later in
   System Settings.
-- **ro-family** ("Meet the RO family"): empty skeleton page (`ro-page-slot`);
-  content is provided separately.
+- **ro-family** ("Meet the Ro family"): cards for the applications Ro-ASD adds
+  to the system (Software Store, Hardware Center, Welcome, Gallery, Music,
+  Screenshot, Files, System Settings), each with its icon, name and one
+  sentence. Informational only; a card opens nothing.
 - **ro-system** ("Choose your system"): empty skeleton page (`ro-page-slot`);
   content is provided separately.
 - **ro-preferences** ("Preferences"): empty skeleton page (`ro-page-slot`);

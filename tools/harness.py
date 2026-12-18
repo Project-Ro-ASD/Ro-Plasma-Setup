@@ -33,7 +33,7 @@ THEME_IMPORT = "file:///usr/share/ro-theme/qml/org/ro/theme"
 THEME_LOGO = "file:///usr/share/ro-theme/brand/roasd-logo.png"
 RO_PAGES = {
     "welcome": {"id": "org.ro.plasmasetup.welcome", "weight": 1},
-    # PR-03 skeleton pages: frame only, content provided separately
+    # ro-family has content; the others are PR-03 skeleton pages (frame only)
     "ro-family": {"id": "org.ro.plasmasetup.family", "weight": 110},
     "ro-system": {"id": "org.ro.plasmasetup.system", "weight": 120},
     "ro-preferences": {"id": "org.ro.plasmasetup.preferences", "weight": 130},

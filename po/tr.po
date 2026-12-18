@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ro-plasma-setup\n"
 "Report-Msgid-Bugs-To: https://github.com/Project-Ro-ASD/Ro-Plasma-Setup/issues\n"
-"POT-Creation-Date: 2026-11-03 00:00+0000\n"
-"PO-Revision-Date: 2026-11-03 00:00+0000\n"
+"POT-Creation-Date: 2026-12-18 00:00+0000\n"
+"PO-Revision-Date: 2026-12-18 00:00+0000\n"
 "Last-Translator: Project Ro-ASD\n"
 "Language-Team: Turkish\n"
 "Language: tr\n"
@@ -27,3 +27,85 @@ msgstr ""
 #: modules/welcome/contents/ui/main.qml
 msgid "You can change every choice later in System Settings."
 msgstr "Her seçimi daha sonra Sistem Ayarları'ndan değiştirebilirsiniz."
+
+#: modules/ro-family/contents/ui/main.qml
+msgctxt "@title application name"
+msgid "Software Store"
+msgstr "Uygulama Mağazası"
+
+#: modules/ro-family/contents/ui/main.qml
+msgid "Find, install and update applications."
+msgstr "Uygulamaları bulun, kurun ve güncelleyin."
+
+#: modules/ro-family/contents/ui/main.qml
+msgctxt "@title application name"
+msgid "Hardware Center"
+msgstr "Donanım Merkezi"
+
+#: modules/ro-family/contents/ui/main.qml
+msgid "Watch your hardware, control the fans and install drivers."
+msgstr "Donanımınızı izleyin, fanları yönetin ve sürücüleri kurun."
+
+#: modules/ro-family/contents/ui/main.qml
+msgctxt "@title application name"
+msgid "Welcome"
+msgstr "Hoş Geldiniz"
+
+#: modules/ro-family/contents/ui/main.qml
+msgid "A short tour of your new desktop and its first steps."
+msgstr "Yeni masaüstünüzü ve ilk adımları tanıtan kısa bir tur."
+
+#: modules/ro-family/contents/ui/main.qml
+msgctxt "@title application name"
+msgid "Gallery"
+msgstr "Galeri"
+
+#: modules/ro-family/contents/ui/main.qml
+msgid "Your photos and videos in one place."
+msgstr "Fotoğraflarınız ve videolarınız tek yerde."
+
+#: modules/ro-family/contents/ui/main.qml
+msgctxt "@title application name"
+msgid "Music"
+msgstr "Müzik"
+
+#: modules/ro-family/contents/ui/main.qml
+msgid "Play and organize your music library."
+msgstr "Müzik kitaplığınızı çalın ve düzenleyin."
+
+#: modules/ro-family/contents/ui/main.qml
+msgctxt "@title application name"
+msgid "Screenshot"
+msgstr "Ekran Görüntüsü"
+
+#: modules/ro-family/contents/ui/main.qml
+msgid "Capture the whole screen, a window or a region."
+msgstr "Ekranın tamamını, bir pencereyi ya da bir bölgeyi yakalayın."
+
+#: modules/ro-family/contents/ui/main.qml
+msgctxt "@title application name"
+msgid "Files"
+msgstr "Dosyalar"
+
+#: modules/ro-family/contents/ui/main.qml
+msgid "Browse and organize your files."
+msgstr "Dosyalarınıza göz atın ve onları düzenleyin."
+
+#: modules/ro-family/contents/ui/main.qml
+msgctxt "@title application name"
+msgid "System Settings"
+msgstr "Sistem Ayarları"
+
+#: modules/ro-family/contents/ui/main.qml
+msgid "Adjust your computer to suit you."
+msgstr "Bilgisayarınızı kendinize göre ayarlayın."
+
+#: modules/ro-family/contents/ui/main.qml
+msgid ""
+"Ro-ASD comes with applications of its own. Here are the ones you will meet "
+"first:"
+msgstr "Ro-ASD kendi uygulamalarıyla gelir. İlk tanışacaklarınız şunlar:"
+
+#: modules/ro-family/contents/ui/main.qml
+msgid "You will find all of them in the application menu."
+msgstr "Hepsini uygulama menüsünde bulabilirsiniz."

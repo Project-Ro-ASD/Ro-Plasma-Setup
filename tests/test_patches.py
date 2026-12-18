@@ -163,8 +163,36 @@ class PatchTests(unittest.TestCase):
                         pattern = rf"(?m)^\s*function\s+{re.escape(name)}\b"
                     self.assertRegex(qml_text, pattern)
 
+    def test_family_page(self):
+        mod_dir = ROOT / "modules" / "ro-family"
+        meta = json.loads((mod_dir / "metadata.json").read_text(encoding="utf-8"))
+        self.assertEqual(meta["KPlugin"]["Id"], "org.ro.plasmasetup.family")
+        self.assertEqual(meta["X-KDE-Weight"], 110)
+        self.assertEqual(meta["KPlugin"]["Name[tr]"], "Ro ailesi ile tanışın")
+        self.assertNotRegex(json.dumps(meta, ensure_ascii=False), r"\bRO\b")
+
+        qml_text = (mod_dir / "contents/ui/main.qml").read_text(encoding="utf-8")
+        # Informational only: no process, no settings, no D-Bus calls
+        self.assertIsNone(re.search(r"Qt\.openUrlExternally|Process|KConfig|DBus|onClicked", qml_text))
+        # Every application card has an icon, and the page shows the eight agreed applications
+        icons = re.findall(r'\{\s*icon:\s*"([^"]+)"', qml_text)
+        self.assertEqual(icons, ["ro-store", "io.github.projectroasd.rocontrol", "ro-assist", "ro-gallery",
+                                 "org.roasd.RoMusic", "org.ro_asd.ro_screenshot", "org.kde.dolphin",
+                                 "preferences-system"])
+
+        # Every string the page shows is in the Ro catalog and translated to Turkish
+        strings = re.findall(r'i18ndc?\("org\.ro\.plasmasetup",\s*(?:"([^"]+)",\s*)?\s*"([^"]+)"', qml_text)
+        po = (ROOT / "po/tr.po").read_text(encoding="utf-8")
+        pot = (ROOT / "po/org.ro.plasmasetup.pot").read_text(encoding="utf-8")
+        flat = lambda text: re.sub(r'"\n"', "", text)
+        for context, msgid in strings:
+            with self.subTest(msgid=msgid):
+                head = (f'msgctxt "{context}"\n' if context else "") + f'msgid "{msgid}"\n'
+                self.assertIn(head, flat(pot))
+                self.assertRegex(flat(po), re.escape(head) + r'msgstr "[^"]+"')
+
     def test_skeleton_pages(self):
-        for page in ("ro-family", "ro-system", "ro-preferences", "ro-ready"):
+        for page in ("ro-system", "ro-preferences", "ro-ready"):
             with self.subTest(page=page):
                 mod_dir = ROOT / "modules" / page
                 meta = json.loads((mod_dir / "metadata.json").read_text(encoding="utf-8"))
