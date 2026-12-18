@@ -19,10 +19,18 @@ Extra, read-only KPackage pages for KDE Plasma Setup
   to the system (Software Store, Hardware Center, Welcome, Gallery, Music,
   Screenshot, Files, System Settings), each with its icon, name and one
   sentence. Informational only; a card opens nothing.
-- **ro-preferences** ("Preferences"): empty skeleton page (`ro-page-slot`);
-  content is provided separately.
-- **ro-ready** ("Ready to begin"): empty skeleton page (`ro-page-slot`);
-  content is provided separately.
+- **ro-preferences** ("Preferences"): up to three applications in each of six
+  categories (browser, online music, messaging, local AI, office, games), all
+  multiple choice. The applications, names and icons come from the Ro-Store
+  first-boot catalog (`/usr/share/ro-store/firstboot/catalog-v1.json`); without
+  it the page is hidden. Choices are written at once to
+  `/var/lib/ro-asd/firstboot/apps/selection-v1.json` by `RoAppsUtil` (patch
+  0010); the first-boot service installs them after Finish (RPM first, else
+  Flatpak) and removes a preinstalled Firefox/LibreOffice only after its
+  replacement is installed. Development catalog: `tests/fixtures/firstboot-catalog/`.
+- **ro-ready** ("Ready to begin"): the final page, with Finish (upstream's
+  "finished" page is hidden). A summary of the language, keyboard, time zone and
+  account, and a scrolling list of the applications to install.
 
 The pages sit over the shared `RoTheme.DawnScene` backdrop drawn by the wizard
 shell and take their text colors from `Kirigami.Theme`.

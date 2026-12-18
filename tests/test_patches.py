@@ -197,21 +197,87 @@ class PatchTests(unittest.TestCase):
         spec = (ROOT / "packaging/fedora/plasma-setup.spec").read_text(encoding="utf-8")
         self.assertNotIn("ro-system", spec)
 
-    def test_skeleton_pages(self):
-        for page in ("ro-preferences", "ro-ready"):
-            with self.subTest(page=page):
-                mod_dir = ROOT / "modules" / page
-                meta = json.loads((mod_dir / "metadata.json").read_text(encoding="utf-8"))
-                self.assertTrue(meta["KPlugin"]["Id"].startswith("org.ro.plasmasetup."))
-                weight = meta["X-KDE-Weight"]
-                self.assertIsInstance(weight, int)
-                self.assertNotIsInstance(weight, bool)
-                self.assertTrue(100 < weight < 200, f"{page}: weight {weight} not in (100, 200)")
+    def test_preferences_page(self):
+        mod_dir = ROOT / "modules" / "ro-preferences"
+        meta = json.loads((mod_dir / "metadata.json").read_text(encoding="utf-8"))
+        self.assertEqual(meta["KPlugin"]["Id"], "org.ro.plasmasetup.preferences")
+        self.assertEqual(meta["X-KDE-Weight"], 130)
 
-                qml_text = (mod_dir / "contents/ui/main.qml").read_text(encoding="utf-8")
-                self.assertIsNone(re.search(r"\b(?:Text|Label|Image)\s*\{", qml_text))
-                self.assertNotIn("i18n", qml_text)
-                self.assertRegex(qml_text, r'objectName\s*:\s*"ro-page-slot"')
+        qml_text = (mod_dir / "contents/ui/main.qml").read_text(encoding="utf-8")
+        self.assertIn("import org.kde.plasmasetup.roappsutil as Apps", qml_text)
+        # The page records choices only; installing and removing are the first-boot service's job
+        self.assertIsNone(re.search(r"Process|pkexec|dnf|flatpak install|Qt\.openUrlExternally", qml_text))
+        self.assertRegex(qml_text, r"available:\s*Apps\.RoAppsUtil\.available")
+
+        # The page's categories are the catalog's, in the same order
+        page_ids = re.findall(r'\{\s*id:\s*"([a-z]+)",\s*\n\s*title:', qml_text)
+        catalog = json.loads((ROOT / "tests/fixtures/firstboot-catalog/catalog-v1.json").read_text(encoding="utf-8"))
+        self.assertEqual(page_ids, [c["id"] for c in catalog["categories"]])
+
+        strings = re.findall(r'i18nd[cp]?\("org\.ro\.plasmasetup",\s*(?:"([^"]+)",\s*)?\s*"([^"]+)"', qml_text)
+        self.assertGreater(len(strings), 15)
+        po = (ROOT / "po/tr.po").read_text(encoding="utf-8")
+        flat = lambda text: re.sub(r'"\n"', "", text)
+        for first, second in strings:
+            # i18ndc: (context, text); i18nd: (text); i18ndp: (singular, plural) - the singular is the msgid
+            context, msgid = (first, second) if first and not first.startswith("%") else ("", first or second)
+            with self.subTest(msgid=msgid):
+                head = (f'msgctxt "{context}"\n' if context else "") + f'msgid "{msgid}"\n'
+                self.assertRegex(flat(po), re.escape(head) + r'(msgid_plural "[^"]+"\n)?msgstr(\[0\])? "[^"]+"')
+
+    def test_firstboot_catalog_fixture(self):
+        catalog = json.loads((ROOT / "tests/fixtures/firstboot-catalog/catalog-v1.json").read_text(encoding="utf-8"))
+        self.assertEqual(catalog["version"], 1)
+        plain = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
+        seen = set()
+        for category in catalog["categories"]:
+            with self.subTest(category=category["id"]):
+                self.assertRegex(category["id"], plain)
+                apps = category["apps"]
+                self.assertLessEqual(len(apps), 3, "at most three choices per category")
+                preinstalled = [a["id"] for a in apps if a.get("preinstalled")]
+                self.assertLessEqual(len(preinstalled), 1)
+                # Only a category with a default application may replace a preinstalled one
+                if preinstalled:
+                    self.assertTrue(category.get("defaultHandler"))
+                for app in apps:
+                    self.assertRegex(app["id"], plain)
+                    self.assertNotIn(app["id"], seen)
+                    seen.add(app["id"])
+                    self.assertTrue(app.get("rpm") or app.get("flatpak"), app["id"])
+                    if "/" in app["icon"]:
+                        self.assertTrue((ROOT / "tests/fixtures/firstboot-catalog" / app["icon"]).is_file())
+
+    def test_firstboot_directory_is_writable_by_the_wizard(self):
+        conf = (ROOT / "packaging/fedora/plasma-setup-ro-firstboot.conf").read_text(encoding="utf-8")
+        self.assertRegex(conf, r"(?m)^d /var/lib/ro-asd/firstboot/apps 0755 plasma-setup plasma-setup -$")
+        util = (ROOT / "ro/plasma-setup/modules/roappsutil/roappsutil.cpp").read_text(encoding="utf-8")
+        self.assertIn("/var/lib/ro-asd/firstboot/apps/selection-v1.json", util)
+        self.assertIn("/usr/share/ro-store/firstboot/catalog-v1.json", util)
+
+    def test_ready_page_is_final(self):
+        mod_dir = ROOT / "modules" / "ro-ready"
+        meta = json.loads((mod_dir / "metadata.json").read_text(encoding="utf-8"))
+        self.assertEqual(meta["X-KDE-Weight"], 140)
+        qml_text = (mod_dir / "contents/ui/main.qml").read_text(encoding="utf-8")
+        # Read-only summary: no settings, processes or writes
+        self.assertIsNone(re.search(r"setSelected|cycleDefault|Process|KConfig|\.finish\(", qml_text))
+        self.assertIn('objectName: "ro-ready-apps"', qml_text)
+        # Upstream's finished page is hidden, so this page carries Finish
+        finished = (ROOT / "ro/plasma-setup/modules/finished/contents/ui/main.qml").read_text(encoding="utf-8")
+        self.assertRegex(finished, r"(?m)^\s*available:\s*false\b")
+
+    def test_all_ro_page_strings_translated(self):
+        po = re.sub(r'"\n"', "", (ROOT / "po/tr.po").read_text(encoding="utf-8"))
+        pot = re.sub(r'"\n"', "", (ROOT / "po/org.ro.plasmasetup.pot").read_text(encoding="utf-8"))
+        pattern = re.compile(r'i18nd([cp]?)\("org\.ro\.plasmasetup",\s*"([^"]+)"(?:,\s*"([^"]+)")?')
+        for qml in sorted((ROOT / "modules").glob("*/contents/ui/main.qml")):
+            for kind, first, second in pattern.findall(qml.read_text(encoding="utf-8")):
+                context, msgid = (first, second) if kind == "c" else ("", first)
+                with self.subTest(page=qml.parts[-4], msgid=msgid):
+                    head = (f'msgctxt "{context}"\n' if context else "") + f'msgid "{msgid}"\n'
+                    self.assertIn(head, pot)
+                    self.assertRegex(po, re.escape(head) + r'(msgid_plural "[^"]+"\n)?msgstr(\[0\])? "[^"]+"')
 
     def test_no_ai_attribution_in_tracked_files(self):
         proc = subprocess.run(

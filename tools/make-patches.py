@@ -38,6 +38,10 @@ GROUPS = {
                              "modules/prepareutil/prepareutil.h"],
     "0009-ro-turkish-catalog": ["po/tr/org.kde.plasmasetup.po",
                                   "po/tr/plasma-setup-time.po"],
+    "0010-ro-apps-util": ["modules/CMakeLists.txt",
+                          "modules/roappsutil/CMakeLists.txt",
+                          "modules/roappsutil/roappsutil.cpp",
+                          "modules/roappsutil/roappsutil.h"],
 }
 
 

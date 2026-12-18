@@ -34,11 +34,14 @@ Patch2006:      0006-ro-translucent-lists.patch
 Patch2007:      0007-ro-time-page.patch
 Patch2008:      0008-ro-prepare-page.patch
 Patch2009:      0009-ro-turkish-catalog.patch
+Patch2010:      0010-ro-apps-util.patch
 
 # Ro-ASD control style, installed outside the plasma-setup QML module
 Source10:       qmldir
 Source11:       TextField.qml
 Source12:       Switch.qml
+# The Preferences page writes the application choices here (owned by the plasma-setup user)
+Source13:       plasma-setup-ro-firstboot.conf
 # Ro pages (welcome + skeleton steps) and their catalog: modules/ and po/ of this repo,
 # packed by containers/Containerfile.build
 Source20:       ro-plasma-setup-pages.tar.gz
@@ -129,6 +132,7 @@ fi
 %cmake_install
 
 install -Dpm0644 -t %{buildroot}%{_datadir}/ro-plasma-setup/qml/RoSetup %{SOURCE10} %{SOURCE11} %{SOURCE12}
+install -Dpm0644 %{SOURCE13} %{buildroot}%{_tmpfilesdir}/plasma-setup-ro-firstboot.conf
 
 %find_lang %{orgname} --all-name
 
@@ -161,6 +165,7 @@ rm -fv %{buildroot}%{_kf6_libdir}/libcomponentspluginplugin.a
 
 %post
 %systemd_post %{name}.service
+%tmpfiles_create %{_tmpfilesdir}/plasma-setup-ro-firstboot.conf
 
 
 %postun

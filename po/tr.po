@@ -109,3 +109,160 @@ msgstr "Ro-ASD kendi uygulamalarıyla gelir. İlk tanışacaklarınız şunlar:"
 #: modules/ro-family/contents/ui/main.qml
 msgid "You will find all of them in the application menu."
 msgstr "Hepsini uygulama menüsünde bulabilirsiniz."
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgid "Browse Freely!"
+msgstr "İnternette Özgürce Gezin!"
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgctxt "@title application category"
+msgid "Browser"
+msgstr "Tarayıcı"
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgid "Catch the Rhythm!"
+msgstr "Ritmi Yakalayın!"
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgctxt "@title application category"
+msgid "Online music"
+msgstr "Çevrimiçi müzik"
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgid "Stay in Touch!"
+msgstr "İletişimde Kalın!"
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgctxt "@title application category"
+msgid "Messaging and social media"
+msgstr "Mesajlaşma ve sosyal medya"
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgid "AI on Your Own Computer"
+msgstr "Yapay Zekâ Sizin Bilgisayarınızda"
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgctxt "@title application category"
+msgid "Local AI"
+msgstr "Yerel yapay zekâ"
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgid "Get Things Done Easily"
+msgstr "İşlerinizi Kolayca Halledin"
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgctxt "@title application category"
+msgid "Office"
+msgstr "Ofis"
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgid "Game Time!"
+msgstr "Oyun Zamanı!"
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgctxt "@title application category"
+msgid "Game platforms"
+msgstr "Oyun platformları"
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgid ""
+"Tick what you would like; it is installed in the background once setup is "
+"finished."
+msgstr "İstediklerinizi işaretleyin; kurulum bitince arka planda kurulurlar."
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgid ""
+"These are our first suggestions. If what you are looking for is not here, "
+"you can find and install it in the Software Store."
+msgstr ""
+"Bunlar ilk önerilerimiz. Aradığınız uygulama listede yoksa Uygulama "
+"Mağazası'nda arayıp kolayca kurabilirsiniz."
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgid "%1 is removed once your choice is installed."
+msgstr "%1, seçtiğiniz kurulduktan sonra kaldırılır."
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgid "Nothing ticked: %1 stays."
+msgstr "Hiçbiri seçili değil: %1 kalır."
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgid "%1 application will be installed."
+msgid_plural "%1 applications will be installed."
+msgstr[0] "%1 uygulama kurulacak."
+msgstr[1] "%1 uygulama kurulacak."
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgid "Default: %1"
+msgstr "Varsayılan: %1"
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgctxt "@action:button choose another default application"
+msgid "Change"
+msgstr "Değiştir"
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgctxt "@info:status application is preinstalled"
+msgid "Installed"
+msgstr "Kurulu"
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgctxt "@info:status application not yet available"
+msgid "Coming soon"
+msgstr "Yakında"
+
+#: modules/ro-ready/contents/ui/main.qml
+msgctxt "@label summary"
+msgid "Language"
+msgstr "Dil"
+
+#: modules/ro-ready/contents/ui/main.qml
+msgctxt "@label summary"
+msgid "Keyboard"
+msgstr "Klavye"
+
+#: modules/ro-ready/contents/ui/main.qml
+msgctxt "@label summary"
+msgid "Time zone"
+msgstr "Saat dilimi"
+
+#: modules/ro-ready/contents/ui/main.qml
+msgctxt "@label summary"
+msgid "Account"
+msgstr "Hesap"
+
+#: modules/ro-ready/contents/ui/main.qml
+msgid ""
+"Here is a summary of your choices. You can change all of them later in "
+"System Settings."
+msgstr ""
+"Seçimlerinizin özeti aşağıda. Hepsini daha sonra Sistem Ayarları'ndan "
+"değiştirebilirsiniz."
+
+#: modules/ro-ready/contents/ui/main.qml
+msgid "Your choices"
+msgstr "Seçimleriniz"
+
+#: modules/ro-ready/contents/ui/main.qml
+msgid "Applications to install"
+msgstr "Kurulacak uygulamalar"
+
+#: modules/ro-ready/contents/ui/main.qml
+msgid ""
+"They are installed in the background when you are online; a notification "
+"tells you when they are ready."
+msgstr ""
+"İnternete bağlandığınızda arka planda kurulurlar; hazır olduklarında "
+"bildirim alırsınız."
+
+#: modules/ro-ready/contents/ui/main.qml
+msgid "Removed after your choices are installed: %1."
+msgstr "Seçtikleriniz kurulduktan sonra kaldırılacaklar: %1."
+
+#: modules/ro-ready/contents/ui/main.qml
+msgid "Click Finish to start using your computer."
+msgstr "Bilgisayarınızı kullanmaya başlamak için Bitir'e tıklayın."
+
+#: modules/ro-ready/contents/ui/main.qml
+msgid "Click Finish, then sign in to your new account."
+msgstr "Bitir'e tıklayın, ardından yeni hesabınızla giriş yapın."

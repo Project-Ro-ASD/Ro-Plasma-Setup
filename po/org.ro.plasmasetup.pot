@@ -106,3 +106,154 @@ msgstr ""
 #: modules/ro-family/contents/ui/main.qml
 msgid "You will find all of them in the application menu."
 msgstr ""
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgid "Browse Freely!"
+msgstr ""
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgctxt "@title application category"
+msgid "Browser"
+msgstr ""
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgid "Catch the Rhythm!"
+msgstr ""
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgctxt "@title application category"
+msgid "Online music"
+msgstr ""
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgid "Stay in Touch!"
+msgstr ""
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgctxt "@title application category"
+msgid "Messaging and social media"
+msgstr ""
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgid "AI on Your Own Computer"
+msgstr ""
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgctxt "@title application category"
+msgid "Local AI"
+msgstr ""
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgid "Get Things Done Easily"
+msgstr ""
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgctxt "@title application category"
+msgid "Office"
+msgstr ""
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgid "Game Time!"
+msgstr ""
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgctxt "@title application category"
+msgid "Game platforms"
+msgstr ""
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgid ""
+"Tick what you would like; it is installed in the background once setup is "
+"finished."
+msgstr ""
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgid ""
+"These are our first suggestions. If what you are looking for is not here, "
+"you can find and install it in the Software Store."
+msgstr ""
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgid "%1 is removed once your choice is installed."
+msgstr ""
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgid "Nothing ticked: %1 stays."
+msgstr ""
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgid "%1 application will be installed."
+msgid_plural "%1 applications will be installed."
+msgstr[0] ""
+msgstr[1] ""
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgid "Default: %1"
+msgstr ""
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgctxt "@action:button choose another default application"
+msgid "Change"
+msgstr ""
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgctxt "@info:status application is preinstalled"
+msgid "Installed"
+msgstr ""
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgctxt "@info:status application not yet available"
+msgid "Coming soon"
+msgstr ""
+
+#: modules/ro-ready/contents/ui/main.qml
+msgctxt "@label summary"
+msgid "Language"
+msgstr ""
+
+#: modules/ro-ready/contents/ui/main.qml
+msgctxt "@label summary"
+msgid "Keyboard"
+msgstr ""
+
+#: modules/ro-ready/contents/ui/main.qml
+msgctxt "@label summary"
+msgid "Time zone"
+msgstr ""
+
+#: modules/ro-ready/contents/ui/main.qml
+msgctxt "@label summary"
+msgid "Account"
+msgstr ""
+
+#: modules/ro-ready/contents/ui/main.qml
+msgid ""
+"Here is a summary of your choices. You can change all of them later in "
+"System Settings."
+msgstr ""
+
+#: modules/ro-ready/contents/ui/main.qml
+msgid "Your choices"
+msgstr ""
+
+#: modules/ro-ready/contents/ui/main.qml
+msgid "Applications to install"
+msgstr ""
+
+#: modules/ro-ready/contents/ui/main.qml
+msgid ""
+"They are installed in the background when you are online; a notification "
+"tells you when they are ready."
+msgstr ""
+
+#: modules/ro-ready/contents/ui/main.qml
+msgid "Removed after your choices are installed: %1."
+msgstr ""
+
+#: modules/ro-ready/contents/ui/main.qml
+msgid "Click Finish to start using your computer."
+msgstr ""
+
+#: modules/ro-ready/contents/ui/main.qml
+msgid "Click Finish, then sign in to your new account."
+msgstr ""
