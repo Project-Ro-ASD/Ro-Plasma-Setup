@@ -8,7 +8,7 @@
 
 Name:           plasma-setup
 Version:        6.8.4
-Release:        1.ro8%{?dist}
+Release:        1.ro9%{?dist}
 Summary:        Initial setup for systems using KDE Plasma
 License:        (GPL-2.0-or-later or GPL-3.0-or-later) and GPL-2.0-or-later and GPL-3.0-or-later and (LGPL-2.0-or-later or LGPL-3.0-or-later) and (LGPL-2.1-or-later or LGPL-3.0-or-later) and LGPL-2.1-or-later and BSD-2-Clause and CC0-1.0
 URL:            https://invent.kde.org/plasma/%{name}
@@ -206,6 +206,10 @@ exit 0
 
 
 %changelog
+* Sat Dec 19 2026 Project Ro-ASD - 6.8.4-1.ro9
+- Same content as 6.8.4-1.ro8, whose release build stopped: the release
+  workflow did not copy the tmpfiles rule into SOURCES
+
 * Sat Dec 19 2026 Project Ro-ASD - 6.8.4-1.ro8
 - "Meet the Ro family" page: the applications Ro-ASD adds, as a shelf of tiles
   with icon, name and one sentence (was an empty skeleton; "RO" is now "Ro")
