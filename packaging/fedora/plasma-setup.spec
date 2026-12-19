@@ -8,7 +8,7 @@
 
 Name:           plasma-setup
 Version:        6.8.4
-Release:        1.ro7%{?dist}
+Release:        1.ro8%{?dist}
 Summary:        Initial setup for systems using KDE Plasma
 License:        (GPL-2.0-or-later or GPL-3.0-or-later) and GPL-2.0-or-later and GPL-3.0-or-later and (LGPL-2.0-or-later or LGPL-3.0-or-later) and (LGPL-2.1-or-later or LGPL-3.0-or-later) and LGPL-2.1-or-later and BSD-2-Clause and CC0-1.0
 URL:            https://invent.kde.org/plasma/%{name}
@@ -206,6 +206,24 @@ exit 0
 
 
 %changelog
+* Sat Dec 19 2026 Project Ro-ASD - 6.8.4-1.ro8
+- "Meet the Ro family" page: the applications Ro-ASD adds, as a shelf of tiles
+  with icon, name and one sentence (was an empty skeleton; "RO" is now "Ro")
+- "Choose your system" page removed
+- Preferences page: up to three applications in each of six categories
+  (browser, online music, messaging, local AI, office, games), all multiple
+  choice; the list, names and icons come from the Ro-Store first-boot catalog
+  and the page is hidden without it; Firefox and LibreOffice are ticked as
+  installed and are removed only after their replacement is installed
+- New roappsutil QML module (patch 0010) writes the choices to
+  /var/lib/ro-asd/firstboot/apps/selection-v1.json for the Ro-Store first-boot
+  service; a tmpfiles rule opens that directory to the plasma-setup user
+- "Ready to begin" is the final page with Finish: a summary of the choices and
+  a scrolling list of the applications to install; upstream's finished page is
+  hidden
+- Login screen: the account created in setup is preselected instead of the
+  last user (patch 0011, new KAuth action setloginscreenuser, #12)
+
 * Wed Dec 16 2026 Project Ro-ASD - 6.8.4-1.ro7
 - Keyboard page: variants in a fixed order, the plain layout first, then F,
   other variants of the same language and Kurdish last (Turkish Q is on top)
