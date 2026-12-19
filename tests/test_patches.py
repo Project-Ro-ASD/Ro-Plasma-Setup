@@ -251,6 +251,9 @@ class PatchTests(unittest.TestCase):
     def test_firstboot_directory_is_writable_by_the_wizard(self):
         conf = (ROOT / "packaging/fedora/plasma-setup-ro-firstboot.conf").read_text(encoding="utf-8")
         self.assertRegex(conf, r"(?m)^d /var/lib/ro-asd/firstboot/apps 0755 plasma-setup plasma-setup -$")
+        # The installer keeps the parents 0700: the wizard may only pass through them
+        self.assertRegex(conf, r"(?m)^a\+ /var/lib/ro-asd - - - - user:plasma-setup:--x$")
+        self.assertRegex(conf, r"(?m)^a\+ /var/lib/ro-asd/firstboot - - - - user:plasma-setup:--x$")
         util = (ROOT / "ro/plasma-setup/modules/roappsutil/roappsutil.cpp").read_text(encoding="utf-8")
         self.assertIn("/var/lib/ro-asd/firstboot/apps/selection-v1.json", util)
         self.assertIn("/usr/share/ro-store/firstboot/catalog-v1.json", util)
