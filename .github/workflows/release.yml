@@ -96,8 +96,9 @@ jobs:
           # Source0/Source1 (upstream tarball and .sig) come from download.kde.org.
           spectool -g -C "$TOPDIR/SOURCES" -S "$TOPDIR/SPECS/plasma-setup.spec"
 
-          # Fedora and Ro patches plus the RoSetup control style, copied flat into SOURCES.
-          cp packaging/fedora/*.patch patches/plasma-setup/*.patch "$TOPDIR/SOURCES/"
+          # Fedora and Ro patches, the tmpfiles rule and the RoSetup control style, copied flat into SOURCES
+          # (the same files as containers/Containerfile.build).
+          cp packaging/fedora/*.patch packaging/fedora/*.conf patches/plasma-setup/*.patch "$TOPDIR/SOURCES/"
           cp style/RoSetup/qmldir style/RoSetup/*.qml "$TOPDIR/SOURCES/"
 
           # Source20: Ro pages and their catalogs, packed like containers/Containerfile.build.
