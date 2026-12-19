@@ -7,22 +7,30 @@ Extra, read-only KPackage pages for KDE Plasma Setup
 |-------------------|----------------------------------|--------------|---------------------------------|
 | `welcome/`        | `org.ro.plasmasetup.welcome`     | 1            | After language, before keyboard |
 | `ro-family/`      | `org.ro.plasmasetup.family`      | 110          | After upstream setup steps      |
-| `ro-system/`      | `org.ro.plasmasetup.system`      | 120          | After `ro-family`               |
-| `ro-preferences/` | `org.ro.plasmasetup.preferences` | 130          | After `ro-system`               |
+| `ro-preferences/` | `org.ro.plasmasetup.preferences` | 130          | After `ro-family`               |
 | `ro-ready/`       | `org.ro.plasmasetup.ready`       | 140          | Final step before finish        |
 
 - **welcome**: multilingual greeting (`RoTheme.RoGreeting`) over the dawn
   scene, a welcome title, a short summary of the setup steps (keyboard,
   account, time, network), and a note that every choice can be changed later in
   System Settings.
-- **ro-family** ("Meet the RO family"): empty skeleton page (`ro-page-slot`);
-  content is provided separately.
-- **ro-system** ("Choose your system"): empty skeleton page (`ro-page-slot`);
-  content is provided separately.
-- **ro-preferences** ("Preferences"): empty skeleton page (`ro-page-slot`);
-  content is provided separately.
-- **ro-ready** ("Ready to begin"): empty skeleton page (`ro-page-slot`);
-  content is provided separately.
+- **ro-family** ("Meet the Ro family"): a shelf of tiles (four per row, two on a
+  narrow page) for the applications Ro-ASD adds
+  to the system (Software Store, Hardware Center, Welcome, Gallery, Music,
+  Screenshot, Files, System Settings), each with its icon, name and one
+  sentence. Informational only; a card opens nothing.
+- **ro-preferences** ("Preferences"): up to three applications in each of six
+  categories (browser, online music, messaging, local AI, office, games), all
+  multiple choice. The applications, names and icons come from the Ro-Store
+  first-boot catalog (`/usr/share/ro-store/firstboot/catalog-v1.json`); without
+  it the page is hidden. Choices are written at once to
+  `/var/lib/ro-asd/firstboot/apps/selection-v1.json` by `RoAppsUtil` (patch
+  0010); the first-boot service installs them after Finish (RPM first, else
+  Flatpak) and removes a preinstalled Firefox/LibreOffice only after its
+  replacement is installed. Development catalog: `tests/fixtures/firstboot-catalog/`.
+- **ro-ready** ("Ready to begin"): the final page, with Finish (upstream's
+  "finished" page is hidden). A summary of the language, keyboard, time zone and
+  account, and a scrolling list of the applications to install.
 
 The pages sit over the shared `RoTheme.DawnScene` backdrop drawn by the wizard
 shell and take their text colors from `Kirigami.Theme`.

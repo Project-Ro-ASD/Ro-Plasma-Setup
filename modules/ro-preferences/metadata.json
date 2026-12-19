@@ -4,8 +4,8 @@
         "Id": "org.ro.plasmasetup.preferences",
         "Name": "Preferences",
         "Name[tr]": "Tercihler",
-        "Description": "Ro-ASD page; content is provided separately",
-        "Description[tr]": "Ro-ASD sayfası; içerik ayrı olarak sağlanır",
+        "Description": "Applications to install after setup",
+        "Description[tr]": "Kurulumdan sonra kurulacak uygulamalar",
         "License": "GPL-2.0-or-later",
         "Authors": [{ "Name": "Project Ro-ASD" }]
     },

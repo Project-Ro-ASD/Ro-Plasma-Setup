@@ -15,6 +15,8 @@ import org.kde.plasmasetup
 PlasmaSetupComponents.SetupModule {
     id: root
 
+    // Ro: "Ready to begin" (org.ro.plasmasetup.ready) is the final page and carries Finish
+    available: false
     nextEnabled: true
 
     /*!

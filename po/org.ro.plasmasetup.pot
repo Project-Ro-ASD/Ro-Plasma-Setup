@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ro-plasma-setup\n"
 "Report-Msgid-Bugs-To: https://github.com/Project-Ro-ASD/Ro-Plasma-Setup/issues\n"
-"POT-Creation-Date: 2026-11-03 00:00+0000\n"
+"POT-Creation-Date: 2026-12-18 00:00+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE\n"
@@ -23,4 +23,237 @@ msgstr ""
 
 #: modules/welcome/contents/ui/main.qml
 msgid "You can change every choice later in System Settings."
+msgstr ""
+
+#: modules/ro-family/contents/ui/main.qml
+msgctxt "@title application name"
+msgid "Software Store"
+msgstr ""
+
+#: modules/ro-family/contents/ui/main.qml
+msgid "Find, install and update applications."
+msgstr ""
+
+#: modules/ro-family/contents/ui/main.qml
+msgctxt "@title application name"
+msgid "Hardware Center"
+msgstr ""
+
+#: modules/ro-family/contents/ui/main.qml
+msgid "Watch your hardware, manage the fans and drivers."
+msgstr ""
+
+#: modules/ro-family/contents/ui/main.qml
+msgctxt "@title application name"
+msgid "Welcome"
+msgstr ""
+
+#: modules/ro-family/contents/ui/main.qml
+msgid "A short tour of your new desktop."
+msgstr ""
+
+#: modules/ro-family/contents/ui/main.qml
+msgctxt "@title application name"
+msgid "Gallery"
+msgstr ""
+
+#: modules/ro-family/contents/ui/main.qml
+msgid "Your photos and videos in one place."
+msgstr ""
+
+#: modules/ro-family/contents/ui/main.qml
+msgctxt "@title application name"
+msgid "Music"
+msgstr ""
+
+#: modules/ro-family/contents/ui/main.qml
+msgid "Play and organize your music library."
+msgstr ""
+
+#: modules/ro-family/contents/ui/main.qml
+msgctxt "@title application name"
+msgid "Screenshot"
+msgstr ""
+
+#: modules/ro-family/contents/ui/main.qml
+msgid "Capture the screen, a window or a region."
+msgstr ""
+
+#: modules/ro-family/contents/ui/main.qml
+msgctxt "@title application name"
+msgid "Files"
+msgstr ""
+
+#: modules/ro-family/contents/ui/main.qml
+msgid "Browse and organize your files."
+msgstr ""
+
+#: modules/ro-family/contents/ui/main.qml
+msgctxt "@title application name"
+msgid "System Settings"
+msgstr ""
+
+#: modules/ro-family/contents/ui/main.qml
+msgid "Adjust your computer to suit you."
+msgstr ""
+
+#: modules/ro-family/contents/ui/main.qml
+msgid ""
+"Ro-ASD comes with applications of its own. Here are the ones you will meet "
+"first:"
+msgstr ""
+
+#: modules/ro-family/contents/ui/main.qml
+msgid "You will find all of them in the application menu."
+msgstr ""
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgid "Browse Freely!"
+msgstr ""
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgctxt "@title application category"
+msgid "Browser"
+msgstr ""
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgid "Catch the Rhythm!"
+msgstr ""
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgctxt "@title application category"
+msgid "Online music"
+msgstr ""
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgid "Stay in Touch!"
+msgstr ""
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgctxt "@title application category"
+msgid "Messaging and social media"
+msgstr ""
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgid "AI on Your Own Computer"
+msgstr ""
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgctxt "@title application category"
+msgid "Local AI"
+msgstr ""
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgid "Get Things Done Easily"
+msgstr ""
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgctxt "@title application category"
+msgid "Office"
+msgstr ""
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgid "Game Time!"
+msgstr ""
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgctxt "@title application category"
+msgid "Game platforms"
+msgstr ""
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgid ""
+"Tick what you would like; it is installed in the background once setup is "
+"finished."
+msgstr ""
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgid ""
+"These are our first suggestions. If what you are looking for is not here, "
+"you can find and install it in the Software Store."
+msgstr ""
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgid "%1 is removed once your choice is installed."
+msgstr ""
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgid "Nothing ticked: %1 stays."
+msgstr ""
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgid "%1 application will be installed."
+msgid_plural "%1 applications will be installed."
+msgstr[0] ""
+msgstr[1] ""
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgid "Default: %1"
+msgstr ""
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgctxt "@action:button choose another default application"
+msgid "Change"
+msgstr ""
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgctxt "@info:status application is preinstalled"
+msgid "Installed"
+msgstr ""
+
+#: modules/ro-preferences/contents/ui/main.qml
+msgctxt "@info:status application not yet available"
+msgid "Coming soon"
+msgstr ""
+
+#: modules/ro-ready/contents/ui/main.qml
+msgctxt "@label summary"
+msgid "Language"
+msgstr ""
+
+#: modules/ro-ready/contents/ui/main.qml
+msgctxt "@label summary"
+msgid "Keyboard"
+msgstr ""
+
+#: modules/ro-ready/contents/ui/main.qml
+msgctxt "@label summary"
+msgid "Time zone"
+msgstr ""
+
+#: modules/ro-ready/contents/ui/main.qml
+msgctxt "@label summary"
+msgid "Account"
+msgstr ""
+
+#: modules/ro-ready/contents/ui/main.qml
+msgid ""
+"Here is a summary of your choices. You can change all of them later in "
+"System Settings."
+msgstr ""
+
+#: modules/ro-ready/contents/ui/main.qml
+msgid "Your choices"
+msgstr ""
+
+#: modules/ro-ready/contents/ui/main.qml
+msgid "Applications to install"
+msgstr ""
+
+#: modules/ro-ready/contents/ui/main.qml
+msgid ""
+"They are installed in the background when you are online; a notification "
+"tells you when they are ready."
+msgstr ""
+
+#: modules/ro-ready/contents/ui/main.qml
+msgid "Removed after your choices are installed: %1."
+msgstr ""
+
+#: modules/ro-ready/contents/ui/main.qml
+msgid "Click Finish to start using your computer."
+msgstr ""
+
+#: modules/ro-ready/contents/ui/main.qml
+msgid "Click Finish, then sign in to your new account."
 msgstr ""

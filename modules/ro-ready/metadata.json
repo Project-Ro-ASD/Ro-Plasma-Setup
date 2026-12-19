@@ -4,8 +4,8 @@
         "Id": "org.ro.plasmasetup.ready",
         "Name": "Ready to begin",
         "Name[tr]": "Hazırsanız başlayalım",
-        "Description": "Ro-ASD page; content is provided separately",
-        "Description[tr]": "Ro-ASD sayfası; içerik ayrı olarak sağlanır",
+        "Description": "Summary of the choices; the final page with Finish",
+        "Description[tr]": "Seçimlerin özeti; Bitir düğmesinin olduğu son sayfa",
         "License": "GPL-2.0-or-later",
         "Authors": [{ "Name": "Project Ro-ASD" }]
     },
