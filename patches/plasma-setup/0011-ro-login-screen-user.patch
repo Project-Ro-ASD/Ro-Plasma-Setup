@@ -1,0 +1,160 @@
+diff -u a/files/plasma-setup-polkit.rules b/files/plasma-setup-polkit.rules
+--- a/files/plasma-setup-polkit.rules
++++ b/files/plasma-setup-polkit.rules
+@@ -28,6 +28,7 @@
+         "org.kde.plasmasetup.createflagfile", // Create completion flag file
+         "org.kde.plasmasetup.createnewuserautostarthook", // Create autostart hook for new user to perform cleanup tasks
+         "org.kde.plasmasetup.removeautologin", // Remove display manager autologin
++        "org.kde.plasmasetup.setloginscreenuser", // Ro: preselect the new account on the login screen
+         "org.kde.plasmasetup.setnewuserglobaltheme", // Set global theme for new user
+         "org.kde.plasmasetup.setnewuserdisplayscaling", // Set display scaling for new user
+         "org.kde.plasmasetup.setnewusertempautologin", // Set temporary autologin for new user
+diff -u a/src/auth/authhelper.cpp b/src/auth/authhelper.cpp
+--- a/src/auth/authhelper.cpp
++++ b/src/auth/authhelper.cpp
+@@ -8,6 +8,7 @@
+ #include "config-plasma-setup.h"
+ 
+ #include <KAuth/HelperSupport>
++#include <KConfig>
+ #include <KConfigGroup>
+ #include <KSharedConfig>
+ 
+@@ -661,6 +662,50 @@
+     return tempFile;
+ }
+ 
++ActionReply PlasmaSetupAuthHelper::setloginscreenuser(const QVariantMap &args)
++{
++    // Ro: no Plasma Login Manager user, nothing to do (e.g. SDDM)
++    struct passwd *greeter = getpwnam("plasmalogin");
++    if (greeter == nullptr || greeter->pw_dir == nullptr) {
++        return ActionReply::SuccessReply();
++    }
++    UserInfo greeterInfo;
++    greeterInfo.username = QString::fromLocal8Bit(greeter->pw_name);
++    greeterInfo.homePath = QString::fromLocal8Bit(greeter->pw_dir);
++    greeterInfo.uid = greeter->pw_uid;
++    greeterInfo.gid = greeter->pw_gid;
++    if (greeterInfo.uid == 0 || !QFileInfo(greeterInfo.homePath).isDir()) {
++        return makeErrorReply(QStringLiteral("Unexpected plasmalogin user or home: ") + greeterInfo.homePath);
++    }
++
++    // Only an existing regular user
++    if (!args.contains(QStringLiteral("username")) || !args[QStringLiteral("username")].canConvert<QString>()) {
++        return makeErrorReply(QStringLiteral("Username argument is missing or invalid."));
++    }
++    QString lastUser;
++    try {
++        lastUser = getUserInfo(args[QStringLiteral("username")].toString()).username;
++    } catch (const std::runtime_error &e) {
++        return makeErrorReply(QStringLiteral("Failed to get user info: ") + QString::fromStdString(e.what()));
++    }
++
++    try {
++        // Written as the plasmalogin user, never as root
++        PrivilegeGuard guard(greeterInfo);
++        const QString stateDir = greeterInfo.homePath + QStringLiteral("/.local/state");
++        QDir().mkpath(stateDir);
++        KConfig state(stateDir + QStringLiteral("/plasma-login-greeterstaterc"), KConfig::SimpleConfig);
++        state.group(QStringLiteral("General")).writeEntry("LastLoggedInUser", lastUser);
++        if (!state.syncNow()) {
++            return makeErrorReply(QStringLiteral("Unable to write the login screen state"));
++        }
++    } catch (const std::runtime_error &e) {
++        return makeErrorReply(QStringLiteral("Failed to drop privileges: ") + QString::fromStdString(e.what()));
++    }
++
++    return ActionReply::SuccessReply();
++}
++
+ UserInfo PlasmaSetupAuthHelper::getUserInfo(const QString &username)
+ {
+     struct passwd pwd;
+diff -u a/src/auth/authhelper.h b/src/auth/authhelper.h
+--- a/src/auth/authhelper.h
++++ b/src/auth/authhelper.h
+@@ -110,6 +110,19 @@
+      */
+     ActionReply setnewusertempautologin(const QVariantMap &args);
+ 
++    /**
++     * Ro: preselect the account created in the wizard on the login screen
++     * (Plasma Login Manager), instead of whoever logged in last (issue #12).
++     *
++     * Writes LastLoggedInUser to the greeter's state file in the plasmalogin user's
++     * home, with that user's privileges.
++     *
++     * @param args A map containing "username": an existing regular user.
++     * @return An ActionReply indicating success or failure; success when the system
++     *         has no Plasma Login Manager.
++     */
++    ActionReply setloginscreenuser(const QVariantMap &args);
++
+ private:
+     /**
+      * Adds a user to the provided supplementary groups using usermod.
+diff -u a/src/auth/org.kde.plasmasetup.actions b/src/auth/org.kde.plasmasetup.actions
+--- a/src/auth/org.kde.plasmasetup.actions
++++ b/src/auth/org.kde.plasmasetup.actions
+@@ -294,6 +294,11 @@
+ Description[zh_TW]=為新建立的使用者建立自動啟動掛鉤
+ Policy=no
+ 
++[org.kde.plasmasetup.setloginscreenuser]
++Name=Preselect the new account on the login screen
++Description=Make the account created in setup the preselected user of the login screen
++Policy=no
++
+ [org.kde.plasmasetup.removeautologin]
+ Name=Remove Autologin
+ Name[ar]=إزالة الولوج الآلي
+diff -u a/src/initialstartutil.cpp b/src/initialstartutil.cpp
+--- a/src/initialstartutil.cpp
++++ b/src/initialstartutil.cpp
+@@ -30,6 +30,7 @@
+ void InitialStartUtil::finish()
+ {
+     doUserCreationSteps();
++    setLoginScreenUser();
+     createCompletionFlag();
+     logOut();
+ }
+@@ -110,6 +111,25 @@
+     }
+ }
+ 
++void InitialStartUtil::setLoginScreenUser()
++{
++    // Ro: the login screen preselects whoever logged in last; preselect the account created
++    // here instead (issue #12). Nothing to do when no account was created.
++    if (!runningAsPlasmaSetupUser() || m_accountController->hasExistingUsers() || m_accountController->username().isEmpty()) {
++        return;
++    }
++    KAuth::Action action(QStringLiteral("org.kde.plasmasetup.setloginscreenuser"));
++    action.setParentWindow(m_window);
++    action.setHelperId(QStringLiteral("org.kde.plasmasetup"));
++    action.setArguments({{QStringLiteral("username"), m_accountController->username()}});
++    KAuth::ExecuteJob *job = action.execute();
++    if (!job->exec()) {
++        qCWarning(PlasmaSetup) << "Failed to preselect the new account on the login screen:" << job->errorString();
++    } else {
++        qCInfo(PlasmaSetup) << "New account preselected on the login screen.";
++    }
++}
++
+ void InitialStartUtil::createCompletionFlag()
+ {
+     qCInfo(PlasmaSetup) << "Creating plasma-setup completion flag file.";
+diff -u a/src/initialstartutil.h b/src/initialstartutil.h
+--- a/src/initialstartutil.h
++++ b/src/initialstartutil.h
+@@ -59,6 +59,8 @@
+      * This separation is needed for when Plasma Setup is run in a context where no user creation is needed.
+      */
+     void doUserCreationSteps();
++    // Ro: preselect the new account on the login screen (#12)
++    void setLoginScreenUser();
+ 
+     /**
+      * Logs out of the plasma-setup user.

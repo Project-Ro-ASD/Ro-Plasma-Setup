@@ -42,6 +42,12 @@ GROUPS = {
                           "modules/roappsutil/CMakeLists.txt",
                           "modules/roappsutil/roappsutil.cpp",
                           "modules/roappsutil/roappsutil.h"],
+    "0011-ro-login-screen-user": ["files/plasma-setup-polkit.rules",
+                                      "src/auth/authhelper.cpp",
+                                      "src/auth/authhelper.h",
+                                      "src/auth/org.kde.plasmasetup.actions",
+                                      "src/initialstartutil.cpp",
+                                      "src/initialstartutil.h"],
 }
 
 
