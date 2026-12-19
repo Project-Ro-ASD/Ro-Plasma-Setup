@@ -167,12 +167,22 @@ PlasmaSetupComponents.SetupModule {
             }
 
             // What will happen in this category: the default, a removal, or how many are installed
+            // Space for two lines of notes and the default row is kept even when they are empty,
+            // so ticking a box never changes the card's height and the page does not jump
+            FontMetrics {
+                id: smallMetrics
+                font: Kirigami.Theme.smallFont
+            }
+
             QQC2.Label {
                 Layout.fillWidth: true
                 Layout.topMargin: Kirigami.Units.smallSpacing
-                visible: text.length > 0
+                Layout.minimumHeight: smallMetrics.height * 2
+                verticalAlignment: Text.AlignTop
                 font: Kirigami.Theme.smallFont
                 wrapMode: Text.Wrap
+                maximumLineCount: 2
+                elide: Text.ElideRight
                 text: {
                     if (card.replaced.length > 0) {
                         return i18nd("org.ro.plasmasetup", "%1 is removed once your choice is installed.",
@@ -192,19 +202,23 @@ PlasmaSetupComponents.SetupModule {
 
             RowLayout {
                 Layout.fillWidth: true
-                visible: card.showDefault
+                // Hidden by opacity, not visibility: the row keeps its space
+                opacity: card.showDefault ? 1 : 0
+                enabled: card.showDefault
                 spacing: Kirigami.Units.smallSpacing
 
                 QQC2.Label {
                     Layout.fillWidth: true
                     font: Kirigami.Theme.smallFont
                     wrapMode: Text.Wrap
+                    Accessible.ignored: !card.showDefault
                     text: i18nd("org.ro.plasmasetup", "Default: %1",
                                 (card.revision, Apps.RoAppsUtil.name(Apps.RoAppsUtil.defaultApp(card.category))))
                 }
 
                 QQC2.Button {
                     flat: true
+                    Accessible.ignored: !card.showDefault
                     text: i18ndc("org.ro.plasmasetup", "@action:button choose another default application", "Change")
                     onClicked: Apps.RoAppsUtil.cycleDefault(card.category)
                 }
