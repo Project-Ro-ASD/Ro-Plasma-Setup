@@ -282,6 +282,24 @@ class PatchTests(unittest.TestCase):
                     self.assertIn(head, pot)
                     self.assertRegex(po, re.escape(head) + r'(msgid_plural "[^"]+"\n)?msgstr(\[0\])? "[^"]+"')
 
+    def test_login_screen_user_action(self):
+        # #12: Finish preselects the new account on the login screen
+        ro = ROOT / "ro/plasma-setup"
+        action = "org.kde.plasmasetup.setloginscreenuser"
+        self.assertIn(f"[{action}]", (ro / "src/auth/org.kde.plasmasetup.actions").read_text(encoding="utf-8"))
+        self.assertIn(f'"{action}"', (ro / "files/plasma-setup-polkit.rules").read_text(encoding="utf-8"))
+        helper = (ro / "src/auth/authhelper.cpp").read_text(encoding="utf-8")
+        body = helper[helper.index("PlasmaSetupAuthHelper::setloginscreenuser"):helper.index("UserInfo PlasmaSetupAuthHelper::getUserInfo")]
+        # Writes as the plasmalogin user, never as root, and only for an existing regular user
+        self.assertIn("PrivilegeGuard guard(greeterInfo);", body)
+        self.assertIn("getUserInfo(", body)
+        # The login screen language is not touched: it follows localed (#20 not reproducible)
+        self.assertNotIn("plasma-localerc", helper)
+        util = (ro / "src/initialstartutil.cpp").read_text(encoding="utf-8")
+        finish = util[util.index("void InitialStartUtil::finish()"):]
+        self.assertLess(finish.index("doUserCreationSteps();"), finish.index("setLoginScreenUser();"))
+        self.assertLess(finish.index("setLoginScreenUser();"), finish.index("createCompletionFlag();"))
+
     def test_no_ai_attribution_in_tracked_files(self):
         proc = subprocess.run(
             ["git", "ls-files", "-z", "--", "ro", "modules", "patches", "packaging", "style"],

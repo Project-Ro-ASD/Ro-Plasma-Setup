@@ -35,6 +35,7 @@ Patch2007:      0007-ro-time-page.patch
 Patch2008:      0008-ro-prepare-page.patch
 Patch2009:      0009-ro-turkish-catalog.patch
 Patch2010:      0010-ro-apps-util.patch
+Patch2011:      0011-ro-login-screen-user.patch
 
 # Ro-ASD control style, installed outside the plasma-setup QML module
 Source10:       qmldir
