@@ -59,6 +59,8 @@ PlasmaSetupComponents.SetupModule {
             ScrollView {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+                // Ro: fills the page; the list's own length must not make the page taller
+                Layout.preferredHeight: Kirigami.Units.gridUnit * 14
 
                 Component.onCompleted: {
                     if (background) {

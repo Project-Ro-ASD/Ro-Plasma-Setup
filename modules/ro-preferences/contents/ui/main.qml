@@ -19,6 +19,8 @@ PlasmaSetupComponents.SetupModule {
     // Without the Ro-Store catalog there is nothing to offer: the page stays out of the wizard
     available: Apps.RoAppsUtil.available
     nextEnabled: true
+    // The wizard gives the page the width for three cards in a row
+    readonly property bool roWidePage: true
 
     // Order and wording are the page's; the applications in each category come from the catalog
     readonly property var categories: [
@@ -99,12 +101,18 @@ PlasmaSetupComponents.SetupModule {
             QQC2.Label {
                 id: hint
                 objectName: "ro-preferences-hint"
-                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignHCenter
+                Layout.maximumWidth: column.width
                 text: i18nd("org.ro.plasmasetup",
                             "These are our first suggestions. If what you are looking for is not here, you can find and install it in the Software Store.")
                 wrapMode: Text.Wrap
                 horizontalAlignment: Text.AlignHCenter
-                opacity: 0.8
+                // The sun can stand behind this line; keep it readable
+                padding: Kirigami.Units.smallSpacing
+                background: Rectangle {
+                    radius: Kirigami.Units.cornerRadius
+                    color: Qt.alpha(Kirigami.Theme.backgroundColor, 0.6)
+                }
             }
         }
     }
@@ -166,59 +174,51 @@ PlasmaSetupComponents.SetupModule {
                 }
             }
 
-            // What will happen in this category: the default, a removal, or how many are installed
-            // Space for two lines of notes and the default row is kept even when they are empty,
-            // so ticking a box never changes the card's height and the page does not jump
+            // What will happen in this category: the default, a removal, or how many are installed.
+            // Room for three small lines is kept even when it is empty, so ticking a box never
+            // changes the card's height and the page does not jump
             FontMetrics {
                 id: smallMetrics
                 font: Kirigami.Theme.smallFont
             }
 
-            QQC2.Label {
-                Layout.fillWidth: true
-                Layout.topMargin: Kirigami.Units.smallSpacing
-                Layout.minimumHeight: smallMetrics.height * 2
-                verticalAlignment: Text.AlignTop
-                font: Kirigami.Theme.smallFont
-                wrapMode: Text.Wrap
-                maximumLineCount: 2
-                elide: Text.ElideRight
-                text: {
-                    if (card.replaced.length > 0) {
-                        return i18nd("org.ro.plasmasetup", "%1 is removed once your choice is installed.",
-                                     Apps.RoAppsUtil.name(card.replaced));
-                    }
-                    if (card.preinstalled.length > 0 && card.chosen === 0) {
-                        return i18nd("org.ro.plasmasetup", "Nothing ticked: %1 stays.",
-                                     Apps.RoAppsUtil.name(card.preinstalled));
-                    }
-                    if (card.preinstalled.length === 0 && card.chosen > 0) {
-                        return i18ndp("org.ro.plasmasetup", "%1 application will be installed.",
-                                      "%1 applications will be installed.", card.chosen);
-                    }
-                    return "";
-                }
-            }
-
             RowLayout {
                 Layout.fillWidth: true
-                // Hidden by opacity, not visibility: the row keeps its space
-                opacity: card.showDefault ? 1 : 0
-                enabled: card.showDefault
+                Layout.minimumHeight: Math.max(smallMetrics.height * 3, changeButton.implicitHeight)
+                Layout.maximumHeight: Layout.minimumHeight
                 spacing: Kirigami.Units.smallSpacing
 
                 QQC2.Label {
                     Layout.fillWidth: true
+                    Layout.alignment: Qt.AlignVCenter
                     font: Kirigami.Theme.smallFont
                     wrapMode: Text.Wrap
-                    Accessible.ignored: !card.showDefault
-                    text: i18nd("org.ro.plasmasetup", "Default: %1",
-                                (card.revision, Apps.RoAppsUtil.name(Apps.RoAppsUtil.defaultApp(card.category))))
+                    maximumLineCount: 3
+                    elide: Text.ElideRight
+                    text: {
+                        const lines = [];
+                        if (card.showDefault) {
+                            lines.push(i18nd("org.ro.plasmasetup", "Default: %1",
+                                             (card.revision, Apps.RoAppsUtil.name(Apps.RoAppsUtil.defaultApp(card.category)))));
+                        }
+                        if (card.replaced.length > 0) {
+                            lines.push(i18nd("org.ro.plasmasetup", "%1 is removed once your choice is installed.",
+                                             Apps.RoAppsUtil.name(card.replaced)));
+                        } else if (card.preinstalled.length > 0 && card.chosen === 0) {
+                            lines.push(i18nd("org.ro.plasmasetup", "Nothing ticked: %1 stays.",
+                                             Apps.RoAppsUtil.name(card.preinstalled)));
+                        } else if (card.preinstalled.length === 0 && card.chosen > 0) {
+                            lines.push(i18ndp("org.ro.plasmasetup", "%1 application will be installed.",
+                                              "%1 applications will be installed.", card.chosen));
+                        }
+                        return lines.join("\n");
+                    }
                 }
 
                 QQC2.Button {
+                    id: changeButton
+                    visible: card.showDefault
                     flat: true
-                    Accessible.ignored: !card.showDefault
                     text: i18ndc("org.ro.plasmasetup", "@action:button choose another default application", "Change")
                     onClicked: Apps.RoAppsUtil.cycleDefault(card.category)
                 }
@@ -253,7 +253,7 @@ PlasmaSetupComponents.SetupModule {
         padding: Kirigami.Units.smallSpacing
         leftPadding: Kirigami.Units.smallSpacing * 2
         rightPadding: Kirigami.Units.smallSpacing * 2
-        opacity: enabled ? 1 : 0.6
+        opacity: enabled ? 1 : 0.75
 
         background: Rectangle {
             radius: Kirigami.Units.cornerRadius * 2
@@ -291,7 +291,7 @@ PlasmaSetupComponents.SetupModule {
                     elide: Text.ElideRight
                     color: choice.source === "installed" ? Kirigami.Theme.positiveTextColor
                          : choice.source === "soon" ? Kirigami.Theme.neutralTextColor
-                         : Kirigami.Theme.disabledTextColor
+                         : Qt.alpha(Kirigami.Theme.textColor, 0.75)
                     text: choice.source === "installed" ? i18ndc("org.ro.plasmasetup", "@info:status application is preinstalled", "Installed")
                         : choice.source === "soon" ? i18ndc("org.ro.plasmasetup", "@info:status application not yet available", "Coming soon")
                         : choice.source === "rpm" ? "RPM" : "Flatpak"

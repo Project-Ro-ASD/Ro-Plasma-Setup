@@ -264,7 +264,9 @@ PlasmaSetupComponents.SetupModule {
 
             RowLayout {
                 Layout.fillWidth: true
-                implicitHeight: mainColumn.height - titleLabel.height - searchField.height - Kirigami.Units.smallSpacing
+                // Ro: fills the page; the lists' own length must not make the page taller
+                Layout.fillHeight: true
+                Layout.preferredHeight: Kirigami.Units.gridUnit * 14
 
                 ScrollView {
                     clip: true

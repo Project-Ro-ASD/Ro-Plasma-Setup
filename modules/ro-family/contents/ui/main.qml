@@ -15,6 +15,8 @@ PlasmaSetupComponents.SetupModule {
 
     available: true
     nextEnabled: true
+    // The wizard gives the page the width for four tiles in a row
+    readonly property bool roWidePage: true
 
     // Shown in this order. Names follow the system language (no "Ro" suffix); icons come from
     // the installed packages through the icon theme.
@@ -61,8 +63,8 @@ PlasmaSetupComponents.SetupModule {
             id: column
             objectName: "ro-family-column"
             anchors.horizontalCenter: parent.horizontalCenter
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: -parent.height * 0.04
+            // Centred when it fits; from the top when it is taller, so the wizard scrolls it
+            y: Math.max(0, (parent.height - implicitHeight) / 2)
             width: Math.min(parent.width, Kirigami.Units.gridUnit * 50)
             spacing: Kirigami.Units.largeSpacing
 
@@ -104,13 +106,19 @@ PlasmaSetupComponents.SetupModule {
             QQC2.Label {
                 id: hint
                 objectName: "ro-family-hint"
-                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignHCenter
+                Layout.maximumWidth: column.width
                 Layout.topMargin: Kirigami.Units.largeSpacing
                 text: i18nd("org.ro.plasmasetup",
                             "You will find all of them in the application menu.")
                 wrapMode: Text.Wrap
                 horizontalAlignment: Text.AlignHCenter
-                opacity: 0.8
+                // The sun can stand behind this line; keep it readable
+                padding: Kirigami.Units.smallSpacing
+                background: Rectangle {
+                    radius: Kirigami.Units.cornerRadius
+                    color: Qt.alpha(Kirigami.Theme.backgroundColor, 0.6)
+                }
             }
         }
     }
