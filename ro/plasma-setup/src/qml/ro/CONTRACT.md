@@ -94,8 +94,13 @@ after the fade. Reduced motion: hide content, emit `done()` at once.
 ## Wizard.qml hook (patch 0001) and LandingComponent.qml (patch 0002)
 
 Wizard: page background transparent; one `RoBackdrop` at the bottom; the card
-(`overlaySteps`) transparent, square, no clip, 0.12·height above centre; Ro heading
-(Inter DemiBold, 3 % of height); page area fixed at 50 % of height, top-aligned;
+(`overlaySteps`) transparent, square, no clip, from the top edge down to the footer; Ro
+heading (Inter DemiBold, 3 % of height); the page area is all the height above the footer.
+A page is at least 50 % of the height (26 grid units on small screens) and as tall as its
+`contentItem.implicitHeight`; what does not fit above the footer scrolls, with a scroll bar
+and a down arrow. A page is 40 % of the width (at least 34 grid units); a module with
+`readonly property bool roWidePage: true` gets up to 64 grid units. Pages whose list fills
+the height give it a small `Layout.preferredHeight`, or the list's length makes the page tall;
 upstream `stepFooter` hidden, `RoNavFooter` used instead; step slide 850 ms
 InOutCubic; Finish → `RoExit.start()`, `onDone` → `finishFinalPage()`.
 

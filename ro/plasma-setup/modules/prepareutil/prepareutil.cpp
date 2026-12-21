@@ -31,7 +31,8 @@ QString lookAndFeel(bool dark)
     if (!QStandardPaths::locate(QStandardPaths::GenericDataLocation, u"plasma/look-and-feel/"_s + ro + u"/metadata.json"_s).isEmpty()) {
         return ro;
     }
-    return dark ? u"org.fedoraproject.fedoradark.desktop"_s : u"org.fedoraproject.fedora.desktop"_s;
+    // ro-theme is required, so this is only a safety net: Breeze ships with plasma-workspace
+    return dark ? u"org.kde.breezedark.desktop"_s : u"org.kde.breeze.desktop"_s;
 }
 }
 

@@ -391,7 +391,7 @@ diff -u a/modules/prepareutil/prepareutil.cpp b/modules/prepareutil/prepareutil.
  // SPDX-License-Identifier: GPL-2.0-or-later
  
  #include "prepareutil.h"
-@@ -8,16 +9,41 @@
+@@ -8,16 +9,42 @@
  #include <KScreen/Output>
  #include <KScreen/SetConfigOperation>
  
@@ -417,7 +417,8 @@ diff -u a/modules/prepareutil/prepareutil.cpp b/modules/prepareutil/prepareutil.
 +    if (!QStandardPaths::locate(QStandardPaths::GenericDataLocation, u"plasma/look-and-feel/"_s + ro + u"/metadata.json"_s).isEmpty()) {
 +        return ro;
 +    }
-+    return dark ? u"org.fedoraproject.fedoradark.desktop"_s : u"org.fedoraproject.fedora.desktop"_s;
++    // ro-theme is required, so this is only a safety net: Breeze ships with plasma-workspace
++    return dark ? u"org.kde.breezedark.desktop"_s : u"org.kde.breeze.desktop"_s;
 +}
 +}
 +
@@ -433,7 +434,7 @@ diff -u a/modules/prepareutil/prepareutil.cpp b/modules/prepareutil/prepareutil.
      connect(new KScreen::GetConfigOperation(), &KScreen::GetConfigOperation::finished, this, [this](auto *op) {
          m_config = qobject_cast<KScreen::GetConfigOperation *>(op)->config();
  
-@@ -36,7 +62,8 @@
+@@ -36,7 +63,8 @@
      });
  
      // set property initially
@@ -443,7 +444,7 @@ diff -u a/modules/prepareutil/prepareutil.cpp b/modules/prepareutil/prepareutil.
  }
  
  int PrepareUtil::scaling() const
-@@ -50,21 +77,34 @@
+@@ -50,21 +78,34 @@
          return;
      }
  
@@ -485,7 +486,7 @@ diff -u a/modules/prepareutil/prepareutil.cpp b/modules/prepareutil/prepareutil.
  }
  
  QStringList PrepareUtil::scalingOptions()
-@@ -92,14 +132,75 @@
+@@ -92,14 +133,75 @@
  void PrepareUtil::setUsingDarkTheme(bool usingDarkTheme)
  {
      // use plasma-apply-lookandfeel since it has logic for notifying the shell of changes

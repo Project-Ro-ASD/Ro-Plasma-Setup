@@ -1,7 +1,13 @@
 diff -u a/modules/language/contents/ui/main.qml b/modules/language/contents/ui/main.qml
 --- a/modules/language/contents/ui/main.qml
 +++ b/modules/language/contents/ui/main.qml
-@@ -63,6 +63,7 @@
+@@ -59,10 +59,13 @@
+             ScrollView {
+                 Layout.fillWidth: true
+                 Layout.fillHeight: true
++                // Ro: fills the page; the list's own length must not make the page taller
++                Layout.preferredHeight: Kirigami.Units.gridUnit * 14
+ 
                  Component.onCompleted: {
                      if (background) {
                          background.visible = true;
@@ -9,7 +15,7 @@ diff -u a/modules/language/contents/ui/main.qml b/modules/language/contents/ui/m
                      }
                  }
  
-@@ -117,7 +118,8 @@
+@@ -117,7 +120,8 @@
                          // Scroll to the current language when the view is ready
                          Qt.callLater(() => {
                              if (Language.LanguageUtil.currentLanguage) {
@@ -124,7 +130,18 @@ diff -u a/modules/keyboard/contents/ui/main.qml b/modules/keyboard/contents/ui/m
      contentItem: ColumnLayout {
          id: mainColumn
  
-@@ -209,6 +275,7 @@
+@@ -198,7 +264,9 @@
+ 
+             RowLayout {
+                 Layout.fillWidth: true
+-                implicitHeight: mainColumn.height - titleLabel.height - searchField.height - Kirigami.Units.smallSpacing
++                // Ro: fills the page; the lists' own length must not make the page taller
++                Layout.fillHeight: true
++                Layout.preferredHeight: Kirigami.Units.gridUnit * 14
+ 
+                 ScrollView {
+                     clip: true
+@@ -209,6 +277,7 @@
                      Component.onCompleted: {
                          if (background) {
                              background.visible = true;
@@ -132,7 +149,7 @@ diff -u a/modules/keyboard/contents/ui/main.qml b/modules/keyboard/contents/ui/m
                          }
                      }
  
-@@ -234,13 +301,19 @@
+@@ -234,13 +303,19 @@
                      Component.onCompleted: {
                          if (background) {
                              background.visible = true;
@@ -165,7 +182,14 @@ diff -u a/modules/wifi/contents/ui/main.qml b/modules/wifi/contents/ui/main.qml
                      }
                  }
  
-@@ -130,6 +131,7 @@
+@@ -125,11 +126,14 @@
+             ScrollView {
+                 Layout.fillWidth: true
+                 Layout.fillHeight: true
++                // Ro: fills the page; the list's own length must not make the page taller
++                Layout.preferredHeight: Kirigami.Units.gridUnit * 14
+                 visible: enabledConnections.wirelessEnabled
+ 
                  Component.onCompleted: {
                      if (background) {
                          background.visible = true;

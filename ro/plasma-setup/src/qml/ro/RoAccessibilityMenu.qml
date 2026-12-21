@@ -81,6 +81,7 @@ Item {
         parent: button
         x: Math.round((button.width - width) / 2)
         y: -height - Kirigami.Units.smallSpacing
+        margins: Kirigami.Units.gridUnit // stay inside the window near its edge
         width: Kirigami.Units.gridUnit * 16
         padding: Kirigami.Units.largeSpacing
         modal: false

@@ -20,6 +20,8 @@ PlasmaSetupComponents.SetupModule {
 
     available: true
     nextEnabled: true
+    // The wizard gives the page the width for two cards side by side
+    readonly property bool roWidePage: true
 
     // The other pages are built at startup; the summary is read again each time this page shows
     property int shown: 0

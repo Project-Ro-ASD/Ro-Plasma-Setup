@@ -25,7 +25,7 @@ diff -u a/src/CMakeLists.txt b/src/CMakeLists.txt
 diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
 --- a/src/qml/Wizard.qml
 +++ b/src/qml/Wizard.qml
-@@ -34,6 +34,16 @@
+@@ -34,6 +34,20 @@
  
      readonly property bool onFinalPage: currentIndex === (stepCount - 1)
  
@@ -39,10 +39,14 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
 +        : false
 +    readonly property real roFontScale: roLargeText ? 1.25 : 1.0
 +
++    // Ro: keep the focused control in view when the page scrolls (keyboard use)
++    readonly property Item roFocusItem: Window.activeFocusItem
++    onRoFocusItemChanged: pageScroll.showItem(roFocusItem)
++
      // step animation
      // manually doing the animation is more performant and less glitchy with window resize than a SwipeView
      property real previousStepItemX: 0
-@@ -42,8 +52,8 @@
+@@ -42,8 +56,8 @@
  
      NumberAnimation on previousStepItemX {
          id: previousStepAnim
@@ -53,7 +57,7 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
          onFinished: {
              if (root.previousStepItemX != 0) {
                  root.previousStepItem.visible = false;
-@@ -53,14 +63,14 @@
+@@ -53,14 +67,14 @@
  
      NumberAnimation on currentStepItemX {
          id: currentStepAnim
@@ -72,7 +76,7 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
          onFinished: {
              if (root.nextStepItemX != 0) {
                  root.nextStepItem.visible = false;
-@@ -74,7 +84,11 @@
+@@ -74,7 +88,11 @@
      }
  
      function activateLanding(): void {
@@ -85,7 +89,7 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
      }
  
      function finishFinalPage(): void {
-@@ -108,7 +122,7 @@
+@@ -108,7 +126,7 @@
          currentIndex++;
  
          if (root.onFinalPage) {
@@ -94,7 +98,7 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
          }
  
          stepHeading.changeText(currentStepItem.name);
-@@ -148,6 +162,29 @@
+@@ -148,6 +166,32 @@
          }
      }
  
@@ -108,7 +112,7 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
 +        // bottom on the final page (dark: sunrise, light: sunset). Never driven by page content,
 +        // so there is no jump when a long page appears.
 +        hillDrop: 0.24 * progress
-+        contentBottom: root.showingLanding ? -1 : roMeasure.contentBottom(root.currentIndex)
++        contentBottom: root.showingLanding ? -1 : Math.min(roFooter.y, roMeasure.contentBottom(root.currentIndex))
 +    }
 +
 +    RoMeasure {
@@ -118,13 +122,16 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
 +        viewHeight: root.height
 +    }
 +    // Ro: measure a page once it is the visible step (layout settled on the next frame)
-+    onCurrentIndexChanged: Qt.callLater(() => roMeasure.measure(root.currentIndex))
++    onCurrentIndexChanged: {
++        pageScroll.scrollTo(0);
++        Qt.callLater(() => roMeasure.measure(root.currentIndex));
++    }
 +    onShowingLandingChanged: Qt.callLater(() => roMeasure.measure(root.currentIndex))
 +
      LandingComponent {
          id: landingComponent
          anchors.fill: parent
-@@ -165,6 +202,17 @@
+@@ -165,6 +209,17 @@
  
              activatePage(root.currentStepItem);
          }
@@ -142,7 +149,7 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
      }
  
      PagesModel {
-@@ -201,14 +249,14 @@
+@@ -201,14 +256,14 @@
  
          Behavior on opacity {
              NumberAnimation {
@@ -159,31 +166,38 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
                  easing.type: Easing.OutExpo
              }
          }
-@@ -223,10 +271,11 @@
+@@ -223,27 +278,21 @@
              Kirigami.Theme.inherit: false
              Kirigami.Theme.colorSet: Kirigami.Theme.Window
  
 -            color: Kirigami.Theme.backgroundColor
 -            clip: true
+-
+-            radius: Kirigami.Settings.isMobile ? 0 : Kirigami.Units.cornerRadius
+-
+-            anchors {
+-                // On mobile, behave like a full-height page (no floating card)
+-                fill: Kirigami.Settings.isMobile ? parent : undefined
+-
+-                topMargin: 0
+-
+-                // Only center the floating card on desktop
+-                centerIn: Kirigami.Settings.isMobile ? undefined : parent
+-            }
+-
+-            width: Kirigami.Settings.isMobile ? undefined : parent.width * 0.4
+-            height: Kirigami.Settings.isMobile ? undefined : parent.height * 0.7
 +            // Ro: no card; the steps float over the scene, slides are not cut at the card edge
 +            color: "transparent"
 +            clip: false
- 
--            radius: Kirigami.Settings.isMobile ? 0 : Kirigami.Units.cornerRadius
++
 +            radius: 0
- 
-             anchors {
-                 // On mobile, behave like a full-height page (no floating card)
-@@ -236,6 +285,8 @@
- 
-                 // Only center the floating card on desktop
-                 centerIn: Kirigami.Settings.isMobile ? undefined : parent
-+                // Ro: content sits above the centre, the hills keep the lower part
-+                verticalCenterOffset: Kirigami.Settings.isMobile ? 0 : -stepsComponent.height * 0.12
-             }
- 
-             width: Kirigami.Settings.isMobile ? undefined : parent.width * 0.4
-@@ -243,7 +294,7 @@
++
++            // Ro: everything between the top edge and the footer; each page takes the width it
++            // needs (PageDelegate), so a long page is not cut while the screen has free space
++            y: parent.height * 0.03
++            width: parent.width
++            height: parent.height - y - roFooter.height
  
              Behavior on height {
                  NumberAnimation {
@@ -192,7 +206,7 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
                      easing.type: Easing.InOutQuad
                  }
              }
-@@ -259,11 +310,15 @@
+@@ -259,11 +308,15 @@
                      id: stepHeading
                      opacity: 0
                      horizontalAlignment: Text.AlignHCenter
@@ -210,7 +224,7 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
  
                      property string toText
  
-@@ -274,7 +329,7 @@
+@@ -274,7 +327,7 @@
  
                      NumberAnimation on opacity {
                          id: toHidden
@@ -219,7 +233,7 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
                          to: 0
                          onFinished: {
                              stepHeading.text = stepHeading.toText;
-@@ -284,27 +339,52 @@
+@@ -284,27 +337,88 @@
  
                      NumberAnimation on opacity {
                          id: toShown
@@ -230,15 +244,48 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
                  }
  
 -                Item {
-+                // Ro: fixed page area, content close to the heading. With large text the page
-+                // area grows inside a ScrollView instead of the window.
++                // Ro: the page area is all the height above the footer. A page keeps its place
++                // near the heading and grows down as far as its content needs; only what does
++                // not fit even then scrolls, with a scroll bar and an arrow that show it.
 +                ScrollView {
 +                    id: pageScroll
 +
++                    readonly property real pageBase: Math.min(availableHeight,
++                        Math.max(root.height * 0.5 * root.roFontScale, Kirigami.Units.gridUnit * 26))
++                    readonly property real maxScroll: Math.max(0, contentHeight - availableHeight)
++                    readonly property bool scrollable: maxScroll > 1
++                    readonly property real position: (contentItem as Flickable)?.contentY ?? 0
++
++                    function scrollTo(y: real): void {
++                        const flickable = contentItem as Flickable;
++                        if (flickable) {
++                            flickable.contentY = Math.max(0, Math.min(maxScroll, y));
++                        }
++                    }
++
++                    function showItem(target: Item): void {
++                        if (!target || !scrollable) {
++                            return;
++                        }
++                        let parentItem = target.parent;
++                        while (parentItem && parentItem !== pageArea) {
++                            parentItem = parentItem.parent;
++                        }
++                        if (!parentItem) {
++                            return;
++                        }
++                        const margin = Kirigami.Units.gridUnit;
++                        const top = target.mapToItem(pageArea, 0, 0).y - margin;
++                        const bottom = top + target.height + 2 * margin;
++                        if (top < position) {
++                            scrollTo(top);
++                        } else if (bottom > position + availableHeight) {
++                            scrollTo(bottom - availableHeight);
++                        }
++                    }
++
                      Layout.fillWidth: true
--                    Layout.fillHeight: true
-+                    Layout.preferredHeight: root.height * 0.5
-+                    Layout.alignment: Qt.AlignTop
+                     Layout.fillHeight: true
 +                    Layout.topMargin: root.height * 0.02
 +
 +                    contentWidth: availableWidth
@@ -246,7 +293,14 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
 +                    clip: true
 +
 +                    ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
-+                    ScrollBar.vertical.policy: root.roLargeText ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff
++                    // Next to the page, not at the far edge of the screen
++                    ScrollBar.vertical: ScrollBar {
++                        parent: pageScroll
++                        x: Math.min(pageScroll.width - width,
++                                    (pageScroll.width + (root.currentStepItem?.width ?? 0)) / 2)
++                        height: pageScroll.height
++                        policy: pageScroll.scrollable ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
++                    }
  
 -                    // setup steps
 -                    Repeater {
@@ -257,7 +311,7 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
 +                    Item {
 +                        id: pageArea
 +                        width: pageScroll.availableWidth
-+                        height: root.height * 0.5 * root.roFontScale
++                        height: Math.max(pageScroll.availableHeight, root.currentStepItem?.height ?? 0)
 +
 +                        // setup steps
 +                        Repeater {
@@ -269,11 +323,6 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
                      }
                  }
  
-+                // Ro: room left for the hills; the footer lives in the screen corners (RoNavFooter)
-+                Item {
-+                    Layout.fillHeight: true
-+                }
-+
                  // bottom footer
                  RowLayout {
                      id: stepFooter
@@ -281,10 +330,45 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
  
                      Layout.fillWidth: true
                      Layout.alignment: Qt.AlignBottom
-@@ -369,6 +449,45 @@
+@@ -369,6 +483,80 @@
          }
      }
  
++    // Ro: "there is more below", shown until the page is scrolled to its end
++    Rectangle {
++        readonly property bool shown: pageScroll.scrollable && !root.showingLanding
++            && pageScroll.position < pageScroll.maxScroll - 1
++
++        anchors.horizontalCenter: parent.horizontalCenter
++        anchors.bottom: roFooter.top
++        anchors.bottomMargin: -height / 2
++        width: Kirigami.Units.gridUnit * 2
++        height: width
++        radius: width / 2
++        color: Kirigami.Theme.backgroundColor
++        border.width: 1
++        border.color: Qt.alpha(Kirigami.Theme.textColor, 0.3)
++        visible: opacity > 0
++        opacity: shown ? 1 : 0
++
++        Behavior on opacity {
++            NumberAnimation {
++                duration: root.roReducedMotion ? 0 : Kirigami.Units.longDuration
++            }
++        }
++
++        Kirigami.Icon {
++            anchors.centerIn: parent
++            width: Kirigami.Units.iconSizes.small
++            height: width
++            source: "arrow-down-symbolic"
++        }
++
++        TapHandler {
++            onTapped: pageScroll.scrollTo(pageScroll.position + pageScroll.availableHeight * 0.8)
++        }
++    }
++
 +    // Ro: Back / Next / Finish in the screen corners
 +    RoNavFooter {
 +        id: roFooter
@@ -327,7 +411,7 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
      /*!
      * Delegate that represents each page in the wizard.
      */
-@@ -397,12 +516,15 @@
+@@ -397,12 +585,15 @@
              )
          }
  
@@ -344,10 +428,28 @@ diff -u a/src/qml/Wizard.qml b/src/qml/Wizard.qml
          transform: Translate {
              x: {
                  if (item.index === root.currentIndex - 1) {
+@@ -416,8 +607,15 @@
+             }
+         }
+ 
+-        width: parent.width
+-        height: parent.height
++        // Ro: a page that lays out cards side by side sets roWidePage on its module
++        readonly property bool wide: item.module?.roWidePage ?? false // qmllint disable missing-property
++        width: Math.min(parent.width - 2 * Kirigami.Units.gridUnit,
++                        item.wide ? Kirigami.Units.gridUnit * 64
++                                  : Math.max(root.width * 0.4, Kirigami.Units.gridUnit * 34))
++        x: (parent.width - width) / 2
++        // Ro: as tall as the content; pages with a list give it a small preferred height
++        height: Math.max(pageScroll.pageBase,
++                         (item.contentItem?.implicitHeight ?? 0) + item.topPadding + item.bottomPadding)
+ 
+         function updateRootItems(): void {
+             if (index === root.currentIndex) {
 diff -u a/src/qml/ro/RoAccessibilityMenu.qml b/src/qml/ro/RoAccessibilityMenu.qml
 --- /dev/null
 +++ b/src/qml/ro/RoAccessibilityMenu.qml
-@@ -0,0 +1,171 @@
+@@ -0,0 +1,172 @@
 +// SPDX-FileCopyrightText: Project Ro-ASD
 +// SPDX-License-Identifier: GPL-2.0-or-later
 +
@@ -431,6 +533,7 @@ diff -u a/src/qml/ro/RoAccessibilityMenu.qml b/src/qml/ro/RoAccessibilityMenu.qm
 +        parent: button
 +        x: Math.round((button.width - width) / 2)
 +        y: -height - Kirigami.Units.smallSpacing
++        margins: Kirigami.Units.gridUnit // stay inside the window near its edge
 +        width: Kirigami.Units.gridUnit * 16
 +        padding: Kirigami.Units.largeSpacing
 +        modal: false

@@ -44,6 +44,10 @@ Kirigami.Page {
         : false
     readonly property real roFontScale: roLargeText ? 1.25 : 1.0
 
+    // Ro: keep the focused control in view when the page scrolls (keyboard use)
+    readonly property Item roFocusItem: Window.activeFocusItem
+    onRoFocusItemChanged: pageScroll.showItem(roFocusItem)
+
     // step animation
     // manually doing the animation is more performant and less glitchy with window resize than a SwipeView
     property real previousStepItemX: 0
@@ -172,7 +176,7 @@ Kirigami.Page {
         // bottom on the final page (dark: sunrise, light: sunset). Never driven by page content,
         // so there is no jump when a long page appears.
         hillDrop: 0.24 * progress
-        contentBottom: root.showingLanding ? -1 : roMeasure.contentBottom(root.currentIndex)
+        contentBottom: root.showingLanding ? -1 : Math.min(roFooter.y, roMeasure.contentBottom(root.currentIndex))
     }
 
     RoMeasure {
@@ -182,7 +186,10 @@ Kirigami.Page {
         viewHeight: root.height
     }
     // Ro: measure a page once it is the visible step (layout settled on the next frame)
-    onCurrentIndexChanged: Qt.callLater(() => roMeasure.measure(root.currentIndex))
+    onCurrentIndexChanged: {
+        pageScroll.scrollTo(0);
+        Qt.callLater(() => roMeasure.measure(root.currentIndex));
+    }
     onShowingLandingChanged: Qt.callLater(() => roMeasure.measure(root.currentIndex))
 
     LandingComponent {
@@ -277,20 +284,11 @@ Kirigami.Page {
 
             radius: 0
 
-            anchors {
-                // On mobile, behave like a full-height page (no floating card)
-                fill: Kirigami.Settings.isMobile ? parent : undefined
-
-                topMargin: 0
-
-                // Only center the floating card on desktop
-                centerIn: Kirigami.Settings.isMobile ? undefined : parent
-                // Ro: content sits above the centre, the hills keep the lower part
-                verticalCenterOffset: Kirigami.Settings.isMobile ? 0 : -stepsComponent.height * 0.12
-            }
-
-            width: Kirigami.Settings.isMobile ? undefined : parent.width * 0.4
-            height: Kirigami.Settings.isMobile ? undefined : parent.height * 0.7
+            // Ro: everything between the top edge and the footer; each page takes the width it
+            // needs (PageDelegate), so a long page is not cut while the screen has free space
+            y: parent.height * 0.03
+            width: parent.width
+            height: parent.height - y - roFooter.height
 
             Behavior on height {
                 NumberAnimation {
@@ -344,14 +342,48 @@ Kirigami.Page {
                     }
                 }
 
-                // Ro: fixed page area, content close to the heading. With large text the page
-                // area grows inside a ScrollView instead of the window.
+                // Ro: the page area is all the height above the footer. A page keeps its place
+                // near the heading and grows down as far as its content needs; only what does
+                // not fit even then scrolls, with a scroll bar and an arrow that show it.
                 ScrollView {
                     id: pageScroll
 
+                    readonly property real pageBase: Math.min(availableHeight,
+                        Math.max(root.height * 0.5 * root.roFontScale, Kirigami.Units.gridUnit * 26))
+                    readonly property real maxScroll: Math.max(0, contentHeight - availableHeight)
+                    readonly property bool scrollable: maxScroll > 1
+                    readonly property real position: (contentItem as Flickable)?.contentY ?? 0
+
+                    function scrollTo(y: real): void {
+                        const flickable = contentItem as Flickable;
+                        if (flickable) {
+                            flickable.contentY = Math.max(0, Math.min(maxScroll, y));
+                        }
+                    }
+
+                    function showItem(target: Item): void {
+                        if (!target || !scrollable) {
+                            return;
+                        }
+                        let parentItem = target.parent;
+                        while (parentItem && parentItem !== pageArea) {
+                            parentItem = parentItem.parent;
+                        }
+                        if (!parentItem) {
+                            return;
+                        }
+                        const margin = Kirigami.Units.gridUnit;
+                        const top = target.mapToItem(pageArea, 0, 0).y - margin;
+                        const bottom = top + target.height + 2 * margin;
+                        if (top < position) {
+                            scrollTo(top);
+                        } else if (bottom > position + availableHeight) {
+                            scrollTo(bottom - availableHeight);
+                        }
+                    }
+
                     Layout.fillWidth: true
-                    Layout.preferredHeight: root.height * 0.5
-                    Layout.alignment: Qt.AlignTop
+                    Layout.fillHeight: true
                     Layout.topMargin: root.height * 0.02
 
                     contentWidth: availableWidth
@@ -359,12 +391,19 @@ Kirigami.Page {
                     clip: true
 
                     ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
-                    ScrollBar.vertical.policy: root.roLargeText ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff
+                    // Next to the page, not at the far edge of the screen
+                    ScrollBar.vertical: ScrollBar {
+                        parent: pageScroll
+                        x: Math.min(pageScroll.width - width,
+                                    (pageScroll.width + (root.currentStepItem?.width ?? 0)) / 2)
+                        height: pageScroll.height
+                        policy: pageScroll.scrollable ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
+                    }
 
                     Item {
                         id: pageArea
                         width: pageScroll.availableWidth
-                        height: root.height * 0.5 * root.roFontScale
+                        height: Math.max(pageScroll.availableHeight, root.currentStepItem?.height ?? 0)
 
                         // setup steps
                         Repeater {
@@ -374,11 +413,6 @@ Kirigami.Page {
                             Layout.alignment: Qt.AlignHCenter
                         }
                     }
-                }
-
-                // Ro: room left for the hills; the footer lives in the screen corners (RoNavFooter)
-                Item {
-                    Layout.fillHeight: true
                 }
 
                 // bottom footer
@@ -446,6 +480,41 @@ Kirigami.Page {
                     }
                 }
             }
+        }
+    }
+
+    // Ro: "there is more below", shown until the page is scrolled to its end
+    Rectangle {
+        readonly property bool shown: pageScroll.scrollable && !root.showingLanding
+            && pageScroll.position < pageScroll.maxScroll - 1
+
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: roFooter.top
+        anchors.bottomMargin: -height / 2
+        width: Kirigami.Units.gridUnit * 2
+        height: width
+        radius: width / 2
+        color: Kirigami.Theme.backgroundColor
+        border.width: 1
+        border.color: Qt.alpha(Kirigami.Theme.textColor, 0.3)
+        visible: opacity > 0
+        opacity: shown ? 1 : 0
+
+        Behavior on opacity {
+            NumberAnimation {
+                duration: root.roReducedMotion ? 0 : Kirigami.Units.longDuration
+            }
+        }
+
+        Kirigami.Icon {
+            anchors.centerIn: parent
+            width: Kirigami.Units.iconSizes.small
+            height: width
+            source: "arrow-down-symbolic"
+        }
+
+        TapHandler {
+            onTapped: pageScroll.scrollTo(pageScroll.position + pageScroll.availableHeight * 0.8)
         }
     }
 
@@ -538,8 +607,15 @@ Kirigami.Page {
             }
         }
 
-        width: parent.width
-        height: parent.height
+        // Ro: a page that lays out cards side by side sets roWidePage on its module
+        readonly property bool wide: item.module?.roWidePage ?? false // qmllint disable missing-property
+        width: Math.min(parent.width - 2 * Kirigami.Units.gridUnit,
+                        item.wide ? Kirigami.Units.gridUnit * 64
+                                  : Math.max(root.width * 0.4, Kirigami.Units.gridUnit * 34))
+        x: (parent.width - width) / 2
+        // Ro: as tall as the content; pages with a list give it a small preferred height
+        height: Math.max(pageScroll.pageBase,
+                         (item.contentItem?.implicitHeight ?? 0) + item.topPadding + item.bottomPadding)
 
         function updateRootItems(): void {
             if (index === root.currentIndex) {

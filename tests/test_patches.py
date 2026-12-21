@@ -300,6 +300,33 @@ class PatchTests(unittest.TestCase):
         self.assertLess(finish.index("doUserCreationSteps();"), finish.index("setLoginScreenUser();"))
         self.assertLess(finish.index("setLoginScreenUser();"), finish.index("createCompletionFlag();"))
 
+    def test_pages_use_the_free_screen_space(self):
+        # Beta report: pages were cut in a fixed 40 % x 50 % box with the scroll bar switched off
+        ro = ROOT / "ro/plasma-setup"
+        wizard = (ro / "src/qml/Wizard.qml").read_text(encoding="utf-8")
+        self.assertNotRegex(wizard, r"Layout\.preferredHeight:\s*root\.height \* 0\.5")
+        self.assertIn("policy: pageScroll.scrollable ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff", wizard)
+        self.assertIn("item.contentItem?.implicitHeight", wizard)
+        for page in ("ro-family", "ro-preferences", "ro-ready"):
+            with self.subTest(page=page):
+                qml = (ROOT / "modules" / page / "contents/ui/main.qml").read_text(encoding="utf-8")
+                self.assertIn("readonly property bool roWidePage: true", qml)
+                # Centring by anchor pushes the top of a tall page out of reach
+                self.assertNotIn("anchors.verticalCenterOffset", qml)
+        # A list must not set the page height, nor may a page size itself from its own height
+        for page in ("language", "keyboard", "wifi"):
+            with self.subTest(page=page):
+                qml = (ro / "modules" / page / "contents/ui/main.qml").read_text(encoding="utf-8")
+                self.assertIn("Layout.preferredHeight: Kirigami.Units.gridUnit * 14", qml)
+                self.assertNotRegex(qml, r"implicitHeight:\s*mainColumn\.height")
+
+    def test_no_fedora_look_and_feel(self):
+        spec = (ROOT / "packaging/fedora/plasma-setup.spec").read_text(encoding="utf-8")
+        self.assertNotRegex(spec, r"(?m)^(Requires|Recommends):\s*plasma-lookandfeel-fedora")
+        self.assertRegex(spec, r"(?m)^Requires:\s*ro-theme")
+        util = (ROOT / "ro/plasma-setup/modules/prepareutil/prepareutil.cpp").read_text(encoding="utf-8")
+        self.assertNotIn("org.fedoraproject", util)
+
     def test_no_ai_attribution_in_tracked_files(self):
         proc = subprocess.run(
             ["git", "ls-files", "-z", "--", "ro", "modules", "patches", "packaging", "style"],
