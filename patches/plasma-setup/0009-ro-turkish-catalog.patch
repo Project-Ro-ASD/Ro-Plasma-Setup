@@ -13,6 +13,15 @@ diff -u a/po/tr/org.kde.plasmasetup.po b/po/tr/org.kde.plasmasetup.po
  #: modules/cellular/contents/ui/EditProfileDialog.qml:14
  #, kde-format
  msgid "Edit APN"
+@@ -353,7 +358,7 @@
+ #: src/qml/LandingComponent.qml:136
+ #, kde-format
+ msgid "Welcome to<br/><b>Plasma Desktop</b>"
+-msgstr "<b>Plasma Masaüstü</b>’ne<br/>hoş geldiniz"
++msgstr "<b>Ro-ASD</b>’ye<br/>hoş geldiniz"
+ 
+ #: src/qml/LandingComponent.qml:150
+ #, kde-format
 @@ -387,8 +392,6 @@
  #~ msgid "Adjust the size of elements on the screen."
  #~ msgstr "Ekrandaki ögelerin büyüklüğünü ayarlayın."
@@ -203,3 +212,15 @@ diff -u a/po/tr/plasma-setup-time.po b/po/tr/plasma-setup-time.po
 +#: modules/time/contents/ui/main.qml
 +msgid "Search city or country…"
 +msgstr "Şehir veya ülke ara…"
+diff -u a/po/es/org.kde.plasmasetup.po b/po/es/org.kde.plasmasetup.po
+--- a/po/es/org.kde.plasmasetup.po
++++ b/po/es/org.kde.plasmasetup.po
+@@ -356,7 +356,7 @@
+ #: src/qml/LandingComponent.qml:136
+ #, kde-format
+ msgid "Welcome to<br/><b>Plasma Desktop</b>"
+-msgstr "Bienvenido al<br/><b>Escritorio Plasma</b>"
++msgstr "Bienvenido a<br/><b>Ro-ASD</b>"
+ 
+ #: src/qml/LandingComponent.qml:150
+ #, kde-format

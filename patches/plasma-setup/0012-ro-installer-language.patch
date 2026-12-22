@@ -1,0 +1,197 @@
+diff -u a/src/roinstallerhint.h b/src/roinstallerhint.h
+--- /dev/null
++++ b/src/roinstallerhint.h
+@@ -0,0 +1,102 @@
++// SPDX-FileCopyrightText: Project Ro-ASD
++// SPDX-License-Identifier: GPL-2.0-or-later
++
++#pragma once
++
++#include <QByteArray>
++#include <QHash>
++#include <QJsonDocument>
++#include <QJsonObject>
++#include <QStandardPaths>
++#include <QString>
++
++#include <cerrno>
++#include <fcntl.h>
++#include <sys/stat.h>
++#include <unistd.h>
++
++/*
++ * Ro: the language chosen in ro-Installer.
++ *
++ * The installer leaves it in a small root-owned file and does not set the system locale; the
++ * wizard starts in that language and suggests the matching keyboard. It is only a hint: a
++ * missing, damaged or unexpected file, or a language without translations here, gives an empty
++ * answer and the wizard behaves as without it.
++ */
++namespace RoInstallerHint
++{
++inline constexpr char seedPath[] = "/var/lib/ro-asd/firstboot/installer-seed-v1.json";
++
++// The language code in a seed file ("tr", "pt_BR"; English is "en_US"), empty when unusable
++inline QString parse(const QByteArray &json)
++{
++    // The installer's codes -> the codes of the language page
++    static const QHash<QString, QString> languages = {
++        {QStringLiteral("ar"), QStringLiteral("ar")},       {QStringLiteral("de"), QStringLiteral("de")},
++        {QStringLiteral("en"), QStringLiteral("en_US")},    {QStringLiteral("es"), QStringLiteral("es")},
++        {QStringLiteral("fa"), QStringLiteral("fa")},       {QStringLiteral("fr"), QStringLiteral("fr")},
++        {QStringLiteral("it"), QStringLiteral("it")},       {QStringLiteral("ja"), QStringLiteral("ja")},
++        {QStringLiteral("pt_BR"), QStringLiteral("pt_BR")}, {QStringLiteral("ru"), QStringLiteral("ru")},
++        {QStringLiteral("tr"), QStringLiteral("tr")},       {QStringLiteral("zh_CN"), QStringLiteral("zh_CN")},
++    };
++    const QJsonObject seed = QJsonDocument::fromJson(json).object();
++    if (seed.value(QStringLiteral("schema_version")).toInt() != 1) {
++        return {};
++    }
++    return languages.value(seed.value(QStringLiteral("installer_ui_language_hint")).toString());
++}
++
++// Reads a small regular file owned by root; never follows a link and never blocks on a pipe
++inline QByteArray read(const char *path)
++{
++    constexpr qsizetype maxSize = 4096;
++    const int fd = ::open(path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC);
++    if (fd < 0) {
++        return {};
++    }
++    QByteArray data;
++    struct stat info;
++    if (::fstat(fd, &info) == 0 && S_ISREG(info.st_mode) && info.st_uid == 0 && info.st_size > 0 && info.st_size <= maxSize) {
++        data.resize(maxSize + 1);
++        qsizetype used = 0;
++        while (used < data.size()) {
++            const ssize_t count = ::read(fd, data.data() + used, size_t(data.size() - used));
++            if (count < 0 && errno == EINTR) {
++                continue;
++            }
++            if (count <= 0) {
++                break;
++            }
++            used += count;
++        }
++        data.resize(used > maxSize ? 0 : used);
++    }
++    ::close(fd);
++    return data;
++}
++
++// The installer's language when the desktop is translated into it, else empty
++inline QString language()
++{
++    const QString code = parse(read(seedPath));
++    if (code.isEmpty() || code == QLatin1String("en_US")) {
++        return code;
++    }
++    // The same test as the language page's list
++    const QString catalog = QStringLiteral("locale/") + code + QStringLiteral("/LC_MESSAGES/plasmashell.mo");
++    return QStandardPaths::locate(QStandardPaths::GenericDataLocation, catalog).isEmpty() ? QString() : code;
++}
++
++// XKB layout to suggest for a language. Languages written in another script have none: a
++// layout without Latin letters would make the user name and password impossible to type.
++inline QString keyboardLayout(const QString &language)
++{
++    static const QHash<QString, QString> layouts = {
++        {QStringLiteral("de"), QStringLiteral("de")}, {QStringLiteral("es"), QStringLiteral("es")},
++        {QStringLiteral("fr"), QStringLiteral("fr")}, {QStringLiteral("it"), QStringLiteral("it")},
++        {QStringLiteral("ja"), QStringLiteral("jp")}, {QStringLiteral("pt_BR"), QStringLiteral("br")},
++        {QStringLiteral("tr"), QStringLiteral("tr")},
++    };
++    return layouts.value(language);
++}
++}
+diff -u a/src/keyboardutil.cpp b/src/keyboardutil.cpp
+--- a/src/keyboardutil.cpp
++++ b/src/keyboardutil.cpp
+@@ -5,6 +5,7 @@
+ 
+ #include "initialstartutil.h"
+ #include "plasmasetup_debug.h"
++#include "roinstallerhint.h"
+ 
+ #include <KConfig>
+ #include <KConfigGroup>
+@@ -88,6 +89,23 @@
+     applyLayoutAsSystemDefault();
+ }
+ 
++void KeyboardUtil::suggestLayout()
++{
++    if (m_layoutSuggested) {
++        return;
++    }
++    m_layoutSuggested = true;
++
++    const bool systemDefault = m_layoutName.isEmpty() || (m_layoutName == QLatin1String("us") && m_layoutVariant.isEmpty());
++    const QString layout = RoInstallerHint::keyboardLayout(RoInstallerHint::language());
++    if (!systemDefault || layout.isEmpty()) {
++        return;
++    }
++    setLayoutName(layout);
++    setLayoutVariant(QString());
++    applyLayout();
++}
++
+ void KeyboardUtil::applyLayoutForCurrentUser()
+ {
+     auto config = new KConfig(QStringLiteral("kxkbrc"), KConfig::NoGlobals);
+diff -u a/src/keyboardutil.h b/src/keyboardutil.h
+--- a/src/keyboardutil.h
++++ b/src/keyboardutil.h
+@@ -72,6 +72,13 @@
+      */
+     Q_INVOKABLE void applyLayout();
+ 
++    /**
++     * Ro: applies the layout that fits the installer's language, once, when the system still
++     * has no layout of its own (none or plain "us"). Called when the keyboard page opens, so
++     * the user sees it selected and can change it.
++     */
++    Q_INVOKABLE void suggestLayout();
++
+ Q_SIGNALS:
+     void layoutNameChanged();
+     void layoutVariantChanged();
+@@ -93,6 +100,7 @@
+      */
+     void readCurrentKeyboardLayout();
+ 
++    bool m_layoutSuggested = false; // Ro
+     QString m_layoutName;
+     QString m_layoutVariant;
+     QString m_layoutOptions;
+diff -u a/modules/languageutil/languageutil.cpp b/modules/languageutil/languageutil.cpp
+--- a/modules/languageutil/languageutil.cpp
++++ b/modules/languageutil/languageutil.cpp
+@@ -5,6 +5,8 @@
+ #include "languageutil.h"
+ #include "plasmasetup_languageutil_debug.h"
+ 
++#include "../../src/roinstallerhint.h"
++
+ #include <KLocalizedString>
+ 
+ #include <QCoreApplication>
+@@ -23,6 +25,18 @@
+ 
+     m_currentLanguage = QLocale::system().name();
+     qCInfo(PlasmaSetupLanguageUtil) << "System language detected as:" << m_currentLanguage;
++
++    // Ro: the language chosen in the installer is selected and becomes the system language
++    // as if it were picked here; the user can still change it
++    const QString hint = RoInstallerHint::language();
++    if (!hint.isEmpty() && m_languageModel.stringList().contains(hint)) {
++        qCInfo(PlasmaSetupLanguageUtil) << "Starting with the installer's language:" << hint;
++        m_currentLanguage = hint;
++        applyLanguage();
++        QTimer::singleShot(0, this, &LanguageUtil::initialLanguageOverrideApplied);
++        return;
++    }
++
+     overrideInitialLanguageIfNeeded();
+ }
+ 

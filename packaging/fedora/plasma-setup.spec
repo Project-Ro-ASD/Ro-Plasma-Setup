@@ -8,7 +8,7 @@
 
 Name:           plasma-setup
 Version:        6.8.4
-Release:        1.ro10%{?dist}
+Release:        1.ro11%{?dist}
 Summary:        Initial setup for systems using KDE Plasma
 License:        (GPL-2.0-or-later or GPL-3.0-or-later) and GPL-2.0-or-later and GPL-3.0-or-later and (LGPL-2.0-or-later or LGPL-3.0-or-later) and (LGPL-2.1-or-later or LGPL-3.0-or-later) and LGPL-2.1-or-later and BSD-2-Clause and CC0-1.0
 URL:            https://invent.kde.org/plasma/%{name}
@@ -36,6 +36,7 @@ Patch2008:      0008-ro-prepare-page.patch
 Patch2009:      0009-ro-turkish-catalog.patch
 Patch2010:      0010-ro-apps-util.patch
 Patch2011:      0011-ro-login-screen-user.patch
+Patch2012:      0012-ro-installer-language.patch
 
 # Ro-ASD control style, installed outside the plasma-setup QML module
 Source10:       qmldir
@@ -205,6 +206,12 @@ exit 0
 
 
 %changelog
+* Tue Dec 22 2026 Project Ro-ASD - 6.8.4-1.ro11
+- Start in the language chosen in the installer (installer-seed-v1.json): the
+  first screen, the language page, the matching keyboard layout and time zone
+  are preselected and can be changed (patch 0012)
+- The first screen welcomes to Ro-ASD instead of Plasma Desktop
+
 * Tue Dec 22 2026 Project Ro-ASD - 6.8.4-1.ro10
 - Pages use the free screen area: no more cut cards on Preferences and "Meet the
   Ro family"; a page that still does not fit shows a scroll bar and an arrow

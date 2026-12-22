@@ -13,6 +13,7 @@
 #include <QCommandLineOption>
 #include <QCommandLineParser>
 #include <QFile>
+#include <QLocale>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickStyle>
@@ -21,11 +22,19 @@
 #include "../plasma-setup-version.h"
 #include "initialstartutil.h"
 #include "roaccessibility.h"
+#include "roinstallerhint.h"
 
 using namespace Qt::StringLiterals;
 
 int main(int argc, char *argv[])
 {
+    // Ro: start in the language chosen in the installer, from the first screen on. Before
+    // QApplication, so that libc, Qt and gettext all read it as the session's own language.
+    if (const QString language = RoInstallerHint::language(); !language.isEmpty()) {
+        qputenv("LANG", QByteArray(QLocale(language).name().toUtf8() + ".UTF-8"));
+        qputenv("LANGUAGE", language.toUtf8());
+    }
+
     QApplication app(argc, argv);
 
     KLocalizedString::setApplicationDomain("org.kde.plasmasetup");

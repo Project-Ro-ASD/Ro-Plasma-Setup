@@ -358,7 +358,7 @@ msgstr "<b>Plasma Cep</b>’e<br/>hoş geldiniz"
 #: src/qml/LandingComponent.qml:136
 #, kde-format
 msgid "Welcome to<br/><b>Plasma Desktop</b>"
-msgstr "<b>Plasma Masaüstü</b>’ne<br/>hoş geldiniz"
+msgstr "<b>Ro-ASD</b>’ye<br/>hoş geldiniz"
 
 #: src/qml/LandingComponent.qml:150
 #, kde-format

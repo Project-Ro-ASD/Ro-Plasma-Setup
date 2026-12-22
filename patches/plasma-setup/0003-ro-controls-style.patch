@@ -8,23 +8,34 @@ diff -u a/src/main.cpp b/src/main.cpp
  //
  // SPDX-License-Identifier: LGPL-2.0-or-later
  
-@@ -11,6 +12,7 @@
+@@ -11,6 +12,8 @@
  #include <QApplication>
  #include <QCommandLineOption>
  #include <QCommandLineParser>
 +#include <QFile>
++#include <QLocale>
  #include <QQmlApplicationEngine>
  #include <QQmlContext>
  #include <QQuickStyle>
-@@ -18,6 +20,7 @@
+@@ -18,17 +21,32 @@
  
  #include "../plasma-setup-version.h"
  #include "initialstartutil.h"
 +#include "roaccessibility.h"
++#include "roinstallerhint.h"
  
  using namespace Qt::StringLiterals;
  
-@@ -27,8 +30,14 @@
+ int main(int argc, char *argv[])
+ {
++    // Ro: start in the language chosen in the installer, from the first screen on. Before
++    // QApplication, so that libc, Qt and gettext all read it as the session's own language.
++    if (const QString language = RoInstallerHint::language(); !language.isEmpty()) {
++        qputenv("LANG", QByteArray(QLocale(language).name().toUtf8() + ".UTF-8"));
++        qputenv("LANGUAGE", language.toUtf8());
++    }
++
+     QApplication app(argc, argv);
  
      KLocalizedString::setApplicationDomain("org.kde.plasmasetup");
  
@@ -40,7 +51,7 @@ diff -u a/src/main.cpp b/src/main.cpp
      }
  
      KAboutData about(QStringLiteral("plasma-setup"),
-@@ -40,6 +49,14 @@
+@@ -40,6 +58,14 @@
  
      QQmlApplicationEngine engine;
  
