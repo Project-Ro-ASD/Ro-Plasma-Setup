@@ -37,7 +37,8 @@ GROUPS = {
                              "modules/prepareutil/prepareutil.cpp",
                              "modules/prepareutil/prepareutil.h"],
     "0009-ro-turkish-catalog": ["po/tr/org.kde.plasmasetup.po",
-                                  "po/tr/plasma-setup-time.po"],
+                                  "po/tr/plasma-setup-time.po",
+                                  "po/es/org.kde.plasmasetup.po"],
     "0010-ro-apps-util": ["modules/CMakeLists.txt",
                           "modules/roappsutil/CMakeLists.txt",
                           "modules/roappsutil/roappsutil.cpp",
@@ -48,6 +49,10 @@ GROUPS = {
                                       "src/auth/org.kde.plasmasetup.actions",
                                       "src/initialstartutil.cpp",
                                       "src/initialstartutil.h"],
+    "0012-ro-installer-language": ["src/roinstallerhint.h",
+                                   "src/keyboardutil.cpp",
+                                   "src/keyboardutil.h",
+                                   "modules/languageutil/languageutil.cpp"],
 }
 
 

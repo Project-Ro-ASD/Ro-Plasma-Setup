@@ -28,7 +28,12 @@ diff -u a/modules/language/contents/ui/main.qml b/modules/language/contents/ui/m
 diff -u a/modules/keyboard/contents/ui/main.qml b/modules/keyboard/contents/ui/main.qml
 --- a/modules/keyboard/contents/ui/main.qml
 +++ b/modules/keyboard/contents/ui/main.qml
-@@ -32,6 +32,7 @@
+@@ -29,9 +29,12 @@
+         // layout is preselected when the page is activated.
+         layoutsView.highlightMoveDuration = 0;
+         variantView.highlightMoveDuration = 0;
++        // Ro: a fresh system gets the layout of the installer's language
++        KeyboardUtil.suggestLayout();
          // Set the initial current item to the system's current layout.
          layoutsView.currentIndex = layoutsProxy.findCurrentLayoutIndex();
          // Set the initial current variant to the system's current variant.
@@ -36,7 +41,7 @@ diff -u a/modules/keyboard/contents/ui/main.qml b/modules/keyboard/contents/ui/m
          variantView.currentIndex = variantProxy.findCurrentVariantIndex();
          // Reset the highlight move duration to the default value.
          layoutsView.highlightMoveDuration = -1;
-@@ -133,6 +134,21 @@
+@@ -133,6 +136,21 @@
              return true;
          }
  
@@ -58,7 +63,7 @@ diff -u a/modules/keyboard/contents/ui/main.qml b/modules/keyboard/contents/ui/m
          // Returns the index matching the system's current keyboard layout variant, or -1 if not found.
          function findCurrentVariantIndex(): int {
              const layoutIndex = layoutsView.currentIndex;
-@@ -152,10 +168,10 @@
+@@ -152,10 +170,10 @@
              const currentVariantName = KeyboardUtil.layoutVariant.split(",").pop().trim();
  
              // Iterate through the rows to find the variant that matches the system's current variant for the selected layout.
@@ -73,7 +78,7 @@ diff -u a/modules/keyboard/contents/ui/main.qml b/modules/keyboard/contents/ui/m
  
                  if (shortName === layoutShortName && variantName === currentVariantName) {
                      console.warn("Found keyboard variant matching system default. Layout:", shortName, "Variant:", variantName);
-@@ -168,6 +184,56 @@
+@@ -168,6 +186,56 @@
          }
      }
  
@@ -130,7 +135,7 @@ diff -u a/modules/keyboard/contents/ui/main.qml b/modules/keyboard/contents/ui/m
      contentItem: ColumnLayout {
          id: mainColumn
  
-@@ -198,7 +264,9 @@
+@@ -198,7 +266,9 @@
  
              RowLayout {
                  Layout.fillWidth: true
@@ -141,7 +146,7 @@ diff -u a/modules/keyboard/contents/ui/main.qml b/modules/keyboard/contents/ui/m
  
                  ScrollView {
                      clip: true
-@@ -209,6 +277,7 @@
+@@ -209,6 +279,7 @@
                      Component.onCompleted: {
                          if (background) {
                              background.visible = true;
@@ -149,7 +154,7 @@ diff -u a/modules/keyboard/contents/ui/main.qml b/modules/keyboard/contents/ui/m
                          }
                      }
  
-@@ -234,13 +303,19 @@
+@@ -234,13 +305,19 @@
                      Component.onCompleted: {
                          if (background) {
                              background.visible = true;

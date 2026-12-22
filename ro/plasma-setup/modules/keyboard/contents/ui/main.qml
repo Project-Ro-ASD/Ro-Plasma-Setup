@@ -29,6 +29,8 @@ PlasmaSetupComponents.SetupModule {
         // layout is preselected when the page is activated.
         layoutsView.highlightMoveDuration = 0;
         variantView.highlightMoveDuration = 0;
+        // Ro: a fresh system gets the layout of the installer's language
+        KeyboardUtil.suggestLayout();
         // Set the initial current item to the system's current layout.
         layoutsView.currentIndex = layoutsProxy.findCurrentLayoutIndex();
         // Set the initial current variant to the system's current variant.

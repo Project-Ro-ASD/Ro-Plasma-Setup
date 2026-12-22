@@ -143,9 +143,10 @@ Item {
 
             Label {
                 Layout.fillWidth: true
-                text: Kirigami.Settings.isMobile
+                // Ro: upstream's string, translated in every language, with the product name replaced
+                text: (Kirigami.Settings.isMobile
                     ? i18n("Welcome to<br/><b>Plasma Mobile</b>")
-                    : i18n("Welcome to<br/><b>Plasma Desktop</b>")
+                    : i18n("Welcome to<br/><b>Plasma Desktop</b>")).replace(/<b>.*<\/b>/, "<b>Ro-ASD</b>")
 
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap

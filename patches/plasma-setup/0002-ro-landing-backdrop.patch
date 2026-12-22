@@ -65,7 +65,17 @@ diff -u a/src/qml/LandingComponent.qml b/src/qml/LandingComponent.qml
                  easing.type: Easing.OutExpo
              }
          }
-@@ -138,17 +150,23 @@
+@@ -131,24 +143,31 @@
+ 
+             Label {
+                 Layout.fillWidth: true
+-                text: Kirigami.Settings.isMobile
++                // Ro: upstream's string, translated in every language, with the product name replaced
++                text: (Kirigami.Settings.isMobile
+                     ? i18n("Welcome to<br/><b>Plasma Mobile</b>")
+-                    : i18n("Welcome to<br/><b>Plasma Desktop</b>")
++                    : i18n("Welcome to<br/><b>Plasma Desktop</b>")).replace(/<b>.*<\/b>/, "<b>Ro-ASD</b>")
+ 
                  horizontalAlignment: Text.AlignHCenter
                  wrapMode: Text.Wrap
  
@@ -93,7 +103,7 @@ diff -u a/src/qml/LandingComponent.qml b/src/qml/LandingComponent.qml
  
                  onClicked: {
                      backgroundImage.scale = scaleSteps;
-@@ -170,11 +188,13 @@
+@@ -170,11 +189,13 @@
  
          // only switch to compact bottom bar when narrow, not merely short
          Item {
@@ -109,7 +119,7 @@ diff -u a/src/qml/LandingComponent.qml b/src/qml/LandingComponent.qml
  
              Kirigami.Heading {
                  id: poweredBy
-@@ -188,13 +208,36 @@
+@@ -188,13 +209,36 @@
                  wrapMode: Text.Wrap
  
                  level: 5
